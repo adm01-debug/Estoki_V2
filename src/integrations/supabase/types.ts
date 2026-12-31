@@ -3435,7 +3435,11 @@ export type Database = {
           lote_id: string | null
           parecer: string | null
           produto_id: string | null
-          quantidade: number
+          // Colunas de 20270105260000_OCORRENCIA_quantidade_real_e_reprovacao,
+          // pendente de liberacao de banco. Remover quando a migration entrar no ledger.
+          quantidade: number | null
+          quantidade_desconhecida_motivo: string | null
+          quantidade_devolvida: number | null
           reportado_por: string
           status: string
           tenant_id: string
@@ -3459,7 +3463,9 @@ export type Database = {
           lote_id?: string | null
           parecer?: string | null
           produto_id?: string | null
-          quantidade?: number
+          quantidade?: number | null
+          quantidade_desconhecida_motivo?: string | null
+          quantidade_devolvida?: number | null
           reportado_por: string
           status?: string
           tenant_id?: string
@@ -3482,7 +3488,9 @@ export type Database = {
           lote_id?: string | null
           parecer?: string | null
           produto_id?: string | null
-          quantidade?: number
+          quantidade?: number | null
+          quantidade_desconhecida_motivo?: string | null
+          quantidade_devolvida?: number | null
           reportado_por?: string
           status?: string
           tenant_id?: string

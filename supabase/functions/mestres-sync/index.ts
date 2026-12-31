@@ -23,8 +23,6 @@
  * - empresas do Singu: uma vez por semana passa por todas, com um cursor a parte que anda um
  *   pouco a cada execucao. Pega o que a data de alteracao nao mostrar e os contatos que
  *   mudaram sem a empresa mudar. As novidades continuam chegando na frente;
- * - o cursor e gravado a cada pagina: uma falha repete so a pagina que falhou;
- * - contatos que falham nao param as empresas, mas o cursor fica na pagina da falha ate eles virem;
  * - registros removidos na origem sao marcados `ativo=false` (soft delete),
  *   nunca apagados, para nao quebrar historico de lotes/movimentacoes.
  *
@@ -42,8 +40,6 @@ import { erroInterno } from "../_shared/envelope.ts";
 import { fetchExterno, fetchExternoJson } from "../_shared/fetch-resiliente.ts";
 
 const PAGINA_ORIGEM = 500;
-/** Antes de qualquer id: o recuo do cursor le o instante inteiro. */
-const ID_ZERO = "00000000-0000-0000-0000-000000000000";
 const LOTE_DESTINO = 200;
 const LIMITE_PADRAO = 5000;
 const LIMITE_MAXIMO = 20000;
@@ -298,7 +294,7 @@ async function buscarContatos(
       `${origem.url}/rest/v1/contacts?select=id,company_id,full_name,first_name,last_name,email,phone,whatsapp,cargo,role_title,deleted_at,updated_at&company_id=in.(${lote.join(",")})&limit=1000`,
       { servico: "singu", timeoutMs: 15000, headers: cabecalhosOrigem(origem), falharEmErroHttp: false }
     );
-    if (!resposta.ok) throw new Error(`contatos do Singu responderam ${resposta.status}`);
+    if (!resposta.ok) continue;
     const linhas = (await resposta.json()) as ContatoSingu[];
     contatos.push(...linhas.map(montarContato).filter((c): c is LinhaContato => c !== null));
   }
@@ -374,10 +370,6 @@ type Resultado = {
   contatos: number;
   duracao_ms: number;
   completa?: PassadaCompleta;
-  /** A ultima leitura chegou ao fim da origem, sem falha. */
-  em_dia?: boolean;
-  /** Os contatos falharam: as empresas entraram, e o cursor espera por eles. */
-  falha_contatos?: string;
 };
 
 const UMA_SEMANA_MS = 7 * 24 * 60 * 60 * 1000;
@@ -394,22 +386,8 @@ export function passadaDaVez(
   return { iniciada_em: agora.toISOString(), terminada_em: null, cursor: null };
 }
 
-/**
- * O Singu grava a hora em que a alteracao COMECOU. A que termina depois de o cursor passar ficaria para tras,
- * entao quem esta em dia rele os ultimos 10 minutos. Quem ainda esta atrasado nao volta: uma alteracao em
- * massa maior que o limite faria a execucao reler o mesmo trecho para sempre.
- */
-export function inicioDaLeitura(cursor: Cursor, emDia: boolean): Cursor {
-  if (!cursor || !emDia) return cursor;
-  const instante = Date.parse(cursor.atualizadoAte);
-  if (Number.isNaN(instante)) return cursor;
-  return { atualizadoAte: new Date(instante - 10 * 60 * 1000).toISOString(), id: ID_ZERO };
-}
-
 type Trecho = {
-  /** Ate onde esta tudo gravado, contatos inclusive. */
   cursor: Cursor;
-  falha: string | null;
   paginas: number;
   processados: number;
   replicados: number;
@@ -423,16 +401,10 @@ export async function percorrerEmpresas(
   inicio: Cursor,
   limite: number,
   buscar: (cursor: Cursor, tamanho: number) => Promise<EmpresaSingu[]>,
-  gravar: (
-    empresas: EmpresaSingu[]
-  ) => Promise<{ replicados: number; contatos: number; falha?: string }>,
-  /** Chamada depois de cada pagina gravada por inteiro, para guardar ate onde foi. */
-  aoGravar: (cursor: Cursor) => Promise<void> = () => Promise.resolve()
+  gravar: (empresas: EmpresaSingu[]) => Promise<{ replicados: number; contatos: number }>
 ): Promise<Trecho> {
-  let leitura = inicio;
   const trecho: Trecho = {
     cursor: inicio,
-    falha: null,
     paginas: 0,
     processados: 0,
     replicados: 0,
@@ -441,20 +413,14 @@ export async function percorrerEmpresas(
   };
   while (trecho.processados < limite) {
     const tamanho = Math.min(PAGINA_ORIGEM, limite - trecho.processados);
-    const empresas = await buscar(leitura, tamanho);
+    const empresas = await buscar(trecho.cursor, tamanho);
     trecho.paginas += 1;
     if (empresas.length > 0) {
       const gravados = await gravar(empresas);
       trecho.processados += empresas.length;
       trecho.replicados += gravados.replicados;
       trecho.contatos += gravados.contatos;
-      leitura = cursorDaEmpresa(empresas[empresas.length - 1]);
-      trecho.falha ??= gravados.falha ?? null;
-      // Passou da falha: as empresas seguem entrando, e o cursor fica para tras de proposito.
-      if (!trecho.falha) {
-        trecho.cursor = leitura;
-        await aoGravar(leitura);
-      }
+      trecho.cursor = cursorDaEmpresa(empresas[empresas.length - 1]);
     }
     if (empresas.length < tamanho) {
       trecho.terminou = true;
@@ -467,18 +433,18 @@ export async function percorrerEmpresas(
 async function lerCursor(
   admin: ReturnType<typeof criarAdmin>,
   tema: Tema
-): Promise<{ cursor: Cursor; ultimo: Partial<Resultado>; erro: string | null }> {
+): Promise<{ cursor: Cursor; completa: PassadaCompleta | null; erro: string | null }> {
   const { data, error } = await admin
     .from("mestres_sync_estado")
     .select("origem_atualizada_ate,origem_id,ultimo_resultado")
     .eq("tema", tema)
     .maybeSingle();
-  if (error) return { cursor: null, ultimo: {}, erro: error.message };
+  if (error) return { cursor: null, completa: null, erro: error.message };
   return {
     cursor: data?.origem_atualizada_ate
       ? { atualizadoAte: data.origem_atualizada_ate as string, id: (data.origem_id as string) ?? "" }
       : null,
-    ultimo: (data?.ultimo_resultado as Partial<Resultado> | null) ?? {},
+    completa: (data?.ultimo_resultado as Partial<Resultado> | null)?.completa ?? null,
     erro: null,
   };
 }
@@ -520,7 +486,7 @@ async function sincronizarParceiros(
     papel === "fornecedor" ? "is_supplier" : papel === "cliente" ? "is_customer" : "is_carrier";
   const origem = configuracaoDaOrigem("SINGU");
 
-  const { cursor: guardado, ultimo, erro } = await lerCursor(admin, tema);
+  const { cursor: guardado, completa: ultimaCompleta, erro } = await lerCursor(admin, tema);
   if (erro) {
     throw new Error(
       `mestres_sync_estado indisponivel (migration da sincronizacao mestres): ${erro}`
@@ -538,57 +504,32 @@ async function sincronizarParceiros(
       if (erroUpsert) throw new Error(`upsert em cadastros_parceiros falhou: ${erroUpsert.message}`);
     }
 
-    try {
-      const contatos = await buscarContatos(origem, empresas.map((empresa) => empresa.id));
-      if (contatos.length > 0) {
-        const { error: erroContatos } = await admin
-          .from("cadastros_contatos")
-          .upsert(contatos.map((c) => ({ ...c, tenant_id: tenantId })), { onConflict: "origem,origem_id" });
-        if (erroContatos) throw new Error(`upsert em cadastros_contatos falhou: ${erroContatos.message}`);
-      }
-      return { replicados: linhas.length, contatos: contatos.length };
-    } catch (e) {
-      const falha = e instanceof Error ? e.message : String(e);
-      console.error(`[mestres-sync] contatos de ${tema} falharam; o cursor fica nesta pagina`, falha);
-      return { replicados: linhas.length, contatos: 0, falha };
+    const contatos = await buscarContatos(origem, empresas.map((empresa) => empresa.id));
+    if (contatos.length > 0) {
+      const { error: erroContatos } = await admin
+        .from("cadastros_contatos")
+        .upsert(contatos.map((c) => ({ ...c, tenant_id: tenantId })), { onConflict: "origem,origem_id" });
+      if (erroContatos) throw new Error(`upsert em cadastros_contatos falhou: ${erroContatos.message}`);
     }
+    return { replicados: linhas.length, contatos: contatos.length };
   };
 
   // Primeiro o que mudou desde a ultima execucao; com o que sobrar do limite, a passada da semana.
-  const guardarAndamento = async (cursor: Cursor, passada: PassadaCompleta | null) => {
-    const { error } = await admin.from("mestres_sync_estado").upsert({
-      tema,
-      tenant_id: tenantId,
-      origem: "singu",
-      origem_atualizada_ate: cursor?.atualizadoAte ?? null,
-      origem_id: cursor?.id ?? null,
-      ultimo_resultado: { ...ultimo, tema, em_dia: false, completa: passada ?? undefined },
-    }, { onConflict: "tema" });
-    if (error) throw new Error(`nao gravou o andamento de ${tema}: ${error.message}`);
-  };
-  const ateOnde = (novo: Cursor) => (cursorAvancou(novo, guardado) ? novo : guardado);
-
-  const novidades = await percorrerEmpresas(
-    inicioDaLeitura(guardado, ultimo.em_dia === true), limite, buscar, gravar,
-    (cursor) => guardarAndamento(ateOnde(cursor), ultimo.completa ?? null)
-  );
-  const cursorSalvo = ateOnde(novidades.cursor);
-  let completa = passadaDaVez(ultimo.completa, new Date(inicio), modo === "completo");
+  const novidades = await percorrerEmpresas(guardado, limite, buscar, gravar);
+  let completa = passadaDaVez(ultimaCompleta, new Date(inicio), modo === "completo");
   let resto: Trecho | null = null;
   if (completa && !guardado) {
     // Primeira carga: as novidades ja foram a passada completa.
     completa = { ...completa, cursor: novidades.cursor };
-    if (novidades.terminou && !novidades.falha) completa.terminada_em = new Date().toISOString();
-  } else if (completa && !novidades.falha && limite > novidades.processados) {
-    const passada = completa;
+    if (novidades.terminou) completa.terminada_em = new Date().toISOString();
+  } else if (completa && limite > novidades.processados) {
     resto = await percorrerEmpresas(
-      passada.cursor, limite - novidades.processados, buscar, gravar,
-      (cursor) => guardarAndamento(cursorSalvo, { ...passada, cursor })
+      completa.cursor, limite - novidades.processados, buscar, gravar
     );
     completa = {
       ...completa,
       cursor: resto.cursor,
-      terminada_em: resto.terminou && !resto.falha ? new Date().toISOString() : null,
+      terminada_em: resto.terminou ? new Date().toISOString() : null,
     };
   }
 
@@ -599,10 +540,9 @@ async function sincronizarParceiros(
     replicados: novidades.replicados + (resto?.replicados ?? 0),
     contatos: novidades.contatos + (resto?.contatos ?? 0),
     duracao_ms: Date.now() - inicio,
-    completa: completa ?? ultimo.completa ?? undefined,
-    em_dia: novidades.terminou && !novidades.falha,
-    falha_contatos: novidades.falha ?? resto?.falha ?? undefined,
+    completa: completa ?? ultimaCompleta ?? undefined,
   };
+  const cursorSalvo = cursorAvancou(novidades.cursor, guardado) ? novidades.cursor : guardado;
   await gravarCursor(admin, tema, "singu", cursorSalvo, resultado, tenantId);
   return resultado;
 }
@@ -732,7 +672,7 @@ Deno.serve(async (req) => {
         resultados.push(resultado);
       } catch (erro) {
         // Com `todos`, uma origem fora do ar nao pode impedir os temas seguintes de
-        // sincronizar; o que ja foi gravado deste tema fica, e a proxima execucao retoma dali.
+        // sincronizar; o cursor de cada tema so avanca no fim do proprio tema.
         if (tema !== "todos") throw erro;
         const mensagem = erro instanceof Error ? erro.message : String(erro);
         console.error(`[mestres-sync] tema ${atual} falhou: ${mensagem}`);

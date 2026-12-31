@@ -3280,6 +3280,23 @@ const PENDENCIAS = [
       ],
     ],
   },
+  {
+    arquivo: "20270105260000_OCORRENCIA_quantidade_real_e_reprovacao.sql",
+    nome: "ocorrencia_quantidade_real_e_reprovacao",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'ocorrencias_perda' and column_name in ('quantidade_devolvida','quantidade_desconhecida_motivo')) = 2 and " +
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'eventos_triagem' and column_name = 'aceite_de_compras') = 1",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+      [
+        "integracao da ocorrencia resolvida",
+        "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null",
+      ],
+    ],
+  },
 ];
 
 /**
