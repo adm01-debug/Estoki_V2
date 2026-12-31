@@ -1,37 +1,31 @@
--- E265: reprocessar a entrada roda o tratador de verdade.
--- Roda depois das migracoes do kit (promo_eventos 0207/0230) e do E265.
+-- E265 (teste): reprocessar a entrada roda o tratador de verdade.
+-- Roda em banco descartavel depois das migracoes do kit e do E265.
 begin;
 
-create extension if not exists pgcrypto schema extensions;
-
--- Mesmo helper dos outros testes: levanta excecao quando falha.
-do $t$
+-- Helper do ensaio: levanta excecao quando falha.
+create or replace function public.ok(n int, descricao text, condicao boolean) returns void
+language plpgsql as $f$
 begin
-  if to_regprocedure('public.ok(int,text,boolean)') is null then
-    create function public.ok(n int, descricao text, condicao boolean) returns void
-    language plpgsql as $f$
-    begin
-      if condicao then raise notice 'OK [%] %', n, descricao;
-      else raise exception 'FALHOU [%] %', n, descricao; end if;
-    end
-    $f$;
-  end if;
+  if condicao then raise notice 'OK [%] %', n, descricao;
+  else raise exception 'FALHOU [%] %', n, descricao; end if;
 end
-$t$;
+$f$;
 
 -- Limpeza: o teste pode rodar mais de uma vez no mesmo banco.
 delete from public.evento_inbox_erros where evento_id in (
-  'bbbbbbbb-0000-0000-0000-00000000f001', 'bbbbbbbb-0000-0000-0000-00000000f002');
+  'bbbbbbbb-0000-0000-0000-00000000f001', 'bbbbbbbb-0000-0000-0000-00000000f002',
+  'bbbbbbbb-0000-0000-0000-00000000f003');
 delete from public.evento_inbox where evento_id in (
-  'bbbbbbbb-0000-0000-0000-00000000f001', 'bbbbbbbb-0000-0000-0000-00000000f002');
-delete from public.lotes where supply_pedido_compra_id in ('OC-E265-REPROC');
+  'bbbbbbbb-0000-0000-0000-00000000f001', 'bbbbbbbb-0000-0000-0000-00000000f002',
+  'bbbbbbbb-0000-0000-0000-00000000f003');
+delete from public.lotes where supply_pedido_compra_id in ('OC-E265-REPROC', 'OC-E265-REPROC2');
 delete from public.produtos where sku = 'SKU-E265-REPROC';
 
 insert into public.produtos (sku, nome, tenant_id)
 select 'SKU-E265-REPROC', 'Produto do teste E265', t.id
-  from public.tenants t order by t.created_at limit 1;
+  from public.tenants t order by t.created_at nulls last, t.id limit 1;
 
-select ok(1, 'gatilho vale em INSERT e em UPDATE de processado_em',
+select ok(1, 'gatilho vale em INSERT e em UPDATE da coluna processado_em',
   exists (
     select 1 from pg_trigger g
      where g.tgrelid = 'public.evento_inbox'::regclass
@@ -59,6 +53,10 @@ select ok(2, 'falha deixa o evento sem carimbo e o erro aberto',
 create temp table prova_ante (passo text primary key, n int);
 insert into prova_ante select 'antes', tentativas from public.evento_inbox_erros
  where evento_id = 'bbbbbbbb-0000-0000-0000-00000000f001';
+-- Resolve a causa: cadastra o SKU que faltava.
+insert into public.produtos (sku, nome, tenant_id)
+select 'SKU-E265-AINDA-NAO-EXISTE', 'Produto do item da OC', t.id
+  from public.tenants t order by t.created_at nulls last, t.id limit 1;
 
 select public.eventos_reprocessar_entrada('bbbbbbbb-0000-0000-0000-00000000f001');
 
