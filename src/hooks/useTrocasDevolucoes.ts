@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { mensagemDeErro } from "@/lib/erroPermissao";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -173,7 +174,7 @@ export function useTrocasDevolucoes() {
       if (import.meta.env.DEV) console.error("Erro ao criar registro:", err);
       toast({
         title: "Erro ao criar registro",
-        description: err instanceof Error ? err.message : String(err),
+        description: mensagemDeErro(err, "registrar a devolucao"),
         variant: "destructive",
       });
       return null;
@@ -268,7 +269,7 @@ export function useTrocasDevolucoes() {
       if (import.meta.env.DEV) console.error("Erro ao atualizar status:", err);
       toast({
         title: "Erro ao atualizar status",
-        description: err instanceof Error ? err.message : String(err),
+        description: mensagemDeErro(err, "mover em devolucao"),
         variant: "destructive",
       });
       return false;
@@ -313,7 +314,7 @@ export function useTrocasDevolucoes() {
       if (import.meta.env.DEV) console.error("Erro ao gerar crédito:", err);
       toast({
         title: "Erro ao gerar crédito",
-        description: err instanceof Error ? err.message : String(err),
+        description: mensagemDeErro(err, "gerar credito"),
         variant: "destructive",
       });
       return false;
