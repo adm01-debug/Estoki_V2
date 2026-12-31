@@ -4,6 +4,7 @@ import { Decimal } from "decimal.js";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { useFilialAtual } from "@/contexts/TenantContext";
 
 export type ClassificacaoABC = "A" | "B" | "C";
 
@@ -148,7 +149,7 @@ export function classificarPorGiroAcumulado(produtos: ProdutoABC[]): ProdutoABC[
   return ordenados;
 }
 
-async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
+async function calcularCurvaABC(filial: string | null): Promise<ResultadoCurvaABC> {
   // Paginado e ordenado, nao `.limit(500)`: `giroTotal` abaixo e o denominador dos cortes 80/95 e
   // o resultado e GRAVADO em produtos.curva_abc, que o enderecamento automatico le
   // (src/pages/EnderecamentoAutomatico.tsx:107). Um subconjunto arbitrario deslocaria toda classe.
@@ -160,20 +161,33 @@ async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
       .range(de, ate)
   );
 
-  const lotesPg = await buscarPaginado((de, ate) =>
-    supabase.from("lotes").select("produto_id, quantidade_atual").order("id").range(de, ate)
-  );
+  // E467: com uma filial escolhida, estoque e movimento sao os daquela filial. A RLS nao filtra
+  // por filial (admin ve todas), entao quem opera uma unidade veria a curva da empresa inteira.
+  // `rastreamento_historico` nao tem `warehouse_id`: o vinculo com a filial vem pelo lote.
+  const lotesPg = await buscarPaginado((de, ate) => {
+    const consulta = supabase
+      .from("lotes")
+      .select("produto_id, quantidade_atual")
+      .order("id")
+      .range(de, ate);
+    return filial ? consulta.eq("warehouse_id", filial) : consulta;
+  });
 
   const trintaDiasAtras = new Date();
   trintaDiasAtras.setDate(trintaDiasAtras.getDate() - 30);
-  const movimentacoesPg = await buscarPaginado((de, ate) =>
-    supabase
-      .from("rastreamento_historico")
-      .select("produto_id, quantidade, tipo_evento")
+  const movimentacoesPg = await buscarPaginado((de, ate) => {
+    const consulta = filial
+      ? supabase
+          .from("rastreamento_historico")
+          .select("produto_id, quantidade, tipo_evento, lotes!inner(warehouse_id)")
+          .eq("lotes.warehouse_id", filial)
+      : supabase.from("rastreamento_historico").select("produto_id, quantidade, tipo_evento");
+
+    return consulta
       .gte("created_at", trintaDiasAtras.toISOString())
       .order("id")
-      .range(de, ate)
-  );
+      .range(de, ate);
+  });
 
   const produtosData = produtosPg.linhas;
   const lotesData = lotesPg.linhas;
@@ -236,6 +250,7 @@ async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
 
 export function useCurvaABC() {
   const queryClient = useQueryClient();
+  const filialAtual = useFilialAtual();
 
   const {
     data,
@@ -243,8 +258,8 @@ export function useCurvaABC() {
     error: queryError,
     refetch,
   } = useQuery({
-    queryKey: ["curva-abc"],
-    queryFn: calcularCurvaABC,
+    queryKey: ["curva-abc", filialAtual ?? "todas"],
+    queryFn: () => calcularCurvaABC(filialAtual),
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
   });

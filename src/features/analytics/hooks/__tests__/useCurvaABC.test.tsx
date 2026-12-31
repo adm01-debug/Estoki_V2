@@ -15,6 +15,8 @@ const banco = vi.hoisted(() => ({
   falharUpdateEm: [] as unknown[],
   /** Paginas (`range`) pedidas por tabela, para provar que a leitura nao para em 500. */
   ranges: [] as Array<{ tabela: string; de: number; ate: number }>,
+  /** Filtros aplicados na leitura (`eq`), para provar o recorte por filial (E467). */
+  eqs: [] as Array<{ tabela: string; coluna: string; valor: unknown }>,
 }));
 
 // Client encadeavel: select/gte/order devolvem o proprio builder, `range` fatia como o PostgREST
@@ -42,12 +44,21 @@ vi.mock("@/integrations/supabase/client", () => {
           : { data: idsAtualizados.map((id) => ({ id })), error: null }
       );
     };
+    builder.eq = (coluna: string, valor: unknown) => {
+      banco.eqs.push({ tabela, coluna, valor });
+      return builder;
+    };
     builder.gte = () => builder;
     builder.order = () => builder;
     builder.limit = () => builder;
+    // O Promise devolvido e tambem o builder: a leitura por filial chama `.eq()` depois do
+    // `.range()` (PostgREST aceita em qualquer ordem), e o teste precisa enxergar esse filtro.
     builder.range = (de: number, ate: number) => {
       banco.ranges.push({ tabela, de, ate });
-      return Promise.resolve({ data: linhas(tabela).slice(de, ate + 1), error: null });
+      return Object.assign(
+        Promise.resolve({ data: linhas(tabela).slice(de, ate + 1), error: null }),
+        builder
+      );
     };
     builder.update = (p: Linha) => {
       payload = p;
@@ -64,8 +75,11 @@ vi.mock("@/integrations/supabase/client", () => {
     return builder;
   };
 
-  return { supabase: { from: vi.fn(from) } };
+  return { supabase: { from: vi.fn(from), channel: vi.fn(), removeChannel: vi.fn() } };
 });
+
+const filial = vi.hoisted(() => ({ atual: null as string | null }));
+vi.mock("@/contexts/TenantContext", () => ({ useFilialAtual: () => filial.atual }));
 
 function renderCurvaABC() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -87,6 +101,33 @@ describe("useCurvaABC", () => {
     banco.updates = [];
     banco.falharUpdateEm = [];
     banco.ranges = [];
+    banco.eqs = [];
+    filial.atual = null;
+  });
+
+  it("com uma filial escolhida, estoque e movimento sao recortados por ela (E467)", async () => {
+    filial.atual = "filial-1";
+    banco.produtos = [produto("SKU-A", 10)];
+
+    const { result } = renderCurvaABC();
+    await waitFor(() => expect(result.current.produtos).toHaveLength(1));
+
+    const porTabela = (tabela: string) =>
+      banco.eqs.filter((e) => e.tabela === tabela).map((e) => e.coluna);
+    // Estoque: o lote pertence a filial.
+    expect(porTabela("lotes")).toContain("warehouse_id");
+    // Movimento: a linha de rastreamento nao tem filial propria, o lote dela tem.
+    expect(porTabela("rastreamento_historico")).toContain("lotes.warehouse_id");
+    expect(banco.eqs.every((e) => e.valor === "filial-1")).toBe(true);
+  });
+
+  it("sem filial escolhida le todas (nenhum filtro de filial)", async () => {
+    banco.produtos = [produto("SKU-A", 10)];
+
+    const { result } = renderCurvaABC();
+    await waitFor(() => expect(result.current.produtos).toHaveLength(1));
+
+    expect(banco.eqs).toEqual([]);
   });
 
   it("classifica pelo acumulado de movimento em 80/15/5, nao por faixas absolutas", async () => {
