@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, History, Loader2, ScanLine } from "lucide-react";
+import { ArrowRightLeft, History, Loader2 } from "lucide-react";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -111,10 +111,7 @@ export default function MovimentacaoVolume() {
       <AppLayout title={t("movimentacaoVolume.title")} showBack>
         <div className="space-y-6 p-4">
           <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <ScanLine className="h-5 w-5 text-primary" />
-              {t("movimentacaoVolume.heading")}
-            </h2>
+            <h2 className="text-lg font-semibold">{t("movimentacaoVolume.heading")}</h2>
             <p className="text-sm text-muted-foreground">{t("movimentacaoVolume.explain")}</p>
           </div>
 
@@ -146,11 +143,7 @@ export default function MovimentacaoVolume() {
                   onClick={() => buscar.mutate(codigo.trim())}
                   disabled={!codigo.trim() || buscar.isPending}
                 >
-                  {buscar.isPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <ScanLine className="mr-2 h-4 w-4" />
-                  )}
+                  {buscar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {t("movimentacaoVolume.bipar")}
                 </Button>
               </div>

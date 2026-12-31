@@ -67,6 +67,7 @@ const ROUTES: string[] = [
   "/enderecamento",
   "/estoque",
   "/tempos-setor",
+  "/movimentacao-volume",
   "/etiquetas",
   "/formulario-triagem",
   "/fornecedores-avancado",
