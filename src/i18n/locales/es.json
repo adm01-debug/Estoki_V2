@@ -1372,6 +1372,11 @@
     "quarentena": "Quarentena"
   },
   "triagemConclusao": {
+    "tempo": {
+      "atencao": "Por encima del tiempo habitual",
+      "atraso": "Muy por encima del tiempo habitual"
+    },
+    "aprovadasDoTotal": "{{aprovada}} de {{recebida}} aprobadas",
     "grupos": {
       "titulo": "Grupos de rechazo",
       "descricao": "Hasta {{max}} grupos, cada uno con cantidad, motivo, foto y destino.",

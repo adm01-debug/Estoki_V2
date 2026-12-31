@@ -12,7 +12,9 @@ import {
   Zap,
   Clock,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { nivelDoCronometro } from "../../services/triagemIndicadores";
 
 interface TriagemHeaderCardProps {
   id?: string;
@@ -43,6 +45,8 @@ export function TriagemHeaderCard({
   taktTime = "00:45",
   tempoEstimado = "12:30",
 }: TriagemHeaderCardProps) {
+  const { t } = useTranslation();
+  const nivel = nivelDoCronometro(formattedTime, tempoEstimado);
   return (
     <Card className="overflow-hidden border-2 border-primary/10 bg-linear-to-br from-card to-primary/5 shadow-xl">
       <div className="relative h-1.5 w-full bg-primary/20">
@@ -96,11 +100,23 @@ export function TriagemHeaderCard({
                 <span
                   className={cn(
                     "font-mono text-3xl font-black tracking-tighter",
-                    isRunning ? "text-primary" : "text-muted-foreground"
+                    isRunning ? "text-primary" : "text-muted-foreground",
+                    nivel === "atencao" && "text-warning",
+                    nivel === "atraso" && "text-destructive"
                   )}
                 >
                   {formattedTime}
                 </span>
+                {nivel !== "normal" && (
+                  <span
+                    className={cn(
+                      "text-xs font-bold",
+                      nivel === "atraso" ? "text-destructive" : "text-warning"
+                    )}
+                  >
+                    {t(`triagemConclusao.tempo.${nivel}`)}
+                  </span>
+                )}
                 <div className="flex gap-1">
                   {isRunning ? (
                     <Button

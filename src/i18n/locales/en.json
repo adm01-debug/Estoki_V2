@@ -1372,6 +1372,11 @@
     "quarentena": "Quarentena"
   },
   "triagemConclusao": {
+    "tempo": {
+      "atencao": "Over the usual time",
+      "atraso": "Far over the usual time"
+    },
+    "aprovadasDoTotal": "{{aprovada}} of {{recebida}} approved",
     "grupos": {
       "titulo": "Rejection groups",
       "descricao": "Up to {{max}} groups, each with quantity, reason, photo and destination.",
