@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -22,6 +23,9 @@ interface TarefaCardProps {
   tarefa: any;
   onIniciar: (id: string) => void;
   onConcluir: (id: string) => void;
+  /** #225 item 4: selecao para acoes em lote (separar/etiquetar). */
+  selecionada?: boolean;
+  onSelecionar?: (id: string) => void;
   /** Nome do operador responsável; `null`/ausente com `exibirOperador` mostra "Sem operador". */
   operadorNome?: string | null;
   exibirOperador?: boolean;
@@ -33,6 +37,8 @@ export function TarefaCard({
   tarefa,
   onIniciar,
   onConcluir,
+  selecionada,
+  onSelecionar,
   operadorNome,
   exibirOperador,
   atribuicao,
@@ -42,6 +48,14 @@ export function TarefaCard({
     <Card className="transition-colors hover:border-primary/50">
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-4">
+          {onSelecionar && (
+            <Checkbox
+              aria-label={`Selecionar ${tarefa.instrucoes || tarefa.descricao || tarefa.id}`}
+              checked={!!selecionada}
+              onCheckedChange={() => onSelecionar(tarefa.id)}
+              className="mt-1"
+            />
+          )}
           <div className="flex-1">
             <div className="mb-1 flex items-center gap-2">
               <Badge
