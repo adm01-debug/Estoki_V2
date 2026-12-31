@@ -3562,6 +3562,25 @@ const LOTES_261227 = [
       ["public.ajustar_saldo_posicao", "to_regprocedure('public.ajustar_saldo_posicao(uuid,uuid,integer)') is not null"],
     ],
   },
+  {
+    // Notificacao de recebimento sem dono: o gatilho inseria em `notificacoes` sem `tenant_id` e, sem
+    // sessao (rotina, service_role, reprocessamento), estourava NOT NULL e derrubava a mudanca de status.
+    // Medido em producao em 30/12/2026: 16 lotes em recebido/divergencia/conferido e ZERO notificacoes
+    // de recebimento. Resgatada da branch da #1593, onde ficou sem entrar.
+    // A prova olha o CORPO: a versao antiga do gatilho tambem existia, so nao chamava `criar_notificacao`.
+    arquivo: "20270116000000_FIX_notificacao_recebimento_dono.sql",
+    nome: "notificacao_recebimento_dono",
+    aplicado:
+      "to_regprocedure('public.criar_notificacao(text,text,text,text,uuid)') is not null and " +
+      "to_regprocedure('public.notificar_recebimento_lote(uuid,text,text,text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.trigger_notificacao_recebimento()')), '') like '%notificar_recebimento_lote%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.criar_notificacao(text,text,text,text,uuid)')), '') like '%notificacoes%'",
+    dependencias: [
+      ["public.notificacoes", "to_regclass('public.notificacoes') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
