@@ -35,6 +35,7 @@ export function PresenteDoPedidoCard({ orderId, podeMovimentar }: Props) {
   const queryClient = useQueryClient();
   const [fotoUrl, setFotoUrl] = useState("");
   // O pedido nao guarda preco por item, entao a faixa vem do valor de negocio informado aqui.
+  // O banco trava esse valor na reserva; depois disso o campo some e o valor nao muda mais.
   const [valorReais, setValorReais] = useState("");
   const valorCentavos = Math.round((Number(valorReais.replace(",", ".")) || 0) * 100);
 
@@ -100,7 +101,8 @@ export function PresenteDoPedidoCard({ orderId, podeMovimentar }: Props) {
           <>
             <p className="text-muted-foreground">
               Este pedido ainda nao tem presente. O sistema escolhe pela faixa do valor do pedido,
-              sem repetir o que o comprador ja recebeu.
+              sem repetir o que o comprador ja recebeu. O valor vai uma vez so: fica gravado na
+              reserva e nao muda depois.
             </p>
             <div className="space-y-2">
               <Label htmlFor="valor-presente">Valor do pedido (R$)</Label>

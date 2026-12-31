@@ -141,9 +141,14 @@ declare
   v_presente uuid;
   v_produto  uuid;
   v_linha    public.pedido_presentes;
+  -- Valor que a tela mandou, so para conferir contra o valor gravado.
+  v_valor    integer := nullif(p_valor_centavos, 0);
 begin
   if auth.uid() is null then
     raise exception 'E665: e preciso estar logado' using errcode = '42501';
+  end if;
+  if v_valor is not null and (v_valor < 0 or v_valor > 1000000000) then
+    raise exception 'E665: valor informado fora da faixa aceita (%)', v_valor using errcode = '22023';
   end if;
 
   select o.cliente_id into v_cliente
@@ -164,9 +169,28 @@ begin
     return v_linha;
   end if;
 
-  v_presente := public.escolher_presente_do_pedido(p_order_id, p_valor_centavos);
+  -- O valor que decide a faixa do presente e o GRAVADO no pedido, nunca o da tela: com o da tela
+  -- bastava digitar um valor maior para levar um presente mais caro sem ter comprado mais.
+  -- `orders` ainda nao tem coluna de valor (o payload do pedido formalizado nao traz valor
+  -- unitario nem total), entao quem opera informa o valor UMA vez e ele fica travado na reserva.
+  select p.valor_pedido_centavos into v_valor
+    from public.pedido_presentes p
+   where p.order_id = p_order_id
+     and p.status = 'cancelado'
+     and (v_tenant is null or p.tenant_id = v_tenant)
+   order by p.created_at desc
+   limit 1;
+
+  if v_valor is null then
+    v_valor := nullif(p_valor_centavos, 0);
+  end if;
+  if v_valor is null or v_valor < 0 then
+    raise exception 'E665: valor do pedido nao informado' using errcode = '22023';
+  end if;
+
+  v_presente := public.escolher_presente_do_pedido(p_order_id, v_valor);
   if v_presente is null then
-    raise exception 'E665: nenhum presente disponivel para este valor (%)', p_valor_centavos
+    raise exception 'E665: nenhum presente disponivel para este valor (%)', v_valor
       using errcode = 'P0002';
   end if;
 
@@ -176,7 +200,7 @@ begin
     tenant_id, order_id, cliente_id, presente_id, produto_id, valor_pedido_centavos, status
   ) values (
     coalesce(v_tenant, (select tenant_id from public.orders where id = p_order_id)),
-    p_order_id, v_cliente, v_presente, v_produto, p_valor_centavos, 'reservado'
+    p_order_id, v_cliente, v_presente, v_produto, v_valor, 'reservado'
   )
   returning * into v_linha;
 
