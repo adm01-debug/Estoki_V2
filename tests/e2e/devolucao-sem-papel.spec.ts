@@ -39,7 +39,11 @@ const RECUSA = {
   hint: null,
 };
 
-test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao", async ({ page }: { page: Page }) => {
+test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao", async ({
+  page,
+}: {
+  page: Page;
+}) => {
   const vistos: string[] = [];
 
   await injectSession(page);
@@ -55,12 +59,20 @@ test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao"
         body: JSON.stringify([REGISTRO]),
       });
     }
-    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([]),
+    });
   });
 
   await page.route(/\/rest\/v1\/rpc\/mover_status_devolucao/, async (route: Route) => {
     vistos.push(route.request().postData() ?? "");
-    return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify(RECUSA) });
+    return route.fulfill({
+      status: 403,
+      contentType: "application/json",
+      body: JSON.stringify(RECUSA),
+    });
   });
 
   await page.goto("/trocas");
@@ -72,7 +84,9 @@ test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao"
   await page.getByText("PED-9975").first().click();
 
   // Proximo passo do fluxo: Receber mercadoria -> abre o dialogo de recebimento
-  const avancar = page.getByRole("button", { name: /avançar para recebido|receber mercadoria|avançar para/i }).first();
+  const avancar = page
+    .getByRole("button", { name: /avançar para recebido|receber mercadoria|avançar para/i })
+    .first();
   await expect(avancar).toBeVisible({ timeout: 15000 });
   await avancar.click();
 
