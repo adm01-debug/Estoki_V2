@@ -18,7 +18,7 @@ const REGISTRO = {
   id: "11111111-1111-1111-1111-111111111111",
   tenant_id: TENANT,
   tipo: "devolucao",
-  status: "em_transito",
+  status: "enviado",
   pedido: "PED-9975",
   produto: "Caneca personalizada",
   sku: "CAN-001",
@@ -41,11 +41,9 @@ const RECUSA = {
 
 test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao", async ({ page }: { page: Page }) => {
   const vistos: string[] = [];
-  const chamadas: string[] = [];
 
   await injectSession(page);
   await concederPapel(page, "supervisor");
-  // A fixture registrou **/rest/v1/** (devolve []) DEPOIS desta linha: prioridade LIFO.
 
   await page.route(/\/rest\/v1\/trocas_devolucoes(\?|$)/, async (route: Route) => {
     const req = route.request();
@@ -71,11 +69,20 @@ test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao"
   // A pagina tem que ter renderizado o registro (nao fica em branco)
   await expect(page.getByText("PED-9975").first()).toBeVisible({ timeout: 20000 });
 
-  // Abre o card e pede o recebimento -- caminho que chama mover_status_devolucao
+  // Registro esta em "Enviado", que mora na aba "Em Andamento" (a aba inicial e Pendentes).
+  await page.getByRole("tab", { name: /em andamento/i }).click();
+  await expect(page.getByText("PED-9975").first()).toBeVisible({ timeout: 10000 });
   await page.getByText("PED-9975").first().click();
-  const receber = page.getByRole("button", { name: /receber/i }).first();
-  await expect(receber).toBeVisible({ timeout: 15000 });
-  await receber.click();
+
+  // Proximo passo do fluxo: Receber mercadoria -> abre o dialogo de recebimento
+  const avancar = page.getByRole("button", { name: /avançar para recebido|receber mercadoria|avançar para/i }).first();
+  await expect(avancar).toBeVisible({ timeout: 15000 });
+  await avancar.click();
+
+  // O dialogo de recebimento pede a posicao de retorno e confirma
+  const confirmar = page.getByRole("button", { name: /^Confirmar$/ }).last();
+  await expect(confirmar).toBeVisible({ timeout: 10000 });
+  await confirmar.click();
 
   // A recusa chega como mensagem visivel, com o texto da funcao
   const erro = page.locator("[data-sonner-toast], [role='status'], [role='alert'], li").filter({
