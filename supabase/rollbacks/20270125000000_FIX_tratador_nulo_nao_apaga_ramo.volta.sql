@@ -1,6 +1,6 @@
 -- Volta da 20270125000000_FIX_tratador_nulo_nao_apaga_ramo.
--- Restaura o corpo original do tratador (sem as checagens de ramo nulo) e remove o helper.
--- O corpo original fica congelado aqui de proposito: nenhuma tabela de backup e criada em public.
+-- Restaura o corpo do tratador que esta NO AR (producao), sem as checagens de ramo nulo, e remove o helper.
+-- O corpo fica congelado aqui de proposito: nenhuma tabela de backup e criada em public.
 begin;
 
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
@@ -75,7 +75,7 @@ begin
   end if;
   return v_ret;
 end;
-$function$
+$function$;
 
 -- Por ultimo: o tratador original volta a chamar o helper, entao ele so pode sair depois da recriacao.
 drop function if exists public.exigir_ramo_do_tratador(text);
