@@ -18,7 +18,9 @@ import { WavePlanningSchema } from "../_shared/schemas.ts";
  */
 type Cliente = any;
 
-const STATUS_PENDENTES = ["pendente", "em_separacao"];
+// `status_tarefa` nao tem `em_separacao` (esse valor e de `order_status`): o filtro nunca
+// alcancava tarefa em separacao e a previa de ondas saia vazia. Mesmo filtro de `src/pages/Ondas.tsx`.
+const STATUS_PENDENTES = ["pendente", "em_andamento"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
