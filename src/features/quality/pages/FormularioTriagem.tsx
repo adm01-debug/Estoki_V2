@@ -495,7 +495,7 @@ export default function FormularioTriagem() {
                 .maybeSingle()
                 .then(({ data, error: erroNivel }) => {
                   if (erroNivel) {
-                    logger.warn("Falha ao ler o nível do operador", erroNivel);
+                    logger.warn("Falha ao ler o nível do operador", { erro: erroNivel.message, codigo: erroNivel.code });
                     return;
                   }
                   if (typeof data?.nivel === "number") setNivelAtual(data.nivel);
