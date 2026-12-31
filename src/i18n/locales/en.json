@@ -1,5 +1,6 @@
 {
   "common": {
+    "dismissNotification": "Dismiss notification",
     "produtoBusca": {
       "placeholder": "Select product...",
       "buscar": "Search by name or SKU...",
@@ -55,7 +56,29 @@
     "page": "Page {{page}} of {{total}}",
     "exportSelected": "Export selected ({{count}})"
   },
+  "importador": {
+    "baixarModelo": "Download template",
+    "erroModelo": "Could not create the template",
+    "semSessao": "Sign in again to import",
+    "previa": "Check: {{mostradas}} of {{total}} rows to be saved",
+    "produtos": {
+      "resumo": "{{novos}} product(s) created, {{existentes}} already existed. {{ajustes}} balance(s) sent for approval in Adjustments."
+    },
+    "ajuste": {
+      "nome": "stock adjustments",
+      "botao": "Import spreadsheet",
+      "resumo": "{{criados}} adjustment(s) sent for approval, {{semMudanca}} unchanged, {{recusados}} refused",
+      "observacao": "Count imported from a spreadsheet",
+      "semProduto": "Product {{sku}} is not registered",
+      "semPosicao": "Location {{posicao}} not found",
+      "semLote": "Lot {{lote}} not found for this product",
+      "loteSemEndereco": "Lot {{lote}} has {{quantidade}} unit(s) without a location. Store the lot before adjusting",
+      "variosLotes": "Location {{posicao}} holds more than one lot. Enter the lot",
+      "jaPedido": "There is already a pending adjustment for this balance"
+    }
+  },
   "ondas": {
+    "codigoObrigatorio": "Enter the wave code",
     "planejar": {
       "botao": "Plan waves",
       "carregando": "Planning...",
@@ -94,6 +117,10 @@
       "confirmar": "Merge waves"
     }
   },
+  "senha": {
+    "mostrar": "Show password",
+    "ocultar": "Hide password"
+  },
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Accept count",
@@ -120,6 +147,7 @@
       "sucesso": "Cycle in progress",
       "sucessoDesc": "{{total}} counts ready to do"
     },
+    "contagemCega": "Hide system balance",
     "contarDeNovo": "Count again",
     "enderecoVazio": "Empty address in the system",
     "lote": "lot {{numero}}",
@@ -544,6 +572,43 @@
       }
     }
   },
+  "auditoriaFiltros": {
+    "acao": "Action type",
+    "todasAcoes": "All actions",
+    "entidade": "Entity type",
+    "todasEntidades": "All entities",
+    "acoes": {
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "login": "Login",
+      "logout": "Logout",
+      "approve": "Approval",
+      "reject": "Rejection",
+      "adjust": "Adjustment",
+      "adjust_estorno": "Adjustment reversal",
+      "export": "Export",
+      "bulk_create": "Bulk create",
+      "role_grant": "Role granted",
+      "role_revoke": "Role revoked",
+      "error": "Error"
+    },
+    "entidades": {
+      "produtos": "Products",
+      "estoque": "Stock",
+      "ajustes_estoque": "Stock adjustments",
+      "aprovacao_movimentacao": "Movement approvals",
+      "orders": "Orders",
+      "receiving": "Receivings",
+      "shipment": "Shipments",
+      "comprovante_entrega": "Proofs of delivery",
+      "nfe_document": "Invoices",
+      "gamificacao_transacoes": "Gamification coins",
+      "user_roles": "User roles",
+      "session": "Sessions",
+      "system": "System"
+    }
+  },
   "acessoIp": {
     "titulo": "IP access",
     "descricao": "List of IP addresses (or CIDR ranges) registered as allowed.",
@@ -892,6 +957,7 @@
         "fechar": "Close",
         "erro": "Could not calculate the route: {{mensagem}}",
         "resumo": "{{itens}} items in {{posicoes}} locations. Distance {{base}} → {{otimizada}} ({{pct}}% shorter).",
+        "tempoPrevisto": "Estimated time: about {{minutos}} min ({{segundos}} s per item).",
         "semEndereco": "{{n}} item(s) with no stock in a location were left out of the route.",
         "colSeq": "#",
         "colPosicao": "Location",
@@ -1256,6 +1322,10 @@
       "vazio": "No suppliers registered",
       "vazioDescricao": "Register suppliers to be able to issue purchase orders.",
       "prazoDias": "{{count}} day(s)",
+      "prazoReal": "Actual lead time",
+      "prazoMedido": "{{dias}} days, varies by {{variacao}}",
+      "comprasMedidas": "{{n}} received order(s)",
+      "semMedicao": "No received orders",
       "confirmarTitulo": "Delete this supplier?",
       "confirmarDescricao": "A supplier with a purchase order cannot be deleted.",
       "erroCarregar": "Could not load suppliers"
@@ -1271,7 +1341,17 @@
       "fornecedorExcluirErro": "Could not delete the supplier"
     }
   },
+  "endereco": {
+    "ocupacao": "Occupancy",
+    "ocupacaoValor": "{{percentual}}% ({{kg}} of {{capacidade}} kg)",
+    "semPeso": "{{itens}} item(s) without a registered weight: the real occupancy is higher",
+    "ultimaContagem": "Last count",
+    "nuncaContado": "Never counted",
+    "contagemIndisponivel": "Could not be checked"
+  },
   "produtos": {
+    "loteVencido": "Expired lot",
+    "loteVence": "Expires in {{dias}} day(s)",
     "form": {
       "barcode": "Barcode",
       "barcodePlaceholder": "EAN-13 or internal code",
@@ -1284,6 +1364,8 @@
     "inativoNoCatalogo": "Inactive in catalog"
   },
   "usuarios": {
+    "emailInvalidoTitulo": "Invalid email",
+    "emailInvalidoDescricao": "Check the address: it is what the person signs in with.",
     "titulo": "Gerenciamento de Usuários",
     "buscarPlaceholder": "Buscar por nome ou email...",
     "buscarAria": "Buscar por nome ou email",
@@ -1372,6 +1454,11 @@
     "quarentena": "Quarentena"
   },
   "triagemConclusao": {
+    "tempo": {
+      "atencao": "Over the usual time",
+      "atraso": "Far over the usual time"
+    },
+    "aprovadasDoTotal": "{{aprovada}} of {{recebida}} approved",
     "grupos": {
       "titulo": "Rejection groups",
       "descricao": "Up to {{max}} groups, each with quantity, reason, photo and destination.",
@@ -1450,6 +1537,10 @@
       "aceita_com_desconto": "Purchasing accepted these pieces with a supplier discount. Check and approve. If they are still not good, reject them again.",
       "aceita_como_veio": "Purchasing accepted these pieces as they came. Check and approve. If they are still not good, reject them again."
     }
+  },
+  "cep": {
+    "buscando": "Looking up the address...",
+    "naoEncontrado": "Address not found. Fill it in by hand."
   },
   "clientes": {
     "pagina": "Page {{atual}} of {{total}}",

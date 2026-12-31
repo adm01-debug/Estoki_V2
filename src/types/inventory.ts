@@ -13,6 +13,7 @@ export interface SaldoPosicao {
     nome: string;
     sku: string;
     curva_abc?: string | null;
+    peso_unitario?: number | null;
   };
   lote?: {
     numero_lote: string;

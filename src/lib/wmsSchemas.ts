@@ -1,17 +1,32 @@
 import { z } from "zod";
+import { inteiroDaPlanilha, textoDaPlanilha } from "@/lib/importacao/celulas";
 
-export const produtoEstoqueSchema = z.object({
-  codigo: z.string().min(1),
-  nome: z.string().min(1),
-  descricao: z.string().optional(),
-  unidade: z.string().default("UN"),
-  quantidade: z.coerce.number().int().min(0).default(0),
-  localizacao: z.string().optional(),
-  lote: z.string().optional(),
-  validade: z.string().optional(),
-  custo_unitario: z.coerce.number().positive().optional(),
-  ativo: z.coerce.boolean().default(true),
-});
+const vazioVira = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === null || (typeof v === "string" && !v.trim()) ? undefined : v), schema);
+
+/** Produto da planilha de `/estoque`. A coluna do código pode se chamar `sku` ou `codigo`. */
+export const produtoEstoqueSchema = z.preprocess(
+  (linha) => {
+    const l = linha as Record<string, unknown>;
+    return { ...l, sku: l.sku || l.codigo };
+  },
+  z
+    .object({
+      sku: textoDaPlanilha,
+      nome: textoDaPlanilha,
+      descricao: vazioVira(textoDaPlanilha.optional()),
+      unidade: vazioVira(textoDaPlanilha.default("UN")),
+      quantidade: vazioVira(inteiroDaPlanilha.optional()),
+      localizacao: vazioVira(textoDaPlanilha.optional()),
+      lote: vazioVira(textoDaPlanilha.optional()),
+    })
+    .refine((l) => !l.quantidade || l.localizacao, {
+      path: ["localizacao"],
+      message: "Quantidade precisa da localização",
+    })
+);
+
+export type ProdutoPlanilha = z.infer<typeof produtoEstoqueSchema>;
 
 export const movimentacaoSchema = z.object({
   produto_id: z.string().uuid(),

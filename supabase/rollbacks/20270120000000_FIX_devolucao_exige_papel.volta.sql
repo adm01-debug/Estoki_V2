@@ -6,6 +6,11 @@
 -- 'recebido', o que credita estoque. Nenhuma linha e apagada.
 -- Repetivel: rodar duas vezes seguidas nao quebra nada.
 
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
+BEGIN;
+
+
 CREATE OR REPLACE FUNCTION public.registrar_devolucao(
   p_tipo public.tipo_registro_td, p_pedido text, p_produto text, p_quantidade integer,
   p_motivo public.motivo_td, p_descricao text, p_sku text DEFAULT NULL::text,
@@ -165,3 +170,5 @@ grant execute on function public.mover_status_devolucao(uuid, public.status_regi
 -- A trava nasceu nesta mudanca: sai junto.
 
 DROP FUNCTION IF EXISTS public.devolucao_exige_papel(uuid, text);
+
+COMMIT;

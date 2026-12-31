@@ -267,6 +267,11 @@ export function parseNFeXML(xmlString: string): NFeParsed {
     throw new Error("XML não contém dados do destinatário");
   }
 
+  // A chave identifica a nota no banco: incompleta, a mesma nota entraria de novo sem aviso.
+  if (!/^\d{44}$/.test(chaveAcesso)) {
+    throw new Error("Chave de acesso da NF-e inválida: são 44 números");
+  }
+
   // Produtos
   const dets = infNFe.getElementsByTagName("det");
 

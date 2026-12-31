@@ -6,6 +6,11 @@
 -- Nenhuma tabela, coluna ou linha e apagada ou alterada por esta volta.
 -- Repetivel: rodar duas vezes seguidas nao quebra nada.
 
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
+BEGIN;
+
+
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -78,5 +83,6 @@ begin
   end if;
   return v_ret;
 end;
-$function$
+$function$;
 
+COMMIT;

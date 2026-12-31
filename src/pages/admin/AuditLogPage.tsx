@@ -1,4 +1,6 @@
 import { AuditoriaEnterpriseViewer } from "@/components/admin/AuditoriaEnterpriseViewer";
+import { AuditoriaFiltros } from "@/components/admin/AuditoriaFiltros";
+import { filtroBuscaAuditoria } from "@/lib/auditoriaFiltros";
 import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
@@ -55,6 +57,8 @@ export default function AuditLogPage() {
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [termoBusca, setTermoBusca] = useState("");
+  const [acao, setAcao] = useState<string>();
+  const [entidade, setEntidade] = useState<string>();
   const pageSize = 100;
 
   useEffect(() => {
@@ -64,17 +68,19 @@ export default function AuditLogPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [termoBusca]);
+  }, [termoBusca, acao, entidade]);
 
   const filters = useMemo(
-    () => ({ page, pageSize, user_email: termoBusca || undefined }),
-    [page, termoBusca]
+    () => ({ page, pageSize, busca: termoBusca, action: acao, entity_type: entidade }),
+    [page, termoBusca, acao, entidade]
   );
   const { logs, isLoading, isError, refetch, getStats, count } = useAuditLog(filters);
   const totalPaginas = Math.max(1, Math.ceil(count / pageSize));
 
   const { exportData, isExporting } = useTableExport<AuditLogEntry>({
     table: "audit_log",
+    filters: { action: acao, entity_type: entidade },
+    or: filtroBuscaAuditoria(termoBusca),
     filename: `audit_log_${format(new Date(), "yyyy-MM-dd")}`,
     columns: [
       {
@@ -190,6 +196,12 @@ export default function AuditLogPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
+                <AuditoriaFiltros
+                  acao={acao}
+                  entidade={entidade}
+                  onAcao={setAcao}
+                  onEntidade={setEntidade}
+                />
                 <Button
                   aria-label="Atualizar"
                   variant="outline"

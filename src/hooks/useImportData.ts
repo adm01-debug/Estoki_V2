@@ -7,6 +7,8 @@ export interface ImportResult<T> {
   errors: ImportError[];
   total: number;
   fileName: string;
+  /** Linha da planilha de cada item de `success`, na mesma ordem. */
+  linhas: number[];
 }
 
 export interface ImportError {
@@ -18,9 +20,17 @@ export interface ImportError {
 
 export type ImportStatus = "idle" | "parsing" | "validating" | "importing" | "complete" | "error";
 
+/** O que a gravação conta de volta. Sem isso a tela dizia "importados" até para linha recusada. */
+export interface ResumoImportacao {
+  mensagem: string;
+  erros: { row: number; message: string }[];
+}
+
+export type AoImportar<T> = (data: T[], linhas: number[]) => Promise<ResumoImportacao | void>;
+
 interface UseImportDataOptions<T> {
   schema: z.ZodSchema<T>;
-  onImport: (data: T[]) => Promise<void>;
+  onImport: AoImportar<T>;
   maxRows?: number;
   skipFirstRow?: boolean;
 }
@@ -94,9 +104,11 @@ export function useImportData<T>(options: UseImportDataOptions<T>) {
     (data: unknown[]): ImportResult<T> => {
       const success: T[] = [];
       const errors: ImportError[] = [];
+      const linhas: number[] = [];
       data.slice(0, maxRows).forEach((row, index) => {
         try {
           success.push(schema.parse(row));
+          linhas.push(index + 2);
         } catch (error) {
           if (error instanceof z.ZodError) {
             error.issues.forEach((err) => {
@@ -110,7 +122,7 @@ export function useImportData<T>(options: UseImportDataOptions<T>) {
           }
         }
       });
-      return { success, errors, total: data.length, fileName: "" };
+      return { success, errors, total: data.length, fileName: "", linhas };
     },
     [schema, maxRows]
   );
@@ -153,9 +165,18 @@ export function useImportData<T>(options: UseImportDataOptions<T>) {
     setStatus("importing");
     setProgress(70);
     try {
-      await onImport(result.success);
+      const resumo = await onImport(result.success, result.linhas);
       setProgress(100);
-      toast.success(`${result.success.length} registros importados com sucesso!`);
+      if (resumo && resumo.erros.length > 0) {
+        const errors = resumo.erros.map((e) => ({ ...e, field: "-" }));
+        setResult({ ...result, success: [], linhas: [], errors });
+        setStatus("complete");
+        toast.warning(resumo.mensagem);
+        return;
+      }
+      toast.success(
+        resumo?.mensagem ?? `${result.success.length} registros importados com sucesso!`
+      );
       setTimeout(() => {
         setStatus("idle");
         setResult(null);

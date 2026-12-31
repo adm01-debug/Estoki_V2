@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
+import { CampoCep } from "@/components/common/CampoCep";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { armazemSchema, errosPorCampo, UFS } from "@/lib/validations/cadastros";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,6 +100,7 @@ function descreverVinculos(vinculos: Vinculos): string {
 }
 
 export default function WarehousesPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Armazem | null>(null);
@@ -299,12 +302,7 @@ export default function WarehousesPage() {
                   </option>
                 ))}
               </select>
-              <Input
-                placeholder="CEP (00000-000)"
-                aria-label="CEP"
-                value={form.cep}
-                onChange={(e) => setForm({ ...form, cep: e.target.value })}
-              />
+              <CampoCep rotulo={t("clientes.cep")} form={form} setForm={setForm} />
               <Input
                 type="number"
                 min={0}

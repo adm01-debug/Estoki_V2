@@ -3541,6 +3541,27 @@ const LOTES_261227 = [
       ["public.outbox", "to_regclass('public.outbox') is not null"],
     ],
   },
+  {
+    // Devolucao so com papel: registrar exige operador/supervisor/admin, mover status exige
+    // supervisor/admin, na empresa do registro. A prova e a trava existir com a checagem de papel
+    // dentro -- so existir nao basta, porque a versao anterior tambem existia e aceitava qualquer
+    // sessao. Aprovada pelo dono em 31/12/2026 (recado do coordenador, linha 9746 do mural).
+    arquivo: "20270120000000_FIX_devolucao_exige_papel.sql",
+    nome: "devolucao_exige_papel",
+    aplicado:
+      "to_regprocedure('public.devolucao_exige_papel(uuid,text)') is not null and " +
+      // pg_get_functiondef com 'funcao(...)'::regprocedure da ERRO quando a funcao ainda nao existe
+      // (42883) e derruba a consulta inteira de leitura, quebrando TODAS as pendencias. O caminho
+      // seguro: to_regprocedure devolve NULL nesse caso e coalesce trata.
+      "coalesce(pg_get_functiondef(to_regprocedure('public.devolucao_exige_papel(uuid,text)')), '') like '%user_roles%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.registrar_devolucao(public.tipo_registro_td,text,text,integer,public.motivo_td,text,text,text,text)')), '') like '%devolucao_exige_papel%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.mover_status_devolucao(uuid,public.status_registro_td,text,uuid,uuid,integer,uuid)')), '') like '%devolucao_exige_papel%'",
+    dependencias: [
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
+      ["public.ajustar_saldo_posicao", "to_regprocedure('public.ajustar_saldo_posicao(uuid,uuid,integer)') is not null"],
+    ],
+  },
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */

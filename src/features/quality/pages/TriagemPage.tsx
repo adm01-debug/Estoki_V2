@@ -65,6 +65,7 @@ import { TriagemStatsCards } from "../components/formulario/TriagemStatsCards";
 import { getStatus, statusConfig, formatDate } from "../components/formulario/triagemHelpers";
 import { TriagemListItem } from "../components/triagem-page/TriagemListItem";
 import { QuickScanner } from "../components/triagem-page/QuickScanner";
+import { filtroDeTravados } from "../services/triagemIndicadores";
 import { ordemFila } from "../services/triagemConclusao";
 
 const ITEMS_PER_PAGE = 10;
@@ -253,18 +254,16 @@ export default function TriagemPage() {
   // Otimizacao: aplica o filtro do fornecedor recomendado (maior taxa de aprovacao)
   // para o operador priorizar o que esta travando o fluxo.
   const aplicarOtimizacao = useCallback(() => {
-    const reprovados = items.filter(
-      (i: any) => i.resultado === "reprovado" || i.resultado === "ressalva"
-    );
-    if (!reprovados.length) {
+    const travados = filtroDeTravados(items);
+    if (!travados) {
       toast.success("Nenhum item travado: o fluxo ja esta otimizado");
       return;
     }
     haptics.light();
-    setStatusFilter("reprovado");
+    setStatusFilter(travados.status);
     setCurrentPage(1);
     toast.info(
-      `${reprovados.length} item(ns) travado(s) priorizado(s). Filtro aplicado: Reprovados.`
+      `${travados.total} item(ns) travado(s) priorizado(s). Filtro aplicado: ${statusConfig[travados.status].label}.`
     );
   }, [items]);
 

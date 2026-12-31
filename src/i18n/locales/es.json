@@ -1,5 +1,6 @@
 {
   "common": {
+    "dismissNotification": "Descartar notificación",
     "produtoBusca": {
       "placeholder": "Seleccione el producto...",
       "buscar": "Buscar por nombre o SKU...",
@@ -55,7 +56,29 @@
     "page": "Página {{page}} de {{total}}",
     "exportSelected": "Exportar seleccionadas ({{count}})"
   },
+  "importador": {
+    "baixarModelo": "Descargar plantilla",
+    "erroModelo": "No se pudo generar la plantilla",
+    "semSessao": "Inicie sesión de nuevo para importar",
+    "previa": "Revisión: {{mostradas}} de {{total}} filas que se guardarán",
+    "produtos": {
+      "resumo": "{{novos}} producto(s) registrado(s), {{existentes}} ya existían. {{ajustes}} saldo(s) enviados para aprobación en Ajustes."
+    },
+    "ajuste": {
+      "nome": "ajustes de stock",
+      "botao": "Importar hoja",
+      "resumo": "{{criados}} ajuste(s) enviados para aprobación, {{semMudanca}} sin diferencia, {{recusados}} rechazado(s)",
+      "observacao": "Conteo importado desde una hoja",
+      "semProduto": "Producto {{sku}} no registrado",
+      "semPosicao": "Ubicación {{posicao}} no encontrada",
+      "semLote": "Lote {{lote}} no encontrado en este producto",
+      "loteSemEndereco": "El lote {{lote}} tiene {{quantidade}} pieza(s) sin ubicación. Guarde el lote antes de ajustar",
+      "variosLotes": "La ubicación {{posicao}} tiene más de un lote. Indique el lote",
+      "jaPedido": "Ya existe un ajuste pendiente para este saldo"
+    }
+  },
   "ondas": {
+    "codigoObrigatorio": "Indique el código de la ola",
     "planejar": {
       "botao": "Planificar olas",
       "carregando": "Planificando...",
@@ -94,6 +117,10 @@
       "confirmar": "Fusionar olas"
     }
   },
+  "senha": {
+    "mostrar": "Mostrar contraseña",
+    "ocultar": "Ocultar contraseña"
+  },
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Aceptar conteo",
@@ -120,6 +147,7 @@
       "sucesso": "Ciclo en curso",
       "sucessoDesc": "{{total}} conteos listos para hacer"
     },
+    "contagemCega": "Ocultar saldo del sistema",
     "contarDeNovo": "Contar de nuevo",
     "enderecoVazio": "Dirección vacía en el sistema",
     "lote": "lote {{numero}}",
@@ -544,6 +572,43 @@
       }
     }
   },
+  "auditoriaFiltros": {
+    "acao": "Tipo de acción",
+    "todasAcoes": "Todas las acciones",
+    "entidade": "Tipo de entidad",
+    "todasEntidades": "Todas las entidades",
+    "acoes": {
+      "create": "Creación",
+      "update": "Actualización",
+      "delete": "Eliminación",
+      "login": "Inicio de sesión",
+      "logout": "Cierre de sesión",
+      "approve": "Aprobación",
+      "reject": "Rechazo",
+      "adjust": "Ajuste",
+      "adjust_estorno": "Reversión de ajuste",
+      "export": "Exportación",
+      "bulk_create": "Alta en lote",
+      "role_grant": "Rol concedido",
+      "role_revoke": "Rol retirado",
+      "error": "Error"
+    },
+    "entidades": {
+      "produtos": "Productos",
+      "estoque": "Stock",
+      "ajustes_estoque": "Ajustes de stock",
+      "aprovacao_movimentacao": "Aprobaciones de movimiento",
+      "orders": "Pedidos",
+      "receiving": "Recepciones",
+      "shipment": "Envíos",
+      "comprovante_entrega": "Comprobantes de entrega",
+      "nfe_document": "Facturas",
+      "gamificacao_transacoes": "Monedas de gamificación",
+      "user_roles": "Roles de usuario",
+      "session": "Sesiones",
+      "system": "Sistema"
+    }
+  },
   "acessoIp": {
     "titulo": "Acceso por IP",
     "descricao": "Lista de direcciones IP (o rangos CIDR) registradas como permitidas.",
@@ -892,6 +957,7 @@
         "fechar": "Cerrar",
         "erro": "No se pudo calcular la ruta: {{mensagem}}",
         "resumo": "{{itens}} ítems en {{posicoes}} posiciones. Distancia {{base}} → {{otimizada}} ({{pct}}% menor).",
+        "tempoPrevisto": "Tiempo previsto: cerca de {{minutos}} min ({{segundos}} s por artículo).",
         "semEndereco": "{{n}} ítem(s) sin saldo en una posición quedaron fuera de la ruta.",
         "colSeq": "#",
         "colPosicao": "Posición",
@@ -1256,6 +1322,10 @@
       "vazio": "Ningún proveedor registrado",
       "vazioDescricao": "Registre proveedores para poder emitir pedidos de compra.",
       "prazoDias": "{{count}} día(s)",
+      "prazoReal": "Plazo real",
+      "prazoMedido": "{{dias}} días, varía {{variacao}}",
+      "comprasMedidas": "{{n}} compra(s) recibida(s)",
+      "semMedicao": "Ninguna compra recibida",
       "confirmarTitulo": "¿Eliminar este proveedor?",
       "confirmarDescricao": "Un proveedor con pedido de compra no se puede eliminar.",
       "erroCarregar": "No se pudieron cargar los proveedores"
@@ -1271,7 +1341,17 @@
       "fornecedorExcluirErro": "No se pudo eliminar el proveedor"
     }
   },
+  "endereco": {
+    "ocupacao": "Ocupación",
+    "ocupacaoValor": "{{percentual}}% ({{kg}} de {{capacidade}} kg)",
+    "semPeso": "{{itens}} artículo(s) sin peso registrado: la ocupación real es mayor",
+    "ultimaContagem": "Último conteo",
+    "nuncaContado": "Nunca contado",
+    "contagemIndisponivel": "No se pudo consultar"
+  },
   "produtos": {
+    "loteVencido": "Lote vencido",
+    "loteVence": "Vence en {{dias}} día(s)",
     "inativo": "Inactivo",
     "skuRotulo": "SKU",
     "unidadeRotulo": "Unidad",
@@ -1284,6 +1364,8 @@
     }
   },
   "usuarios": {
+    "emailInvalidoTitulo": "Correo no válido",
+    "emailInvalidoDescricao": "Revise la dirección: es la que la persona usa para entrar.",
     "titulo": "Gerenciamento de Usuários",
     "buscarPlaceholder": "Buscar por nome ou email...",
     "buscarAria": "Buscar por nome ou email",
@@ -1372,6 +1454,11 @@
     "quarentena": "Quarentena"
   },
   "triagemConclusao": {
+    "tempo": {
+      "atencao": "Por encima del tiempo habitual",
+      "atraso": "Muy por encima del tiempo habitual"
+    },
+    "aprovadasDoTotal": "{{aprovada}} de {{recebida}} aprobadas",
     "grupos": {
       "titulo": "Grupos de rechazo",
       "descricao": "Hasta {{max}} grupos, cada uno con cantidad, motivo, foto y destino.",
@@ -1450,6 +1537,10 @@
       "aceita_com_desconto": "Compras aceptó estas piezas con descuento del proveedor. Revise y apruebe. Si aún no sirven, rechácelas de nuevo.",
       "aceita_como_veio": "Compras aceptó estas piezas como vinieron. Revise y apruebe. Si aún no sirven, rechácelas de nuevo."
     }
+  },
+  "cep": {
+    "buscando": "Buscando la dirección...",
+    "naoEncontrado": "Dirección no encontrada. Complétela a mano."
   },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}",

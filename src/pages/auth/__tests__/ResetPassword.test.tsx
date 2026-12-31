@@ -60,4 +60,15 @@ describe("ResetPassword", () => {
     expect(screen.getByText(/Mínimo 8 caracteres/)).toBeInTheDocument();
     expect(screen.getByText(/Caractere especial/)).toBeInTheDocument();
   });
+
+  it("mostra e volta a esconder a senha digitada", () => {
+    render(<ResetPasswordPage />);
+    const mostrar = screen.getAllByRole("button", { name: /senha.mostrar|Mostrar senha/ })[0];
+    expect(campo("password")).toHaveAttribute("type", "password");
+    fireEvent.click(mostrar);
+    expect(campo("password")).toHaveAttribute("type", "text");
+    expect(campo("confirm")).toHaveAttribute("type", "password");
+    fireEvent.click(mostrar);
+    expect(campo("password")).toHaveAttribute("type", "password");
+  });
 });

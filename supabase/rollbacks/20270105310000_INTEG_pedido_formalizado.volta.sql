@@ -10,6 +10,10 @@
 -- Origem do corpo: estado-anterior-estoki/volta-310000.sql da coordenacao, lido da producao em 29/12/2026.
 -- Verificado pelo Sentinela (linha 6258 do mural) e pela conferencia de 30/12.
 
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
+BEGIN;
+
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -38,8 +42,10 @@ begin
     if coalesce(e.origem, '') not in ('supply', 'promo_supply') then
       raise exception 'ocorrencia.resolvida de origem não aceita: %', coalesce(e.origem, '(vazia)');
     end if;
+    -- O coalesce nao e enfeite: `x || NULL` em jsonb da NULL, e a linha inteira do tratador
+    -- (inclusive 'tratador' e 'tipo') sumiria. Se a rotina devolver nulo, fica o objeto vazio.
     return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo)
-           || public.registrar_ocorrencia_resolvida(e.ids, e.dados);
+           || coalesce(public.registrar_ocorrencia_resolvida(e.ids, e.dados), '{}'::jsonb);
   end if;
 
   if e.tipo = 'kit.rota.teste' then
@@ -77,3 +83,5 @@ end;
 $function$;
 revoke all on function public.eventos_tratador_do_sistema(uuid) from public, anon, authenticated;
 drop function if exists public.registrar_pedido_formalizado(uuid, timestamptz, jsonb, jsonb);
+
+COMMIT;

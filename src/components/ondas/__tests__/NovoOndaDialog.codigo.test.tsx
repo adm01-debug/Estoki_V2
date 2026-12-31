@@ -100,4 +100,14 @@ describe("NovoOndaDialog — codigo unico por tenant (E-162)", () => {
     expect(insertados).toHaveLength(1);
     expect(onSuccess).not.toHaveBeenCalled();
   });
+
+  it("sem codigo, avisa e nao grava a onda", async () => {
+    render(<NovoOndaDialog onSuccess={onSuccess} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /nova onda/i }));
+    await user.clear(screen.getByDisplayValue(/^ON-COD-/));
+    await user.click(screen.getByRole("button", { name: /criar/i }));
+    expect(toastError).toHaveBeenCalledTimes(1);
+    expect(insertados).toHaveLength(0);
+  });
 });

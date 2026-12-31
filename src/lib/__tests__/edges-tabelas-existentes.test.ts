@@ -31,7 +31,9 @@ const FUNCTIONS = resolve(RAIZ, "supabase/functions");
 function tabelasDoBanco(): Set<string> {
   const fonte = readFileSync(TYPES, "utf8");
   const inicio = fonte.indexOf("Tables: {");
-  const fim = fonte.indexOf("Views: {", inicio);
+  // Views entram junto: `.from()` tambem le view, e parar em `Views: {` acusava
+  // `evento_fila_saude` de nao existir.
+  const fim = fonte.indexOf("Functions: {", inicio);
   const bloco = fonte.slice(inicio, fim);
   return new Set([...bloco.matchAll(/^ {6}([a-z0-9_]+): \{/gm)].map((m) => m[1]));
 }

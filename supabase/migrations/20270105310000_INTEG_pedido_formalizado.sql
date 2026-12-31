@@ -13,7 +13,7 @@
 --
 -- Quem ve: o mesmo de `lotes`, quem esta logado na propria empresa. Ninguem grava pela API, so o tratador do evento.
 --
--- Idempotente. Volta: estado-anterior-estoki/volta-310000.sql (coordenacao); a volta nao apaga a tabela.
+-- Idempotente. Volta: supabase/rollbacks/20270105310000_INTEG_pedido_formalizado.volta.sql; a volta nao apaga a tabela.
 set local lock_timeout = '5s';
 
 create table if not exists public.pedidos_esperados (

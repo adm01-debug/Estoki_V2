@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Layers } from "lucide-react";
+import { SituacaoEndereco } from "@/components/ocupacao/SituacaoEndereco";
 import type { PosicaoEstoque } from "../../hooks/useEstoque";
 
 export function PosicaoInfoCard({ position }: { position: PosicaoEstoque }) {
@@ -46,6 +47,14 @@ export function PosicaoInfoCard({ position }: { position: PosicaoEstoque }) {
             </div>
           )}
         </div>
+        <SituacaoEndereco
+          posicaoId={position.id}
+          capacidadeKg={position.capacidade_kg}
+          itens={(position.saldos ?? []).map((s) => ({
+            quantidade: s.quantidade,
+            pesoUnitario: s.produto?.peso_unitario,
+          }))}
+        />
       </CardContent>
     </Card>
   );

@@ -647,6 +647,9 @@ export const CreateLotSchema = z.object({
   manufacturingDate: z.string().max(40).optional(),
   expirationDate: z.string().max(40).optional(),
   supplierId: z.string().uuid().optional(),
+  // E314: a prova diaria declara que o lote e prova. Sem isso o lote dela entra no estoque
+  // exibido e o numero de unidades deixa de ser o real (eram 1.200 de 4.185 em producao).
+  ehTeste: z.boolean().optional(),
 });
 
 export const CreatePaymentIntentSchema = z.object({
@@ -1631,5 +1634,13 @@ export const NotificacaoEnvioSchema = z.object({
   tag: z.string().max(100).optional(),
   referencia_tipo: z.string().max(80).optional(),
   referencia_id: z.string().uuid().optional(),
+});
+
+// SMS e WhatsApp: quem envia para fora informa o telefone. Só chamada interna pode, senão um usuário
+// comum gastaria o crédito do provedor mandando mensagem para qualquer número.
+export const MensagemExternaSchema = NotificacaoEnvioSchema.extend({
+  telefone: z.string().max(30).optional(),
+  modelo: z.string().trim().min(1).max(512).optional(),
+  componentes: z.array(z.record(z.unknown())).max(10).optional(),
 });
 

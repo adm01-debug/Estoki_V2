@@ -38,7 +38,8 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+        // Credencial de quem chamou: com a de servico, `reports` nao sabe filtrar a empresa.
+        Authorization: req.headers.get("Authorization") ?? "",
       },
       body: JSON.stringify({ report: "inventory_summary", params: parsed.data }),
     });

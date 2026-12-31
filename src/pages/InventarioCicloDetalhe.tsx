@@ -29,8 +29,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useInventarioCiclico } from "@/hooks/useInventarioCiclico";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { Contagem, Ciclo } from "@/hooks/useInventarioCiclico/types";
 import { AceitarContagemDialog } from "@/components/inventario/AceitarContagemDialog";
+import { ContagemCega } from "@/components/inventario/ContagemCega";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 
@@ -69,6 +71,7 @@ export default function InventarioCicloDetalhe() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [cega, setCega] = useLocalStorage("inventario.contagemCega", false);
   const { t } = useTranslation();
   const { role } = useAuth();
   const podeAjustar = role === "admin" || role === "supervisor";
@@ -303,10 +306,11 @@ export default function InventarioCicloDetalhe() {
           <>
             {pendentes.length > 0 && (
               <Card>
-                <CardHeader className="pb-2">
+                <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-base">
                     Posicoes Pendentes ({pendentes.length})
                   </CardTitle>
+                  <ContagemCega ligada={cega} onChange={setCega} />
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {pendentes.map((cont) => {
@@ -316,9 +320,11 @@ export default function InventarioCicloDetalhe() {
                       <div key={cont.id} className="flex items-end gap-2 rounded-lg border p-3">
                         <div className="flex-1 space-y-1">
                           <DescricaoContagem contagem={cont} />
-                          <p className="text-xs text-muted-foreground">
-                            Sistema: {cont.quantidade_sistema} un.
-                          </p>
+                          {!cega && (
+                            <p className="text-xs text-muted-foreground">
+                              Sistema: {cont.quantidade_sistema} un.
+                            </p>
+                          )}
                           {statusInfo && (
                             <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                           )}

@@ -13,6 +13,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/hooks/useAuth";
+import { usePrazoReal } from "@/hooks/usePrazoReal";
+import { PrazoRealFornecedor } from "@/components/compras/PrazoRealFornecedor";
 import { FornecedorDialog } from "@/components/compras/FornecedorDialog";
 import type { DadosFornecedor, Fornecedor } from "@/services/comprasService";
 
@@ -37,6 +39,7 @@ export function FornecedoresPainel({
   // Este booleano so evita botao que falha com erro de permissao; hierarquico como a policy.
   const podeGerenciar = podeGerenciarProp ?? hasRole("supervisor");
   const { t } = useTranslation();
+  const prazoReal = usePrazoReal();
   const [editando, setEditando] = useState<Fornecedor | null>(null);
   const [aberto, setAberto] = useState(false);
   const [excluindo, setExcluindo] = useState<Fornecedor | null>(null);
@@ -67,6 +70,7 @@ export function FornecedoresPainel({
               <TableHead>{t("compras.fornecedor.nome")}</TableHead>
               <TableHead>{t("compras.fornecedor.email")}</TableHead>
               <TableHead>{t("compras.fornecedor.prazo")}</TableHead>
+              <TableHead>{t("compras.fornecedor.prazoReal")}</TableHead>
               <TableHead className="sticky right-0 bg-background text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                 {t("compras.pedidos.acoes")}
               </TableHead>
@@ -79,6 +83,16 @@ export function FornecedoresPainel({
                 <TableCell className="text-muted-foreground">{f.email ?? "—"}</TableCell>
                 <TableCell>
                   {t("compras.fornecedor.prazoDias", { count: f.lead_time_days })}
+                </TableCell>
+                <TableCell>
+                  {prazoReal.isSuccess ? (
+                    <PrazoRealFornecedor
+                      prazo={prazoReal.data.get(f.id)}
+                      cadastradoDias={f.lead_time_days}
+                    />
+                  ) : (
+                    "—"
+                  )}
                 </TableCell>
                 <TableCell className="sticky right-0 bg-background text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                   <Button

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -24,6 +25,7 @@ import { gerarCodigoOnda } from "@/lib/codigoOnda";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<{
@@ -90,6 +92,10 @@ export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
   };
 
   const handleSave = async () => {
+    if (!formData.codigo.trim()) {
+      toast.error(t("ondas.codigoObrigatorio"));
+      return;
+    }
     setSaving(true);
     try {
       let codigo = formData.codigo.trim();
