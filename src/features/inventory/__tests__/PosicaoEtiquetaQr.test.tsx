@@ -33,9 +33,9 @@ describe("PosicaoEtiquetaQr", () => {
 
   it("imprime a etiqueta da posicao com o QR", async () => {
     render(<PosicaoEtiquetaQr position={posicao} />);
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /Imprimir etiqueta da posicao A-01-01/ })
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /Imprimir etiqueta da posicao A-01-01/ }));
     await waitFor(() => expect(gerar).toHaveBeenCalledTimes(1));
     expect(gerar.mock.calls[0][0]).toEqual([
       {
