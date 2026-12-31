@@ -56,6 +56,7 @@
     "exportSelected": "Export selected ({{count}})"
   },
   "ondas": {
+    "codigoObrigatorio": "Enter the wave code",
     "planejar": {
       "botao": "Plan waves",
       "carregando": "Planning...",
@@ -93,6 +94,10 @@
       "somenteAbertas": "Only pending or in-progress waves of this unit are listed.",
       "confirmar": "Merge waves"
     }
+  },
+  "senha": {
+    "mostrar": "Show password",
+    "ocultar": "Hide password"
   },
   "inventarioCiclico": {
     "aceitar": {
@@ -1284,6 +1289,8 @@
     "inativoNoCatalogo": "Inactive in catalog"
   },
   "usuarios": {
+    "emailInvalidoTitulo": "Invalid email",
+    "emailInvalidoDescricao": "Check the address: it is what the person signs in with.",
     "titulo": "Gerenciamento de Usuários",
     "buscarPlaceholder": "Buscar por nome ou email...",
     "buscarAria": "Buscar por nome ou email",

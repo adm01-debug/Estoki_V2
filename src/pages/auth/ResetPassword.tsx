@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { CampoSenha } from "@/components/common/CampoSenha";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { Box, Lock, Loader2 } from "lucide-react";
@@ -68,9 +68,8 @@ const ResetPasswordPage = () => {
               <Label htmlFor="password" className="text-sm font-medium text-sidebar-foreground/70">
                 Nova Senha
               </Label>
-              <Input
+              <CampoSenha
                 id="password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="border-sidebar-border bg-sidebar-accent/60"
@@ -84,9 +83,8 @@ const ResetPasswordPage = () => {
               <Label htmlFor="confirm" className="text-sm font-medium text-sidebar-foreground/70">
                 Confirmar Nova Senha
               </Label>
-              <Input
+              <CampoSenha
                 id="confirm"
-                type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="border-sidebar-border bg-sidebar-accent/60"
