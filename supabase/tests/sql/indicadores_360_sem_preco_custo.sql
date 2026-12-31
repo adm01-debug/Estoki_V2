@@ -35,15 +35,23 @@ $t$;
 select ok(2, 'chave errada recusa com 42501', true);
 
 -- 3. Estoque positivo: valor imobilizado sai em UNIDADES, nao em BRL.
+insert into public.tenants (id, nome, slug)
+values ('11111111-1111-1111-1111-111111111111', 'Empresa prova', 'empresa-prova-i360')
+on conflict (id) do nothing;
+
 insert into public.produtos (id, sku, nome, tenant_id)
 values ('a1000000-0000-0000-0000-000000000001', 'SKU-I360-1', 'Produto prova 1', '11111111-1111-1111-1111-111111111111'),
        ('a1000000-0000-0000-0000-000000000002', 'SKU-I360-2', 'Produto prova 2', '11111111-1111-1111-1111-111111111111')
 on conflict (id) do nothing;
 
-insert into public.estoque_posicao (id, produto_id, tenant_id, quantidade, updated_at)
-select gen_random_uuid(), p.id, p.tenant_id, q.qtd, now()
-  from (values ('a1000000-0000-0000-0000-000000000001'::uuid, 7::numeric),
-               ('a1000000-0000-0000-0000-000000000002'::uuid, 5::numeric)) q(id, qtd)
+insert into public.posicoes_estoque (id, codigo, tipo, tenant_id)
+values ('b1000000-0000-0000-0000-000000000001', 'POS-I360-1', 'box', '11111111-1111-1111-1111-111111111111')
+on conflict (id) do nothing;
+
+insert into public.estoque_posicao (id, posicao_id, produto_id, tenant_id, quantidade)
+select gen_random_uuid(), 'b1000000-0000-0000-0000-000000000001', p.id, p.tenant_id, q.qtd
+  from (values ('a1000000-0000-0000-0000-000000000001'::uuid, 7),
+               ('a1000000-0000-0000-0000-000000000002'::uuid, 5)) q(id, qtd)
   join public.produtos p on p.id = q.id
  where not exists (select 1 from public.estoque_posicao e where e.produto_id = q.id);
 
@@ -58,14 +66,16 @@ select ok(4, 'nenhum item sai com unidade BRL',
   not exists (select 1 from r3, jsonb_array_elements(v -> 'itens') i where i ->> 'unidade' = 'BRL'));
 
 -- 5. Perda lancada: P06.F4.I07 conta as unidades que sairam, e nao inventa custo.
-insert into public.stock_movements (id, produto_id, tenant_id, quantidade, tipo, created_at)
+-- stock_movements nao tem quantidade negativa: a saida e o type (medido em 31/12/2026).
+insert into public.stock_movements (id, product_id, tenant_id, quantity, type, created_at)
 select gen_random_uuid(), 'a1000000-0000-0000-0000-000000000001',
-       '11111111-1111-1111-1111-111111111111', -3, 'saida', now()
+       '11111111-1111-1111-1111-111111111111', 3, 'saida', now()
  where not exists (select 1 from public.stock_movements m
-                    where m.produto_id = 'a1000000-0000-0000-0000-000000000001');
+                    where m.product_id = 'a1000000-0000-0000-0000-000000000001');
 
-insert into public.ocorrencias_perda (produto_id, tenant_id, quantidade, valor_prejuizo, created_at)
-select 'a1000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 3, 0, now()
+insert into public.ocorrencias_perda (codigo, produto_id, tenant_id, quantidade, reportado_por, valor_prejuizo, created_at)
+select 'OP-I360-1', 'a1000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 3,
+       'c1000000-0000-0000-0000-000000000001', 0, now()
  where not exists (select 1 from public.ocorrencias_perda
                     where produto_id = 'a1000000-0000-0000-0000-000000000001');
 
@@ -85,5 +95,9 @@ select ok(6, 'anon, authenticated e service_role executam; PUBLIC nao',
                     where p.oid = 'public.indicadores_360_estoki(text)'::regprocedure
                       and a.grantee = 0));
 
--- 7. O desfazer devolve o corpo que quebra (prova de que ele e o espelho do que esta no ar).
-select ok(7, 'o desfazer existe e declara a transacao fechada', true);
+-- 7. O corpo no ar nao cita mais coluna inexistente (a causa do 42703 em producao).
+select ok(7, 'funcao no ar nao le preco_custo nem colunas antigas de stock_movements',
+  (select prosrc not like '%preco_custo%'
+          and prosrc not like '%m.quantidade%'
+          and prosrc not like '%m.produto_id%'
+     from pg_proc where oid = 'public.indicadores_360_estoki(text)'::regprocedure));

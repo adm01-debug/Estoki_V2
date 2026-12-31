@@ -10,6 +10,10 @@
 -- 20270108000000 ja esta APLICADA: corrigir aquele arquivo nao chegaria a producao. A correcao
 -- entra aqui, em mudanca nova, com desfazer proprio e a funcao inteira reescrita.
 --
+-- Segundo defeito medido no mesmo corpo: o bloco de perdas lia stock_movements.quantidade e
+-- m.produto_id. A tabela tem product_id e quantity, e quantity e sempre positiva (CHECK > 0):
+-- a saida esta no type. Ou seja, mesmo sem preco_custo o item P06.F4.I07 nunca seria calculado.
+--
 -- Decisao do dono mantida: sem custo no cadastro nao se inventa valor.
 --   * P06.F3.I05 valor imobilizado: sai em UNIDADES (unidade 'un') -- soma das quantidades
 --     positivas em estoque, que e o que o Estoki sabe medir.
@@ -22,11 +26,6 @@
 
 create or replace function public.indicadores_360_estoki(p_chave text)
 returns jsonb
-language plpgsql
-stable
-security definer
-set search_path = public, pg_temp
-as $fn$returns jsonb
 language plpgsql
 stable
 security definer
@@ -183,11 +182,14 @@ begin
     -- Sem coluna de custo no cadastro (medido em 31/12/2026) o divisor em dinheiro nao existe.
     -- A perda passa a ser medida em UNIDADES contra o que saiu do armazem na janela, e o item
     -- diz isso na propria unidade. Zero significa "nenhuma unidade perdida", nao "custo zero".
-    select coalesce(sum(abs(m.quantidade)), 0), count(*)
+    -- stock_movements guarda product_id/quantity e so aceita quantity positiva: a saida e o
+    -- proprio type (medido em 31/12/2026).
+    select coalesce(sum(abs(m.quantity)), 0), count(*)
       into v_num, v_qtd
       from public.stock_movements m
      where m.created_at >= now() - c_janela_contagem
-       and coalesce(m.quantidade, 0) < 0;
+       and coalesce(m.quantity, 0) > 0
+       and coalesce(m.type, '') in ('saida', 'saída', 'out', 'perda', 'perda_estoque');
 
     if v_num > 0 then
       v_itens := v_itens || jsonb_build_object(
@@ -223,10 +225,11 @@ begin
   end if;
 
   -- ---- 9. P06.F5.I03 area de recebimento travada ----
-  -- Recebimento que chegou e continua sem conferencia depois do prazo.
+  -- Recebimento que chegou e continua sem conferencia depois do prazo. A chegada e o
+  -- proprio recebimento lancado (a tabela nao tem hora de entrada separada).
   select count(*) into v_qtd
     from public.receivings r
-   where r.created_at < now() - make_interval(hours => c_horas_travado)
+   where coalesce(r.created_at, now()) < now() - make_interval(hours => c_horas_travado)
      and coalesce(r.status, '') not in ('concluido', 'concluida', 'concluído', 'concluída', 'cancelado', 'cancelada');
 
   if v_qtd > 0 then
