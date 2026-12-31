@@ -7,14 +7,20 @@ import { cn } from "@/lib/utils";
 
 /** Campo de senha com o botão de mostrar e ocultar que só o login tinha. */
 export function CampoSenha({
+  id,
   className,
   ...props
-}: Omit<React.ComponentProps<typeof Input>, "type">) {
+}: Omit<React.ComponentProps<typeof Input>, "type"> & { id: string }) {
   const { t } = useTranslation();
   const [visivel, setVisivel] = useState(false);
   return (
     <div className="relative">
-      <Input {...props} type={visivel ? "text" : "password"} className={cn("pr-10", className)} />
+      <Input
+        {...props}
+        id={id}
+        type={visivel ? "text" : "password"}
+        className={cn("pr-10", className)}
+      />
       <Button
         type="button"
         variant="ghost"
