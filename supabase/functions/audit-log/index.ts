@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
           // Falha aqui nao derruba a consulta: responde sem os nomes.
           const { data: perfis, error: erroPerfis } = await supabase
             .from("profiles")
-            .select("id, full_name, email")
+            .select("id, full_name:nome, email")
             .in("id", ids);
           if (erroPerfis) {
             console.warn(`[audit-log] perfis nao resolvidos: ${erroPerfis.message}`);
