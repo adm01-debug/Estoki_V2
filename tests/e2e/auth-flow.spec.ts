@@ -10,9 +10,13 @@ test.describe("Fluxo crítico: autenticação", () => {
   test("sessão persistida no localStorage mantém acesso após reload", async ({ page }) => {
     await injectSession(page);
     await page.goto("/inventory");
-    await expect(page).toHaveURL(/inventory/);
+    // Não basta a URL conter "inventory": /auth pode vir com query contendo o destino.
+    // A tela precisa ser a do app, não o formulário de login.
+    await expect(page.locator("#login-email")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/\/auth/);
     await page.reload();
-    await expect(page).toHaveURL(/inventory/);
+    await expect(page).not.toHaveURL(/\/auth/);
+    await expect(page.locator("#login-email")).toHaveCount(0);
   });
 
   test("credenciais inválidas exibem mensagem de erro", async ({ page }) => {
