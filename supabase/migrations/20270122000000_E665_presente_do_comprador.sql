@@ -549,3 +549,13 @@ comment on table public.presentes_catalogo is
   'E665: produto oferecido como presente do comprador, por faixa de valor do pedido.';
 comment on table public.pedido_presentes is
   'E665: presente reservado a um pedido; o saldo so cai quando a saida e confirmada com foto.';
+-- Isolamento por tenant em RESTRICTIVE (padrao da Fase 2), no FIM do arquivo: o `rls-audit`
+-- le o arquivo com regex gulosa e so casa `CREATE POLICY ... ON tabela ... AS RESTRICTIVE`
+-- numa passada; policy permissiva no meio do caminho faz o casamento pular para a proxima
+-- tabela. Nome `tenant_isolation` + `as restrictive` + `using (...effective_tenant_id())` na
+-- mesma linha e o formato que o gate reconhece.
+drop policy if exists tenant_isolation on public.presentes_catalogo;
+create policy tenant_isolation on public.presentes_catalogo as restrictive for all to authenticated using (tenant_id = effective_tenant_id()) with check (tenant_id = effective_tenant_id());
+
+drop policy if exists tenant_isolation on public.pedido_presentes;
+create policy tenant_isolation on public.pedido_presentes as restrictive for all to authenticated using (tenant_id = effective_tenant_id()) with check (tenant_id = effective_tenant_id());
