@@ -695,6 +695,13 @@
       "pedidos": "Orders"
     }
   },
+  "estoqueContagem": {
+    "botao": "Download count",
+    "vazia": "The selected positions have no product to count.",
+    "pronta": "Spreadsheet with {{n}} line(s) to count",
+    "proximoPasso": "Fix the quantities and import it in Stock Adjustments.",
+    "erro": "Could not create the spreadsheet."
+  },
   "acessibilidade": {
     "atalhos": {
       "titulo": "Keyboard shortcuts",
@@ -1456,7 +1463,11 @@
   "triagemConclusao": {
     "tempo": {
       "atencao": "Over the usual time",
-      "atraso": "Far over the usual time"
+      "atraso": "Far over the usual time",
+      "zerar": "Reset stopwatch",
+      "confirmarZerar": "Reset stopwatch",
+      "zerarDescricao": "The time measured so far will be discarded and the count restarts from zero.",
+      "zerado": "Time reset"
     },
     "aprovadasDoTotal": "{{aprovada}} of {{recebida}} approved",
     "grupos": {
@@ -1765,5 +1776,30 @@
     "exemploEmpresa": "CNPJ or code",
     "colunaNome": "Name",
     "nomeLabel": "Key name"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Select location...",
+      "search": "Search location...",
+      "empty": "No location found",
+      "zone": "Zone {{zone}}",
+      "status": {
+        "available": "Available",
+        "occupied": "Occupied",
+        "reserved": "Reserved",
+        "blocked": "Blocked"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Editor modes",
+    "edit": "Edit",
+    "preview": "Preview",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bullet list",
+    "orderedList": "Numbered list",
+    "blockquote": "Quote",
+    "formatting": "Formatting"
   }
 }

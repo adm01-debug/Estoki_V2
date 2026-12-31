@@ -29,6 +29,28 @@ function falhou(error: unknown): never {
   throw error instanceof Error ? error : Object.assign(new Error((error as { message?: string })?.message ?? 'erro'), error as object);
 }
 
+/** Mesmas regras da função de banco (`tarefas_cronometro`): 1 a 1440 minutos por lançamento. */
+async function cronometroNaLinha(supabase: ClienteSupabase, tarefaId: string, acao: 'iniciar' | 'pausar' | 'lancar', minutos?: number) {
+  const { data, error } = await supabase.from('tarefas').select('tempo_gasto_minutos,cronometro_iniciado_em').eq('id', tarefaId).single();
+  if (error) falhou(error);
+  const linha = (data ?? {}) as { tempo_gasto_minutos?: number | null; cronometro_iniciado_em?: string | null };
+  const mudanca: Record<string, unknown> = {};
+  if (acao === 'iniciar') {
+    if (linha.cronometro_iniciado_em) return;
+    mudanca.cronometro_iniciado_em = new Date().toISOString();
+  } else if (acao === 'pausar') {
+    if (!linha.cronometro_iniciado_em) return;
+    const decorridos = Math.max(0, Math.round((Date.now() - Date.parse(linha.cronometro_iniciado_em)) / 60000));
+    mudanca.tempo_gasto_minutos = (linha.tempo_gasto_minutos ?? 0) + decorridos;
+    mudanca.cronometro_iniciado_em = null;
+  } else {
+    if (minutos === undefined || minutos < 1 || minutos > 1440) throw new Error('minutos fora de 1..1440');
+    mudanca.tempo_gasto_minutos = (linha.tempo_gasto_minutos ?? 0) + minutos;
+  }
+  const { error: erroAoGravar } = await supabase.from('tarefas').update(mudanca).eq('id', tarefaId);
+  if (erroAoGravar) falhou(erroAoGravar);
+}
+
 export function criarPainelTarefas(
   supabase: ClienteSupabase,
   colegas?: () => Promise<Array<{ id: string; nome: string }>>,
@@ -110,9 +132,16 @@ export function criarPainelTarefas(
     },
 
     async cronometro(tarefaId, acao, minutos) {
-      if (!supabase.rpc) throw new Error('Este sistema não ligou o RPC do cronômetro');
+      // A função lê a versão que o LOTE10 criou (`tarefas_kit`): a tela grava em `tarefas`.
+      // Sem a função no banco o RPC responde 404; neste sistema o tempo sai daqui, na coluna da própria linha.
+      if (!supabase.rpc) {
+        await cronometroNaLinha(supabase, tarefaId, acao, minutos);
+        return;
+      }
       const { error } = await supabase.rpc('tarefas_cronometro', { p_tarefa_id: tarefaId, p_acao: acao, p_minutos: minutos ?? null });
-      if (error) falhou(error);
+      const semFuncao = !!(error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message ?? '')));
+      if (error && !semFuncao) falhou(error);
+      await cronometroNaLinha(supabase, tarefaId, acao, minutos);
     },
 
     ...(colegas ? { listarColegas: colegas } : {}),

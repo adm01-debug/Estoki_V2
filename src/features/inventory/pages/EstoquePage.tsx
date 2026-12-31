@@ -35,6 +35,9 @@ import { NovaPosicaoDialog } from "../components/NovaPosicaoDialog";
 import { PosicaoDetalhesDialog } from "../components/PosicaoDetalhesDialog";
 import { EstoqueStatsCards } from "../components/EstoqueStatsCards";
 import { EstoqueFilterSheet } from "../components/EstoqueFilterSheet";
+import { FiltrosSalvosEstoque } from "../components/FiltrosSalvosEstoque";
+import { BaixarContagem } from "../components/BaixarContagem";
+import type { FiltrosEstoque } from "../lib/filtrosEstoque";
 import { EstoqueMapaTab } from "../components/EstoqueMapaTab";
 import { AlertaPerdaLogistica } from "../components/AlertaPerdaLogistica";
 import { MapaCalorOcupacao } from "../components/MapaCalorOcupacao";
@@ -52,13 +55,6 @@ import { importarProdutosDoEstoque } from "@/lib/importacao/produtosDoEstoque";
 import { useAuth } from "@/contexts/AuthContext";
 import { exportRowsToCSV } from "@/lib/export";
 import { Download, Tag, Upload } from "lucide-react";
-
-interface Filters {
-  status: StatusPosicao[];
-  ruas: string[];
-  niveis: string[];
-  search: string;
-}
 
 export default function EstoquePage() {
   const { t } = useTranslation();
@@ -180,7 +176,7 @@ export default function EstoquePage() {
 
   const [searchParams] = useSearchParams();
   const posicaoParam = searchParams.get("posicao") ?? "";
-  const [filters, setFilters] = useState<Filters>({
+  const [filters, setFilters] = useState<FiltrosEstoque>({
     status: ["livre", "ocupado", "reservado", "bloqueado"],
     ruas: [],
     niveis: [],
@@ -277,7 +273,7 @@ export default function EstoquePage() {
     (ruas.length - filters.ruas.length) +
     (niveis.length - filters.niveis.length);
 
-  const toggleFilter = (type: keyof Filters, value: string | StatusPosicao) => {
+  const toggleFilter = (type: keyof FiltrosEstoque, value: string | StatusPosicao) => {
     setFilters((prev) => {
       const arr = prev[type] as (string | StatusPosicao)[];
       return arr.includes(value)
@@ -472,7 +468,10 @@ export default function EstoquePage() {
                   {selectedIds.length} selecionado(s)
                 </span>
                 <div className="flex-1" />
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
+                  <BaixarContagem
+                    posicoes={safePositions.filter((p) => selectedIds.includes(p.id))}
+                  />
                   <Button
                     size="sm"
                     variant="ghost"
@@ -533,8 +532,8 @@ export default function EstoquePage() {
             </div>
           </div>
 
-          <div className="flex gap-3">
-            <div className="relative flex-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-48 flex-1">
               <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 aria-label="Buscar posição, SKU, Rua"
@@ -578,6 +577,13 @@ export default function EstoquePage() {
                 </Badge>
               )}
             </Button>
+            <FiltrosSalvosEstoque
+              filtros={filters}
+              ruas={ruas}
+              niveis={niveis}
+              aplicarPadrao={!posicaoParam && !searchParams.get("sku")}
+              onAplicar={setFilters}
+            />
             <EstoqueFilterSheet
               open={showFilters}
               onOpenChange={setShowFilters}
