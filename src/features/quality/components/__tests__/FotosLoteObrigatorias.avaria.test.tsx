@@ -38,9 +38,7 @@ describe("FotosLoteObrigatorias — foto da avaria pela camera do coletor", () =
       } as unknown as FotoTriagem;
     });
 
-    render(
-      <FotosLoteObrigatorias fotos={[]} onAddFoto={onAddFoto} onRemoveFoto={vi.fn()} />
-    );
+    render(<FotosLoteObrigatorias fotos={[]} onAddFoto={onAddFoto} onRemoveFoto={vi.fn()} />);
 
     // O botão de Avaria existe na tela e abre a câmera ao vivo (PhotoCapture).
     // getUserMedia devolve um MediaStream real (jsdom + happy-dom): o PhotoCapture liga o
@@ -58,7 +56,9 @@ describe("FotosLoteObrigatorias — foto da avaria pela camera do coletor", () =
     // O PhotoCapture liga a camera no evento `onLoadedMetadata` do <video>. Em jsdom esse evento
     // nao dispara sozinho, entao disparamos manualmente (o que o navegador faz ao ter o stream).
     fireEvent.loadedMetadata(video);
-    await waitFor(() => expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: "environment" } }));
+    await waitFor(() =>
+      expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: "environment" } })
+    );
     await waitFor(() => expect(video.srcObject).toBe(fakeStream));
 
     // Simula quadro da camera (o componente le videoWidth/videoHeight do <video>).
