@@ -144,7 +144,9 @@ BEGIN
     -- FROM, nao colada no `FROM public.armazens a` (ali seria erro de sintaxe).
     WHERE a.tenant_id = public.effective_tenant_id()
   ) t;
-  RETURN v_result;
+  -- E314: o retorno continua o mesmo do que esta no ar ({filiais, generated_at}); a tela
+  -- (useMultiWarehouseDashboard.ts) le payload.filiais. So o filtro de lote de prova entrou.
+  RETURN jsonb_build_object('filiais', v_result, 'generated_at', now());
 END;
 $function$;
 
