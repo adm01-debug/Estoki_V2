@@ -3562,6 +3562,113 @@ const LOTES_261227 = [
       ["public.ajustar_saldo_posicao", "to_regprocedure('public.ajustar_saldo_posicao(uuid,uuid,integer)') is not null"],
     ],
   },
+  // --- Cobertura 31/12/2026: 10 migrations do repo que nao tinham entrada em PENDENCIAS.
+  // Sem a entrada, migrationsSemEntrada() lanca erro e o lote inteiro nao e lido nem aplicado.
+  {
+    arquivo: "20270106000000_E400_volume_etiqueta_bipe_e_tempos.sql",
+    nome: "E400_volume_etiqueta_bipe_e_tempos",
+    aplicado:
+      "to_regclass('public.volumes') is not null and " +
+      "to_regclass('public.volume_movimentos') is not null and " +
+      "to_regclass('public.setores_tempos') is not null and " +
+      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='ocorrencias_perda' and column_name='requer_diretor')",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"], ["public.tenants", "to_regclass('public.tenants') is not null"]],
+  },
+  {
+    arquivo: "20270106090000_FIX_xp_tenant_sem_sessao.sql",
+    nome: "FIX_xp_tenant_sem_sessao",
+    aplicado:
+      "to_regprocedure('public.tg_gamificacao_fill_tenant()') is not null and " +
+      "exists(select 1 from pg_trigger where tgname='trg_xp_historico_fill_tenant') and " +
+      "exists(select 1 from pg_trigger where tgname='trg_gamificacao_usuarios_fill_tenant')",
+    dependencias: [["public.tenant_members", "to_regclass('public.tenant_members') is not null"]],
+  },
+  {
+    arquivo: "20270110000000_FIX_tempo_triagem_policy_janela.sql",
+    nome: "FIX_tempo_triagem_policy_janela",
+    aplicado:
+      "exists(select 1 from pg_policy where polname='Triador grava tempo da triagem recem concluida') and " +
+      "to_regprocedure('public.registrar_tempo_triagem(uuid,integer)') is not null",
+    dependencias: [["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"]],
+  },
+  {
+    arquivo: "20270111000000_FIX_sonda_nao_cria_lote.sql",
+    nome: "FIX_sonda_nao_cria_lote",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') " +
+      "like '%sonda recebida%'",
+    dependencias: [["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"]],
+  },
+  {
+    arquivo: "20270112010000_E315_listar_chaves_indicadores_360.sql",
+    nome: "E315_listar_chaves_indicadores_360",
+    aplicado: "to_regprocedure('public.indicadores_360_chaves_listar(uuid)') is not null",
+    dependencias: [["public.indicadores_360_chaves", "to_regclass('public.indicadores_360_chaves') is not null"]],
+  },
+  {
+    arquivo: "20270114000000_E314_lote_de_prova_nao_entra_no_estoque.sql",
+    nome: "E314_lote_de_prova_nao_entra_no_estoque",
+    aplicado:
+      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='lotes' and column_name='eh_teste') and " +
+      "to_regprocedure('public.lotes_marca_prova()') is not null and " +
+      "exists(select 1 from pg_trigger where tgname='lotes_marca_prova')",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
+  },
+  {
+    arquivo: "20270117000000_E265_compra_sem_champions_e_triagem_por_lote.sql",
+    nome: "E265_compra_sem_champions_e_triagem_por_lote",
+    aplicado:
+      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='lotes' and column_name='supply_pedido_item_id') and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') <> '' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.publicar_triagem_ok(uuid)')), '') <> ''",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
+  },
+  {
+    arquivo: "20270118000000_E293_fast_material_disponivel_na_triagem.sql",
+    nome: "E293_fast_material_disponivel_na_triagem",
+    aplicado: "exists(select 1 from public.evento_destinos where nome='fast')",
+    dependencias: [["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"]],
+  },
+  {
+    arquivo: "20270122000000_E665_presente_do_comprador.sql",
+    nome: "E665_presente_do_comprador",
+    aplicado:
+      "to_regclass('public.presentes_catalogo') is not null and " +
+      "to_regclass('public.pedido_presentes') is not null and " +
+      "to_regprocedure('public.escolher_presente_do_pedido(uuid,integer)') is not null",
+    dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
+  },
+  {
+    arquivo: "20270124000000_FIX_E265_reprocessar_entrada.sql",
+    nome: "FIX_E265_reprocessar_entrada",
+    aplicado:
+      "coalesce((select pg_get_triggerdef(oid) from pg_trigger where tgname='trg_evento_inbox_processar' limit 1), '') like '%UPDATE OF processado_em%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.evento_inbox_ao_receber()')), '') <> ''",
+    dependencias: [["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"]],
+  },
+  {
+    arquivo: "20270103120000_F367_armazens_codigo_por_tenant.sql",
+    nome: "F367_armazens_codigo_por_tenant",
+    aplicado:
+      "exists(select 1 from pg_constraint where conname='armazens_tenant_codigo_key' and conrelid='public.armazens'::regclass) and " +
+      "not exists(select 1 from pg_constraint where conname='armazens_codigo_key' and conrelid='public.armazens'::regclass) and " +
+      "not exists(select 1 from pg_indexes where schemaname='public' and tablename='armazens' and indexname='armazens_pkey_codigo')",
+    dependencias: [["public.armazens", "to_regclass('public.armazens') is not null"]],
+  },
+  {
+    arquivo: "20270105245000_INTEG_ocorrencia_ao_finance_ligada.sql",
+    nome: "integ_ocorrencia_ao_finance_ligada",
+    aplicado: "exists(select 1 from public.evento_destinos where nome='finance_ocorrencias' and ativo)",
+    dependencias: [["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"]],
+  },
+  {
+    arquivo: "20270125000000_FIX_tratador_nulo_nao_apaga_ramo.sql",
+    nome: "FIX_tratador_nulo_nao_apaga_ramo",
+    aplicado:
+      "to_regprocedure('public.exigir_ramo_do_tratador(text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%exigir_ramo_do_tratador%'",
+    dependencias: [["public.eventos_tratador_do_sistema", "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null"]],
+  },
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
