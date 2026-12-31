@@ -1,5 +1,6 @@
 {
   "common": {
+    "dismissNotification": "Descartar notificación",
     "produtoBusca": {
       "placeholder": "Seleccione el producto...",
       "buscar": "Buscar por nombre o SKU...",
