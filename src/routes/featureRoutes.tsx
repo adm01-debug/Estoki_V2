@@ -384,8 +384,8 @@ export const featureRoutes = (
           </RouteErrorBoundary>
         }
       />
-      {/* E400/R153: o movimento do volume exige o bipe do proprio codigo; a tela so envia
-          depois da leitura e o banco recusa sem ela. */}
+
+      {/* E400/R153: troca de setor exige o bipe do proprio volume. */}
       <Route
         path="movimentacao-volume"
         element={

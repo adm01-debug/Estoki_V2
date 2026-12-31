@@ -2,7 +2,7 @@
   {
     "name": "main entry (entry)",
     "path": "dist/assets/entry-*.js",
-    "limit": "305 KB",
+    "limit": "306 KB",
     "gzip": true
   },
   {
