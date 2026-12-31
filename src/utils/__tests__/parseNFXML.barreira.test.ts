@@ -31,3 +31,15 @@ describe("parseNFeXML — barreira antes do DOMParser", () => {
     expect(() => parseNFeXML(corpo)).toThrow(/emitente/);
   });
 });
+
+describe("parseNFeXML — chave de acesso", () => {
+  const nota = (chave: string) =>
+    `<NFe><infNFe Id="NFe${chave}"><ide><nNF>10</nNF></ide><emit><xNome>A</xNome></emit>` +
+    `<dest><xNome>B</xNome></dest></infNFe></NFe>`;
+
+  it("recusa chave incompleta e aceita a de 44 números", () => {
+    const chave = "3".repeat(44);
+    expect(() => parseNFeXML(nota(chave.slice(1)))).toThrow(/44 números/);
+    expect(parseNFeXML(nota(chave)).chaveAcesso).toBe(chave);
+  });
+});

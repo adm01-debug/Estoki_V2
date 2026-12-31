@@ -78,6 +78,7 @@
     }
   },
   "ondas": {
+    "codigoObrigatorio": "Informe o código da onda",
     "planejar": {
       "botao": "Planejar ondas",
       "carregando": "Planejando...",
@@ -115,6 +116,10 @@
       "somenteAbertas": "Só aparecem ondas pendentes ou em andamento desta unidade.",
       "confirmar": "Fundir ondas"
     }
+  },
+  "senha": {
+    "mostrar": "Mostrar senha",
+    "ocultar": "Ocultar senha"
   },
   "inventarioCiclico": {
     "aceitar": {
@@ -1359,6 +1364,8 @@
     "inativoNoCatalogo": "Inativo no catálogo"
   },
   "usuarios": {
+    "emailInvalidoTitulo": "E-mail inválido",
+    "emailInvalidoDescricao": "Confira o endereço: ele é o que a pessoa usa para entrar.",
     "titulo": "Gerenciamento de Usuários",
     "buscarPlaceholder": "Buscar por nome ou email...",
     "buscarAria": "Buscar por nome ou email",

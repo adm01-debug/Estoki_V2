@@ -78,6 +78,7 @@
     }
   },
   "ondas": {
+    "codigoObrigatorio": "Indique el código de la ola",
     "planejar": {
       "botao": "Planificar olas",
       "carregando": "Planificando...",
@@ -115,6 +116,10 @@
       "somenteAbertas": "Solo aparecen olas pendientes o en curso de esta unidad.",
       "confirmar": "Fusionar olas"
     }
+  },
+  "senha": {
+    "mostrar": "Mostrar contraseña",
+    "ocultar": "Ocultar contraseña"
   },
   "inventarioCiclico": {
     "aceitar": {
@@ -1359,6 +1364,8 @@
     }
   },
   "usuarios": {
+    "emailInvalidoTitulo": "Correo no válido",
+    "emailInvalidoDescricao": "Revise la dirección: es la que la persona usa para entrar.",
     "titulo": "Gerenciamento de Usuários",
     "buscarPlaceholder": "Buscar por nome ou email...",
     "buscarAria": "Buscar por nome ou email",

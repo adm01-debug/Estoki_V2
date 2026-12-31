@@ -49,6 +49,18 @@ export function RelatorioFilters({
   metaDiaria,
   setMetaDiaria,
 }: RelatorioFiltersProps) {
+  // Início depois do fim devolvia relatório zerado, sem aviso: a outra ponta acompanha a escolhida.
+  const escolherInicio = (data?: Date) => {
+    if (!data) return;
+    setDataInicio(data);
+    if (data > dataFim) setDataFim(data);
+  };
+  const escolherFim = (data?: Date) => {
+    if (!data) return;
+    setDataFim(data);
+    if (data < dataInicio) setDataInicio(data);
+  };
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -139,7 +151,7 @@ export function RelatorioFilters({
                 <CalendarComponent
                   mode="single"
                   selected={dataInicio}
-                  onSelect={(date) => date && setDataInicio(date)}
+                  onSelect={escolherInicio}
                   locale={ptBR}
                 />
               </PopoverContent>
@@ -162,7 +174,7 @@ export function RelatorioFilters({
                 <CalendarComponent
                   mode="single"
                   selected={dataFim}
-                  onSelect={(date) => date && setDataFim(date)}
+                  onSelect={escolherFim}
                   locale={ptBR}
                 />
               </PopoverContent>

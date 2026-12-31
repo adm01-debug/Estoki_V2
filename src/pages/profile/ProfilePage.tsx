@@ -6,6 +6,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { CampoSenha } from "@/components/common/CampoSenha";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -608,9 +609,8 @@ export default function ProfilePage() {
           <form onSubmit={handleAlterarSenha} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="senha-atual">Senha atual</Label>
-              <Input
+              <CampoSenha
                 id="senha-atual"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={senhaAtual}
@@ -619,9 +619,8 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="nova-senha">{t("perfil.novaSenha")}</Label>
-              <Input
+              <CampoSenha
                 id="nova-senha"
-                type="password"
                 autoComplete="new-password"
                 minLength={8}
                 required
@@ -631,9 +630,8 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="confirmar-senha">{t("perfil.confirmarNovaSenha")}</Label>
-              <Input
+              <CampoSenha
                 id="confirmar-senha"
-                type="password"
                 autoComplete="new-password"
                 minLength={8}
                 required

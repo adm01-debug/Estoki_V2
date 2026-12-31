@@ -239,12 +239,21 @@ export default function UsersPage() {
       });
       return;
     }
+    const email = edicao.email.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      toast({
+        title: t("usuarios.emailInvalidoTitulo"),
+        description: t("usuarios.emailInvalidoDescricao"),
+        variant: "destructive",
+      });
+      return;
+    }
     setSalvandoEdicao(true);
     try {
       const { error: rpcError } = await supabase.rpc("editar_usuario", {
         _user_id: edicao.user.id,
         _nome: nome,
-        _email: edicao.email.trim() || undefined,
+        _email: email || undefined,
         _warehouse_id: edicao.user.warehouse_id ?? undefined,
       });
       if (rpcError) throw rpcError;
