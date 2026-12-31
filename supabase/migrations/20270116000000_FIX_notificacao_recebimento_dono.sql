@@ -60,11 +60,14 @@ $function$;
 CREATE OR REPLACE FUNCTION public.trigger_notificacao_recebimento()
  RETURNS trigger
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO ''
 AS $function$
 declare
   v_produto_nome text;
 begin
+  -- As colunas do registro entram qualificadas (new.status, new.numero_lote...): sem o prefixo, o plpgsql
+  -- procura primeiro uma coluna da tabela do gatilho e explode com 'record new has no field'.
   if old.status is distinct from new.status then
     select nome into v_produto_nome from public.produtos where id = new.produto_id;
 
@@ -74,10 +77,12 @@ begin
     end if;
 
     if new.status = 'divergencia' then
+      -- Lote antigo sem conferencia deixa a quantidade NULL e o texto virava NULL; como mensagem e NOT NULL,
+      -- o INSERT daria erro e derrubaria a propria mudanca de status. Zero e o valor honesto aqui.
       perform public.notificar_recebimento_lote(new.id, 'divergencia', 'Divergência no Recebimento',
         'Lote ' || new.numero_lote || ' (' || coalesce(v_produto_nome, 'Produto') || ') tem divergência: ' ||
         'Pedido ' || coalesce(new.quantidade_pedida::text, new.quantidade_inicial::text) || ' un, ' ||
-        'Recebido ' || coalesce(new.quantidade_conferida, new.quantidade_atual)::text || ' un.');
+        'Recebido ' || coalesce(new.quantidade_conferida, new.quantidade_atual, new.quantidade_inicial, 0)::text || ' un.');
     end if;
 
     if new.status = 'conferido' then

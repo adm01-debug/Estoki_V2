@@ -9,47 +9,76 @@
 CREATE OR REPLACE FUNCTION public.trigger_notificacao_recebimento()
  RETURNS trigger
  LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path = public
 AS $function$
+
 DECLARE
   v_produto_nome TEXT;
+  v_titulo TEXT;
+  v_mensagem TEXT;
+  v_tipo TEXT;
 BEGIN
+  -- Only trigger on status change
   IF OLD.status IS DISTINCT FROM NEW.status THEN
+    -- Get product name
     SELECT nome INTO v_produto_nome FROM public.produtos WHERE id = NEW.produto_id;
-
+    
+    -- Check for 'recebido' status
     IF NEW.status = 'recebido' THEN
+      v_tipo := 'recebimento_chegou';
+      v_titulo := 'Recebimento Chegou';
+      v_mensagem := 'Lote ' || NEW.numero_lote || ' (' || COALESCE(v_produto_nome, 'Produto') || ') chegou e est? pronto para confer?ncia.';
+      
       INSERT INTO public.notificacoes (tipo, titulo, mensagem, referencia_tipo, referencia_id)
-      VALUES ('recebimento_chegou', 'Recebimento Chegou',
-              'Lote ' || NEW.numero_lote || ' (' || COALESCE(v_produto_nome, 'Produto') || ') chegou e está pronto para conferência.',
-              'lote', NEW.id);
+      VALUES (v_tipo, v_titulo, v_mensagem, 'lote', NEW.id);
     END IF;
-
+    
+    -- Check for 'divergencia' status
     IF NEW.status = 'divergencia' THEN
+      v_tipo := 'recebimento_divergencia';
+      v_titulo := '?? Diverg?ncia no Recebimento';
+      v_mensagem := 'Lote ' || NEW.numero_lote || ' (' || COALESCE(v_produto_nome, 'Produto') || ') tem diverg?ncia: ' ||
+                   'Pedido ' || COALESCE(NEW.quantidade_pedida::TEXT, NEW.quantidade_inicial::TEXT) || ' un, ' ||
+                   'Recebido ' || COALESCE(NEW.quantidade_conferida, NEW.quantidade_atual)::TEXT || ' un.';
+      
       INSERT INTO public.notificacoes (tipo, titulo, mensagem, referencia_tipo, referencia_id)
-      VALUES ('recebimento_divergencia', 'Divergência no Recebimento',
-              'Lote ' || NEW.numero_lote || ' (' || COALESCE(v_produto_nome, 'Produto') || ') tem divergência: ' ||
-              'Pedido ' || COALESCE(NEW.quantidade_pedida::TEXT, NEW.quantidade_inicial::TEXT) || ' un, ' ||
-              'Recebido ' || COALESCE(NEW.quantidade_conferida, NEW.quantidade_atual)::TEXT || ' un.',
-              'lote', NEW.id);
+      VALUES (v_tipo, v_titulo, v_mensagem, 'lote', NEW.id);
     END IF;
-
+    
+    -- Check for 'conferido' status
     IF NEW.status = 'conferido' THEN
+      v_tipo := 'recebimento_conferido';
+      v_titulo := '? Recebimento Conferido';
+      v_mensagem := 'Lote ' || NEW.numero_lote || ' (' || COALESCE(v_produto_nome, 'Produto') || ') foi conferido com sucesso.';
+      
       INSERT INTO public.notificacoes (tipo, titulo, mensagem, referencia_tipo, referencia_id)
-      VALUES ('recebimento_conferido', 'Recebimento Conferido',
-              'Lote ' || NEW.numero_lote || ' (' || COALESCE(v_produto_nome, 'Produto') || ') foi conferido com sucesso.',
-              'lote', NEW.id);
+      VALUES (v_tipo, v_titulo, v_mensagem, 'lote', NEW.id);
     END IF;
   END IF;
-
+  
   RETURN NEW;
 END;
+
 $function$;
+
 
 -- As duas funcoes auxiliares nao existem na producao de 30/12: nada as chama depois do gatilho voltar.
 -- O REVOKE antes do DROP e proposital: se alguem recriar a funcao com outro corpo entre a ida e a volta,
 -- ela ainda assim perde o direito de visitante executar. Depois apaga (nao havia dado em cima dela).
-REVOKE ALL ON FUNCTION IF EXISTS public.notificar_recebimento_lote(uuid, text, text, text) FROM public, anon, authenticated;
-REVOKE ALL ON FUNCTION IF EXISTS public.criar_notificacao(text, text, text, text, uuid, uuid) FROM public, anon, authenticated;
-REVOKE ALL ON FUNCTION IF EXISTS public.criar_notificacao(text, text, text, text, uuid) FROM public, anon, authenticated;
+do $$
+declare v_oid oid;
+begin
+  foreach v_oid in array array[
+    to_regprocedure('public.notificar_recebimento_lote(uuid, text, text, text)'),
+    to_regprocedure('public.criar_notificacao(text, text, text, text, uuid, uuid)'),
+    to_regprocedure('public.criar_notificacao(text, text, text, text, uuid)')
+  ] loop
+    if v_oid is not null then
+      execute format('revoke all on function %s from public, anon, authenticated', v_oid::regprocedure);
+    end if;
+  end loop;
+end $$;
 DROP FUNCTION IF EXISTS public.notificar_recebimento_lote(uuid, text, text, text);
 DROP FUNCTION IF EXISTS public.criar_notificacao(text, text, text, text, uuid, uuid);
 DROP FUNCTION IF EXISTS public.criar_notificacao(text, text, text, text, uuid);
