@@ -150,6 +150,7 @@ jobs:
           api="https://api.vercel.com"
           projetos=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects?teamId=$ORG&limit=100")
           sem_deploy=""
+          faltando=""
           for nome in $PAUSADOS; do
             id=$(echo "$projetos" | python3 -c "
           import json,sys
@@ -159,8 +160,12 @@ jobs:
                   print(p['id']); break
           ")
             if [ -z "$id" ]; then
-              echo "::error::projeto $nome nao encontrado na conta"
-              exit 1
+              # O nome no projeto Vercel diverge do dominio em alguns sistemas
+              # (ex.: promo-finance-v2) e o `exit 1` abortava a cura dos demais.
+              # Segue adiante, marca falha no fim e diz qual projeto conferir.
+              echo "::error::projeto $nome nao encontrado na conta Vercel (confira o nome do projeto)"
+              faltando="$faltando $nome"
+              continue
             fi
             tem_deploy=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id?teamId=$ORG" | python3 -c "
           import json,sys
@@ -180,7 +185,13 @@ jobs:
               sem_deploy="$sem_deploy $nome"
             fi
           done
-          echo "curou=sim" >> "$GITHUB_OUTPUT"
+          # curou so quando TODOS foram despausados: a prova de "voltou" (que checa
+          # dominio) rodaria a toa para quem ficou sem projeto encontrado.
+          [ -z "$faltando" ] && echo "curou=sim" >> "$GITHUB_OUTPUT"
+          if [ -n "$faltando" ]; then
+            echo "::error::sem projeto Vercel com esses nomes:$faltando"
+            exit 1
+          fi
           if [ -n "$sem_deploy" ]; then
             echo "::error::despausado mas sem deploy de producao, precisa de um novo deploy:$sem_deploy"
             exit 1
