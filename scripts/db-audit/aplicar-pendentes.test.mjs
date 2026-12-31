@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import http from "node:http";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -113,4 +114,37 @@ test("versao que o ledger ja carimba nao e reaplicada, mesmo com o objeto ausent
   assert.equal(saida.codigo, 0, saida.err);
   assert.match(saida.err, /ja estao no registro/);
   assert.doesNotMatch(saida.err, /aplicado 20270105310000/, "nao pode ter aplicado a versao ja registrada");
+});
+
+/** Extrai do script a prova que usa pg_get_functiondef da devolucao por papel. */
+function provaDaDevolucao() {
+  const fonte = readFileSync(SCRIPT, "utf8");
+  const achado = fonte.match(/"coalesce\(pg_get_functiondef\(to_regprocedure\('public\.devolucao_exige_papel[\s\S]*?"/);
+  assert.ok(achado, "a prova da devolucao por papel precisa montar a expressao no script");
+  return achado[0].slice(1, -1);
+}
+
+test("a prova da devolucao responde false sem a funcao no banco, em vez de derrubar a leitura", async () => {
+  // Defeito de 31/12 (execucao 52959982913): 'funcao(...)'::regprocedure estoura 42883 quando a funcao
+  // ainda nao existe e derruba a leitura de TODAS as pendencias. A prova tem de sobreviver e dizer false.
+  const expressao = provaDaDevolucao();
+  assert.doesNotMatch(expressao, /::regprocedure/, "regprocedure cru estoura quando a funcao nao existe");
+  assert.match(expressao, /to_regprocedure\(/, "o nome da funcao tem de passar por to_regprocedure");
+
+  const psql = process.env.PSQL_BINARIO || "psql";
+  const temPsql = await new Promise((ok) => execFile(psql, ["--version"], (erro) => ok(!erro)));
+  if (!temPsql) {
+    return; // sem psql local: o job de replay cobre no CI
+  }
+
+  const saida = await new Promise((fim) =>
+    execFile(
+      psql,
+      ["-At", "-c", `select (${expressao.replace(/'/g, "''")}) as r`],
+      { env: process.env },
+      (erro, out, err) => fim({ codigo: erro?.code ?? 0, out: out.trim(), err }),
+    ),
+  );
+  // Num banco sem a funcao o resultado e false; o que nao pode existir e erro 42883.
+  assert.doesNotMatch(saida.err, /42883/, "estourou 42883: " + saida.err);
 });

@@ -3550,9 +3550,12 @@ const LOTES_261227 = [
     nome: "devolucao_exige_papel",
     aplicado:
       "to_regprocedure('public.devolucao_exige_papel(uuid,text)') is not null and " +
-      "pg_get_functiondef('public.devolucao_exige_papel(uuid,text)'::regprocedure) like '%user_roles%' and " +
-      "pg_get_functiondef('public.registrar_devolucao(public.tipo_registro_td,text,text,integer,public.motivo_td,text,text,text,text)'::regprocedure) like '%devolucao_exige_papel%' and " +
-      "pg_get_functiondef('public.mover_status_devolucao(uuid,public.status_registro_td,text,uuid,uuid,integer,uuid)'::regprocedure) like '%devolucao_exige_papel%'",
+      // pg_get_functiondef com 'funcao(...)'::regprocedure da ERRO quando a funcao ainda nao existe
+      // (42883) e derruba a consulta inteira de leitura, quebrando TODAS as pendencias. O caminho
+      // seguro: to_regprocedure devolve NULL nesse caso e coalesce trata.
+      "coalesce(pg_get_functiondef(to_regprocedure('public.devolucao_exige_papel(uuid,text)')), '') like '%user_roles%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.registrar_devolucao(public.tipo_registro_td,text,text,integer,public.motivo_td,text,text,text,text)')), '') like '%devolucao_exige_papel%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.mover_status_devolucao(uuid,public.status_registro_td,text,uuid,uuid,integer,uuid)')), '') like '%devolucao_exige_papel%'",
     dependencias: [
       ["public.user_roles", "to_regclass('public.user_roles') is not null"],
       ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
