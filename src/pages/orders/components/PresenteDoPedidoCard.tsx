@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gift, Loader2, Printer, Tag } from "lucide-react";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ const moeda = (centavos: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(centavos / 100);
 
 export function PresenteDoPedidoCard({ orderId, podeMovimentar }: Props) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [fotoUrl, setFotoUrl] = useState("");
   // O pedido nao guarda preco por item, entao a faixa vem do valor de negocio informado aqui.
@@ -108,7 +110,7 @@ export function PresenteDoPedidoCard({ orderId, podeMovimentar }: Props) {
               reserva e nao muda depois.
             </p>
             <div className="space-y-2">
-              <Label htmlFor="valor-presente">Valor do pedido (R$)</Label>
+              <Label htmlFor="valor-presente">{t("presentes.valorDoPedido")}</Label>
               <Input
                 id="valor-presente"
                 inputMode="decimal"
@@ -171,10 +173,10 @@ export function PresenteDoPedidoCard({ orderId, podeMovimentar }: Props) {
             {(presente.status === "reservado" || presente.status === "separado") &&
               podeMovimentar && (
                 <div className="space-y-2">
-                  <Label htmlFor="foto-presente">Foto da saida (obrigatoria)</Label>
+                  <Label htmlFor="foto-presente">{t("presentes.fotoDaSaida")}</Label>
                   <Input
                     id="foto-presente"
-                    placeholder="https://... da foto do presente embalado"
+                    placeholder={t("presentes.fotoDaSaidaAjuda")}
                     value={fotoUrl}
                     onChange={(e) => setFotoUrl(e.target.value)}
                   />

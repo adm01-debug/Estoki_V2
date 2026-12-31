@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Gift } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,7 @@ const ROTULO: Record<string, string> = {
 };
 
 export function HistoricoDePresentes({ clienteId }: { clienteId: string }) {
+  const { t } = useTranslation();
   const query = useQuery({
     queryKey: ["historico-presentes", clienteId],
     enabled: Boolean(clienteId),
@@ -31,21 +33,19 @@ export function HistoricoDePresentes({ clienteId }: { clienteId: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Gift className="h-4 w-4" />
-          Presentes recebidos
+          {t("presentes.recebidos")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {query.isLoading ? (
-          <p className="text-sm text-muted-foreground">Carregando presentes...</p>
+          <p className="text-sm text-muted-foreground">{t("presentes.carregando")}</p>
         ) : query.isError ? (
           <ErrorState
             message={(query.error as Error)?.message}
             onRetry={() => void query.refetch()}
           />
         ) : itens.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Este comprador ainda nao recebeu presente.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("presentes.vazio")}</p>
         ) : (
           <div className="divide-y">
             {itens.map((item) => (
