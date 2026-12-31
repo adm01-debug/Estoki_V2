@@ -1,4 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
+import { supabaseEnvPadrao } from "./tests/e2e/fixtures/auth";
+
+// O dev server le as VITE_* do processo; sem elas o app lanca "Missing Supabase
+// environment variables" e a pagina fica em "Carregando..." no WebKit/Mobile Safari
+// (tests/e2e/devolucao-sem-papel.spec.ts). Ver supabaseEnvPadrao em fixtures/auth.ts.
+const supabaseEnv = supabaseEnvPadrao();
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -77,5 +83,10 @@ export default defineConfig({
           url: "http://localhost:5173",
           reuseExistingServer: !process.env.CI,
           timeout: 120 * 1000,
+          env: {
+            ...process.env,
+            VITE_SUPABASE_URL: supabaseEnv.url,
+            VITE_SUPABASE_ANON_KEY: supabaseEnv.anonKey,
+          },
         },
 });
