@@ -103,7 +103,7 @@ async function fetchTarefasSemOnda(): Promise<WaveOrder[]> {
       .from("tarefas")
       .select("id, quantidade, prioridade, zona, created_at")
       .eq("tipo", "separacao")
-      .in("status", ["pendente", "em_separacao"])
+      .in("status", ["pendente", "em_andamento"])
       .is("onda_id", null)
       .order("id")
       .range(de, ate)
