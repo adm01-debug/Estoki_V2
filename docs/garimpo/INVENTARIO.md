@@ -1,0 +1,2034 @@
+# Garimpo de trabalho descartado — Estoki_V2
+
+Varredura feita em 30/12/2026, no ramo `copilot/infra-e149-conferir-funcoes-301230`, a partir da `main`
+`06e28bbf0`. Método: `~/projetos/_docs/ECOSSISTEMA-COORDENACAO/PLANO-MESTRE/GARIMPO.md`.
+
+## Contagem por fonte
+
+| Fonte                           | O que foi varrido                                                                                                         | Itens           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| F1 Entregas                     | 98 PRs (80 mais recentes fechadas + 18 abertas); 13 fechadas sem merge, conferidas por conteúdo de linha contra a `main`  | 13              |
+| F2 Git                          | 3.769 refs fora da `main` (inclui espelhos `all/` e backups duplicados); 46 ramos `origin/` reais deduplicados por commit | 46              |
+| F3 Apagado                      | `git log --diff-filter=D` em `src/` e `supabase/functions/`; 287 arquivos removidos na #1475                              | 287             |
+| F4 Desligado                    | `TODO`/`FIXME`, `skip`, `comingSoon`, botão sem ação em `src/`                                                            | 3               |
+| F5 Banco (produção, só leitura) | 186 funções publicadas × 42 RPCs chamados pelo front; tabelas `tarefa*`; 154 funções do espelho                           | 1               |
+| F6 Planejado                    | `docs/`, fila do plano mestre, mural, issues                                                                              | ver `PLANO_190` |
+
+Números de antes (na `main` `06e28bbf0`): typecheck 0 erros, lint 0, `test:scripts` verde, `npm test` verde.
+
+## Itens
+
+| #    | Fonte | Origem                                                                                                                                           | O que faz                                                                                                                 | Veredito | Evidência                                                                                                                                                                                                                                                                 | Destino                                                                           |
+| ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| G001 | F1    | #1559 (307b43767)                                                                                                                                | E400: QR por volume, bipagem, alçada de perda                                                                             | A        | 1.175 linhas adicionadas, 0 ausentes na `main`                                                                                                                                                                                                                            | nada a fazer                                                                      |
+| G002 | F1    | #1551 (f78c00676)                                                                                                                                | Contabiliza o saldo inteiro nos KPIs e zera o gate F068                                                                   | A        | 29 linhas adicionadas, 0 ausentes                                                                                                                                                                                                                                         | nada a fazer                                                                      |
+| G003 | F1    | #1529 (9f60a9625)                                                                                                                                | Aceite de Compras e volume sem quantidade inventada                                                                       | A        | 207 "ausentes" são o `.qa-report` (gerado); os tipos reais existem em `src/integrations/supabase/types.ts:3442-3497` e as colunas `quantidade_devolvida`/`quantidade_desconhecida_motivo` existem em `ocorrencias_perda`                                                  | nada a fazer                                                                      |
+| G004 | F1    | #1528 (74799ca26)                                                                                                                                | Ocorrência com quantidade real e reprovação na triagem                                                                    | A        | mesmos arquivos de G003; `quantidade_devolvida` presente na `main` e no banco                                                                                                                                                                                             | nada a fazer                                                                      |
+| G005 | F1    | #1507 (ce444f97f)                                                                                                                                | Cinco funções seguem a regra de papel                                                                                     | A        | `exigirPapel` presente em `adjust-inventory/index.ts:70` e `create-sales-order/index.ts:30` (só o nome da variável mudou)                                                                                                                                                 | nada a fazer                                                                      |
+| G006 | F1    | #1505 (6840d9028)                                                                                                                                | CI de migrations exige o nome                                                                                             | A        | 6 linhas, 0 ausentes                                                                                                                                                                                                                                                      | nada a fazer                                                                      |
+| G007 | F1    | #1503 (70013bf77)                                                                                                                                | Armazenagem não baixa o lote nem cria peça                                                                                | A        | 1.055 adicionadas, 5 ausentes = stub de mock de teste (`limit: async () => ...`), reescritos depois                                                                                                                                                                       | nada a fazer                                                                      |
+| G008 | F1    | #1501 (79007ce76)                                                                                                                                | Conferência volta a gravar                                                                                                | A        | 1 ausente = stub de mock; versão viva em `useDivergencias.ts`                                                                                                                                                                                                             | nada a fazer                                                                      |
+| G009 | F1    | #1502 (19adaaa48)                                                                                                                                | Devolve os arquivos da #1475                                                                                              | A        | dos 195 arquivos classificados C, os 195 existem na `main` (conferido um a um)                                                                                                                                                                                            | nada a fazer                                                                      |
+| G010 | F1    | #1499 (205ac13cc)                                                                                                                                | Lotes 2,4,6,7,8 das migrations                                                                                            | A        | ausentes = README de `_archived` e o lote10 (ver G016)                                                                                                                                                                                                                    | nada a fazer                                                                      |
+| G011 | F1    | #1500 (74f9dd517)                                                                                                                                | Pessoas e tarefas do kit 0.23.1                                                                                           | A        | 5.440 ausentes = a migration do lote10 e o kit; a tabela `tarefas_kit` não existe no banco e o front chama `tarefas_cronometro` (ver G016)                                                                                                                                | entra com o lote10 (fechado pela #1583, juntada 30/12, fa7b76ec8)                 |
+| G012 | F1    | #1521 (4ff52d30c)                                                                                                                                | Lote10 sem apagar migrations                                                                                              | A        | mesma migration do lote10; o aplicador corrigido está na #1583                                                                                                                                                                                                            | entra com o lote10 (fechado pela #1583, juntada 30/12, fa7b76ec8)                 |
+| G013 | F1    | #1510 (92558573)                                                                                                                                 | XP da triagem com tenant                                                                                                  | A        | migration `20270106090000_FIX_xp_tenant_sem_sessao.sql` e o desfazer estão na `main` (md5 idêntico)                                                                                                                                                                       | PR fechada sem merge                                                              |
+| G014 | F2    | `origin/resgate/20261228/ocorrencia-qtd` e +10 ramos da mesma família                                                                            | Quantidade real da ocorrência, chegada, inventário                                                                        | A        | linhas ausentes são só stubs de mock (`OcorrenciasTab`, `usePutaway`, `AcoesDaChegada`)                                                                                                                                                                                   | nada a fazer                                                                      |
+| G015 | F2    | `origin/resgate/push-web-real-1399`                                                                                                              | Envio de push                                                                                                             | A        | a `main` tem versão melhor: usa `semSessao(req)` no lugar de Response manual (`push-subscribe/index.ts:5,32-35`)                                                                                                                                                          | nada a fazer                                                                      |
+| G016 | F2/F5 | `origin/claude/feat-kit-0230-banco-261226-1730` (migration `20270104120000`), `origin/claude/feat-pessoas-tarefas-0231-261227-0103`              | Kit promo-tarefas 0.23.1: tabela `tarefas_kit`, `tarefas_cronometro`, `acesso_colegas_do_time`, `acesso_usuario_chefe_fk` | A        | `tarefas_kit` não existe no banco (só `tarefas`); `tarefas_cronometro` e `acesso_colegas_do_time` ausentes em `pg_proc`; o front instala o painel com cronômetro em `src/features/tarefas/registrar.ts:51` e chama o RPC em `adapters/supabaseTarefasPainel.ts:114` → 404 | #1583 (aplicador) + marca de banco (fechado pela #1583, juntada 30/12, fa7b76ec8) |
+| G017 | F2    | `origin/resgate/20261223/NAO-COMMITADO-a4e0422` (`20261227090000_INTEG_promo_eventos_01930.sql`), `-3b1622f` (`20261229180000_F561`), `-91eac88` | Barramento de eventos 01930, FK órfãs F561                                                                                | A        | `promo_eventos` foi substituída por `evento_*` (10 tabelas vivas: `evento_inbox`, `evento_destinos`, `evento_fila_saude`…); F561 é idem                                                                                                                                   | nada a fazer                                                                      |
+| G018 | F2    | `origin/resgate/20261223/bkl6-…8d515ca`, `f313-edges`, `f181-1319`                                                                               | i18n, edges de rastreio, `integration-log`                                                                                | A        | `supabase/functions/_shared/integration-log.ts` existe; os 323/299 ausentes são o `.qa-report`                                                                                                                                                                            | nada a fazer                                                                      |
+| G019 | F2    | `origin/resgate/20261223/NAO-COMMITADO-3eaacb2` e `copilot/fix-sap-update-stock`                                                                 | SAP update stock + inventário de edges                                                                                    | A        | `inventario/estado/edges-por-tipo.json` vivo; ausentes = CSV de estado de 14/12 (histórico)                                                                                                                                                                               | nada a fazer                                                                      |
+| G020 | F3    | #1475 `f3189582d`                                                                                                                                | 287 arquivos de `src/` removidos                                                                                          | A        | 195 C voltaram (G009); os 72 restantes são A/B (substituto em `src/lib/color.ts`, `src/lib/file.ts` etc.)                                                                                                                                                                 | nada a fazer                                                                      |
+| G021 | F4    | `src/components/security/MFASettings.tsx:86`                                                                                                     | Código por e-mail no MFA                                                                                                  | A        | `comingSoon: true` com motivo no próprio código: depende de SMTP transacional, que o projeto não tem                                                                                                                                                                      | decisão do dono (SMTP)                                                            |
+| G022 | F4    | `src/features/quality/pages/FormularioTriagem.tsx:1094`                                                                                          | "Novo nível em breve" da gamificação                                                                                      | A        | texto informativo da gamificação, não botão sem ação                                                                                                                                                                                                                      | nada a fazer                                                                      |
+| G023 | F5    | `adapters/supabaseTarefasPainel.ts:114`                                                                                                          | Cronômetro de tarefas                                                                                                     | A        | `tarefas_cronometro` não existe em `pg_proc` (186 funções) — único RPC chamado pelo front sem função                                                                                                                                                                      | G016 (fechado pela #1583, juntada 30/12, fa7b76ec8)                               |
+
+| G024 | F5 | 56 `.rpc()` de `src/` e `supabase/functions/` conferidos contra a producao | Código que chama o que não existe no banco | A | 51 existem; as 5 que faltam (`tarefas_api_atualizar`, `tarefas_api_listar`, `tarefas_cronometro`, `tarefas_pode_configurar_algum`, `tarefas_processar_evento`) vêm todas da `20270105190000_LOTE10` (#1583, juntada 30/12) e só esperam a aplicação | aplicar o lote10 |
+
+## Perguntas em aberto
+
+- O kit 0.23.1 (`tarefas_kit`, 27 tabelas) substitui a tabela `tarefas` viva ou convive com ela? A migration do
+  lote10 responde no próprio SQL; falta a marca de banco para aplicar.
+
+## Anexo A - os 1837 nomes apagados na historia e ausentes hoje
+
+Formato: `caminho` - commit que apagou. **A** = conferido (grupo no item acima); o resto e teste,
+story ou mock da mesma remocao.
+
+- `src/components/ErrorBoundary.tsx` - `(so teste/mock/asset)`
+- `src/components/NavLink.test.tsx` - `(so teste/mock/asset)`
+- `src/components/SavedFiltersDropdown.tsx` - `(so teste/mock/asset)`
+- `src/components/VersionHistory.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/Announce.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/Announce.test.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/FocusScope.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/FocusScope.test.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/FocusTrap.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/FocusTrap.test.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/LiveRegion.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/LiveRegion.test.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/SkipLinks.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/SkipLinks.test.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/VisuallyHidden.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/a11y/VisuallyHidden.test.tsx` - `(so teste/mock/asset)`
+- `src/components/admin/telemetry/__tests__/ExternalDbBridge.test.ts` - `(so teste/mock/asset)`
+- `src/components/admin/telemetry/__tests__/TelemetryCharts.test.tsx` - `(so teste/mock/asset)`
+- `src/components/admin/telemetry/__tests__/qsa-stress-security.test.ts` - `(so teste/mock/asset)`
+- `src/components/admin/telemetry/__tests__/telemetry-logic.test.ts` - `(so teste/mock/asset)`
+- `src/components/armazenamento/PosicaoStatusBadge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/auth/LoginForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/auth/ProtectedRoute.test.tsx` - `(so teste/mock/asset)`
+- `src/components/camera/PhotoCapture.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/AreaChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/BarChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/BulletChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/DonutChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Funnel.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Funnel.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/FunnelChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Gauge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Gauge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/GaugeChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Heatmap.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Heatmap.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/HeatmapChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/LineChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/PieChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Radar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Radar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/RadarChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/RadialBar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/RadialBar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Sankey.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Sankey.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/SankeyChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/ScatterChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/SimpleBarChart.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/SimpleBarChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/SimpleLineChart.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/SimpleLineChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/SimplePieChart.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/SimplePieChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Sparkline.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Sparkline.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Treemap.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/Treemap.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/TreemapChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/charts/WaterfallChart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/ErrorBoundary.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/common/ErrorBoundary.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/ErrorFallback.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/common/ErrorFallback.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/KeyboardShortcuts.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/common/KeyboardShortcuts.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/LoadingFallback.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/common/LoadingFallback.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/LoadingSpinner.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/common/LoadingSpinner.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/OnboardingTour.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/OnlineIndicator.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/common/OnlineIndicator.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/SearchCommand.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/common/SearchCommand.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/SearchInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/SkeletonLoader.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/SkipLink.test.tsx` - `(so teste/mock/asset)`
+- `src/components/common/index.ts` - `(so teste/mock/asset)`
+- `src/components/conferencia/AssinaturaConferenciaDialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/conferencia/AssinaturaDigital.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/KPICard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/KPICard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/MenuButton.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/MenuButton.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/ProgressRing.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/ProgressRing.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/QuickActionButton.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dashboard/QuickActionButton.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/CalendarFull.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/CalendarFull.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/DataGrid.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/DataGrid.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/DataImporter.tsx` - `(so teste/mock/asset)`
+- `src/components/data/DataTable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/DataTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/EditableTable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/EditableTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/Gallery.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/Gallery.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/ImageZoom.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/ImageZoom.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/InfiniteScroll.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/InfiniteScroll.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/InfoItem.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/InfoItem.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/Lightbox.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/Lightbox.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/PivotTable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/PivotTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/Timeline.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/TreeTable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/TreeTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/TreeView.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/TreeView.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/VirtualGrid.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/VirtualGrid.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/VirtualList.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/data/VirtualList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/data/index.ts` - `(so teste/mock/asset)`
+- `src/components/display/AvatarGroup.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/AvatarGroup.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Blockquote.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Blockquote.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Clock.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Clock.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/CodeBlock.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/CodeBlock.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/CompanyCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/CompanyCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Counter.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Counter.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Highlight.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Highlight.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Kbd.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Kbd.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/QRCode.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/QRCode.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Stat.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Stat.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/StatCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/StatCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Timeline.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/Timeline.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/UserCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/display/UserCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/display/index.test.ts` - `(so teste/mock/asset)`
+- `src/components/dnd/DragHandle.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/DragHandle.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/Draggable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/Draggable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/Droppable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/Droppable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/KanbanBoard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/KanbanBoard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/KanbanBoard.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/Sortable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/dnd/Sortable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/NovaPosicaoDialog.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/NovaPosicaoDialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/PosicaoCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/PosicaoCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/PosicaoDetalhesDialog.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/PosicaoDetalhesDialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/PosicaoGrid.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/estoque/PosicaoGrid.test.tsx` - `(so teste/mock/asset)`
+- `src/components/etiquetas/GeradorEtiquetas.test.tsx` - `(so teste/mock/asset)`
+- `src/components/export/ExportButton.test.tsx` - `(so teste/mock/asset)`
+- `src/components/export/ExportButton.tsx` - `(so teste/mock/asset)`
+- `src/components/export/index.ts` - `(so teste/mock/asset)`
+- `src/components/feedback/Alert.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Alert.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Banner.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Banner.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Celebration.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Celebration.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Confetti.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Confetti.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/EmptyState.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/EmptyState.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/EmptyState.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/ErrorState.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/ErrorState.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Fireworks.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Fireworks.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/LoadingOverlay.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/LoadingOverlay.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Message.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Message.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Toast.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/Toast.test.tsx` - `(so teste/mock/asset)`
+- `src/components/feedback/index.ts` - `(so teste/mock/asset)`
+- `src/components/filters/FilterBar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/AdjustmentForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/Autocomplete.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/Autocomplete.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CEPInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CEPInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CNPJInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CNPJInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CPFInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CPFInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CarrierForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CheckboxGroup.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CheckboxGroup.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CodeEditor.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CodeEditor.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ColorInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ColorInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ColorPicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ColorPicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/Combobox.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/Combobox.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CurrencyInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CurrencyInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/CustomerForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/DatePicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/DatePicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/DateRangePicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/DateRangePicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/DateTimePicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/DateTimePicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/EmojiPicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/EmojiPicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FileDropzone.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FileDropzone.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FilePreview.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FilePreview.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FileUpload.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FileUpload.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FormField.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/FormField.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/IconPicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/IconPicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ImageCropper.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ImageCropper.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ImageUpload.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ImageUpload.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/InventoryForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/JsonEditor.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/JsonEditor.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/LocationForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/LoginForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MarkdownEditor.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MarkdownEditor.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MoneyInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MoneyInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MonthPicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MonthPicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MultiSelect.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/MultiSelect.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/NumberInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/NumberInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/OTPInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/OTPInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/OrderForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PackingForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PasswordInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PasswordInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PatternInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PatternInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PhoneInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PhoneInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PickingForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PinInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/PinInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ProductForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ProfileForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RadioCards.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RadioCards.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RadioGroup.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RadioGroup.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RangeSlider.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RangeSlider.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/Rating.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/Rating.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RatingInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RatingInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ReceivingForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RegisterForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ReportForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RichTextEditor.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RichTextEditor.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/RoleForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SearchInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SearchInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SelectField.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SelectField.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SettingsForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/ShippingForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SignaturePad.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SignaturePad.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SupplierForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SwitchCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/SwitchCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TagInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TagInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TextareaCounter.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TextareaCounter.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TextareaField.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TextareaField.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TimeInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TimeInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TimePicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TimePicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TransferForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TransferList.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TransferList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TreeSelect.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/TreeSelect.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/UserForm.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/WeekPicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/WeekPicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/WeightInput.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/WeightInput.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/YearPicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/YearPicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/forms/index.test.ts` - `(so teste/mock/asset)`
+- `src/components/fornecedores/DashboardFornecedores.test.tsx` - `(so teste/mock/asset)`
+- `src/components/fornecedores/FornecedorCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Achievement.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/AchievementBadge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Badge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/ConquistaNotificacoes.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/ConquistasSystem.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/DailyChallenge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/DesafiosDiarios.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Leaderboard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Leaderboard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Level.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/LevelUpAnimation.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/PlacarLideres.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Points.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Progress.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Quest.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Reward.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Streak.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/StreakCounter.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/StreakIndicator.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/StreakSystem.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/Trophy.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/XPBar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/XPBar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/__stories__/AchievementBadge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/__stories__/ConquistasSystem.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/__stories__/DailyChallenge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/gamificacao/__stories__/PlacarLideres.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ia/PrevisaoDemandaIA.test.tsx` - `(so teste/mock/asset)`
+- `src/components/inventario/StatusCicloCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/kanban/KanbanCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/kanban/KanbanCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/kanban/KanbanColumn.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/kanban/KanbanColumn.test.tsx` - `(so teste/mock/asset)`
+- `src/components/kpi/KPICard.tsx` - `(so teste/mock/asset)`
+- `src/components/kpi/KPIGrid.test.tsx` - `(so teste/mock/asset)`
+- `src/components/kpi/index.ts` - `(so teste/mock/asset)`
+- `src/components/kpis/AlertIndicator.test.tsx` - `(so teste/mock/asset)`
+- `src/components/kpis/KPICard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/kpis/KPICardWithAlert.test.tsx` - `(so teste/mock/asset)`
+- `src/components/kpis/KPIGauge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/kpis/KPITrend.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/kpis/KPITrendIndicator.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/AppLayout.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/AppLayout.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/AspectRatio.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/AspectRatio.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/AuthLayout.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Breadcrumbs.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Breadcrumbs.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Breadcrumbs.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/DashboardLayout.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Divider.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Divider.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Flex.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Flex.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Footer.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Footer.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Header.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Header.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Header.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/MainLayout.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Masonry.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Masonry.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/MobileNavigation.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/NavGroup.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/NavItem.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/NavMenu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageContainer.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageContainer.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageContent.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageFooter.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageHeader.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageHeader.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageHeader.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageTransition.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/PageTransition.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/ResizablePanel.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/ResizablePanel.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/ScrollAreaCustom.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/ScrollAreaCustom.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Section.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Sidebar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Sidebar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Sidebar.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Space.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Space.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/SplitPane.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/SplitPane.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Stack.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/Stack.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/ThemeToggle.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/UserMenu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/header/Header.tsx` - `(so teste/mock/asset)`
+- `src/components/layout/index.ts` - `(so teste/mock/asset)`
+- `src/components/maps/MapCluster.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapCluster.test.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapContainer.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapContainer.test.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapMarker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapMarker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapPopup.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapPopup.test.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapRoute.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/maps/MapRoute.test.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/BottomNav.test.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/BottomNavigation.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/BottomSheet.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/MobileNav.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/PullToRefresh.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/PullToRefresh.test.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/SwipeAction.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/SwipeableListItem.test.tsx` - `(so teste/mock/asset)`
+- `src/components/mobile/index.ts` - `(so teste/mock/asset)`
+- `src/components/navigation/ContextMenu.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/ContextMenu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Navbar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Navbar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Spotlight.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Spotlight.test.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Stepper.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Stepper.test.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Steps.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Steps.test.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Tour.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Tour.test.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Wizard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/navigation/Wizard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificacoesGlobais.test.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationBadge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationBell.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationBell.test.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationCenter.test.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationItem.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationItem.test.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationList.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/notifications/NotificationList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/onboarding/OnboardingTour.test.tsx` - `(so teste/mock/asset)`
+- `src/components/onboarding/OnboardingTour.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintArea.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintButton.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintButton.test.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintFooter.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintFooter.test.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintHeader.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintHeader.test.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintLayout.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintLayout.test.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintPreview.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/print/PrintPreview.test.tsx` - `(so teste/mock/asset)`
+- `src/components/print/index.test.ts` - `(so teste/mock/asset)`
+- `src/components/pwa/InstallPrompt.test.tsx` - `(so teste/mock/asset)`
+- `src/components/pwa/UpdatePrompt.test.tsx` - `(so teste/mock/asset)`
+- `src/components/recebimento/ImportarNFDialog.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/recebimento/ImportarNFDialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/recebimento/NovoRecebimentoDialog.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/recebimento/NovoRecebimentoDialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/recebimento/RecebimentoCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/recebimento/RecebimentoCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/relatorios/RelatorioCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/relatorios/ReportFilters.test.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/BarcodeScanner.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/BarcodeScanner.test.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/QRScanner.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/QRScanner.test.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/ScanOverlay.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/ScanResult.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/ScannerButton.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/ScannerOCR.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/scanner/ScannerOCR.test.tsx` - `(so teste/mock/asset)`
+- `src/components/security/__stories__/AccessControl.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/security/__stories__/ActiveSessions.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/security/__stories__/GeoBlockingManager.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/security/__stories__/MFASettings.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/security/__stories__/PasskeySettings.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/security/__stories__/PermissionsManager.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/seo/SEO.tsx` - `(so teste/mock/asset)`
+- `src/components/theme/ThemeProvider.test.tsx` - `(so teste/mock/asset)`
+- `src/components/theme/ThemeToggle.test.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/AmostragemAutomatica.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/AmostragemAutomatica.test.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/DefeitoHistorico.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/DefeitoHistorico.test.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/FotosLoteObrigatorias.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/FotosLoteObrigatorias.test.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/TriagemCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/TriagemCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/TriagemTimer.test.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/VolumeContagem.test.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/AmostragemAutomatica.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/AmostragemProgresso.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/AmostragemSelecao.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/ChecklistCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/DefeitoHistorico.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/TriagemCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/TriagemHeaderCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/__stories__/TriagemStatsCards.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/triagem/formulario/ResultadoInspecaoCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/RegistroCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/RegistroCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/StatusBadge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/StatusBadge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/TipoBadge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/TipoBadge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/TrocaCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/TrocaCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/TrocaList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/trocas/WorkflowProgress.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Accordion.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Alert.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/AspectRatio.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Avatar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Badge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Button.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Calendar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Card.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Checkbox.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Collapsible.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Combobox.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Command.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/ContextMenu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/DatePicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Dialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Drawer.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Dropdown.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/HoverCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Input.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Label.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Menubar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/NavigationMenu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Popover.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Progress.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Radio.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/ScrollArea.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Select.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Separator.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Sheet.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Skeleton.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Slider.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Spinner.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Switch.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Table.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Tabs.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Textarea.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/TimePicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Toast.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/ToggleGroup.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/Tooltip.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/accordion-custom.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/accordion-custom.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/accordion.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/accordion.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/alert-dialog.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/alert-dialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/alert.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/alert.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/aspect-ratio.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/aspect-ratio.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/avatar-group.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/avatar-group.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/avatar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/avatar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/badge.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/badge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/breadcrumb.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/breadcrumb.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/button.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/button.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/calendar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/calendar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/card.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/card.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/carousel.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/carousel.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/chart.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/chart.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/checkbox.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/checkbox.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/collapsible.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/collapsible.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/command.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/command.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/confirm-dialog.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/confirm-dialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/context-menu.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/context-menu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/copy-button.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/copy-button.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/countdown.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/countdown.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/data-table.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/data-table.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/data-table/DataTablePagination.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/data-table/DataTableToolbar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/date-range-picker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/date-range-picker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/dialog.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/dialog.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/drawer.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/drawer.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/dropdown-menu.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/dropdown-menu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/empty-state.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/empty-state.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/file-upload.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/file-upload.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/form.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/form.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/hover-card.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/hover-card.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/input-otp.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/input-otp.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/input.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/input.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/label.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/label.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/loading-patterns.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/menubar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/menubar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/modal.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/modal.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/navigation-menu.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/navigation-menu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/pagination.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/pagination.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/popover.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/popover.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/progress-bar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/progress-bar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/progress.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/progress.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/radio-group.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/radio-group.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/resizable.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/resizable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/scroll-area.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/scroll-area.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/select.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/select.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/separator.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/separator.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/sheet.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/sheet.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/sidebar.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/sidebar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/skeleton-card.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/skeleton-card.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/skeleton.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/skeleton.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/slider.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/slider.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/sonner.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/sonner.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/spinner.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/spinner.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/stat-card.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/stat-card.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/status-badge.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/switch.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/switch.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/table.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/table.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tabs-custom.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tabs.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tabs.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/textarea.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/textarea.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/timeline.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/toast.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/toast.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/toaster.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/toggle-group.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/toggle-group.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/toggle.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/toggle.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tooltip-icon.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tooltip.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tooltip.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tree.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/tree.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/use-toast.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/use-toast.ts` - `(so teste/mock/asset)`
+- `src/components/ui/virtual-list.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/virtual-list.test.tsx` - `(so teste/mock/asset)`
+- `src/components/ui/visually-hidden.test.tsx` - `(so teste/mock/asset)`
+- `src/components/user/UserMenu.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/user/UserMenu.test.tsx` - `(so teste/mock/asset)`
+- `src/components/user/UserMenu.tsx` - `(so teste/mock/asset)`
+- `src/components/user/index.ts` - `(so teste/mock/asset)`
+- `src/components/wms/ActivityFeed.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/AlertCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/AlertList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/BarcodeDisplay.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/BarcodeDisplay.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/BatchInfo.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/BatchInfo.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/BinGrid.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/BinGrid.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/CarrierLogo.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/CarrierLogo.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ChartCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/CycleCountCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/CycleCountCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ExpirationWarning.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ExpirationWarning.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/FilterPanel.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/InventoryCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/InventoryCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/KPICard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/LocationCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/LocationGrid.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/LocationPicker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/LocationPicker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/MovementTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/NotificationList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/OrderCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/OrderTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/PackingSlip.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/PackingSlip.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/PickList.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/PickList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ProductCard.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ProductCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ProductTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/PutawayList.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/PutawayList.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/QualityStatus.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/QualityStatus.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/QuickActions.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ReorderAlert.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ReorderAlert.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/SearchBar.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/SerialNumber.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/SerialNumber.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ShipmentTracker.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/ShipmentTracker.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/StatCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/StockCard.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/StockLevelIndicator.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/StockLevelIndicator.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/StockTable.test.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/WarehouseMap.stories.tsx` - `(so teste/mock/asset)`
+- `src/components/wms/WarehouseMap.test.tsx` - `(so teste/mock/asset)`
+- `src/config/index.test.ts` - `(so teste/mock/asset)`
+- `src/config/menu.test.ts` - `(so teste/mock/asset)`
+- `src/config/routes.test.ts` - `(so teste/mock/asset)`
+- `src/config/routes.ts` - `(so teste/mock/asset)`
+- `src/constants/api.ts` - `(so teste/mock/asset)`
+- `src/contexts/AppContext.test.tsx` - `(so teste/mock/asset)`
+- `src/contexts/AuthContext.test.tsx` - `(so teste/mock/asset)`
+- `src/contexts/NotificationContext.test.tsx` - `(so teste/mock/asset)`
+- `src/contexts/ThemeContext.test.tsx` - `(so teste/mock/asset)`
+- `src/contexts/ToastContext.test.tsx` - `(so teste/mock/asset)`
+- `src/contexts/index.test.ts` - `(so teste/mock/asset)`
+- `src/guards/AuthGuard.test.tsx` - `(so teste/mock/asset)`
+- `src/guards/PermissionGuard.test.tsx` - `(so teste/mock/asset)`
+- `src/guards/RoleGuard.test.tsx` - `(so teste/mock/asset)`
+- `src/guards/index.test.ts` - `(so teste/mock/asset)`
+- `src/guards/index.ts` - `(so teste/mock/asset)`
+- `src/hoc/index.test.ts` - `(so teste/mock/asset)`
+- `src/hoc/index.ts` - `(so teste/mock/asset)`
+- `src/hoc/withAnalytics.test.tsx` - `(so teste/mock/asset)`
+- `src/hoc/withAuth.test.tsx` - `(so teste/mock/asset)`
+- `src/hoc/withErrorHandler.test.tsx` - `(so teste/mock/asset)`
+- `src/hoc/withLoading.test.tsx` - `(so teste/mock/asset)`
+- `src/hooks/__tests__/useKeyboardShortcuts.test.tsx` - `(so teste/mock/asset)`
+- `src/hooks/index.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/index.ts` - `(so teste/mock/asset)`
+- `src/hooks/use-data-table.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/use-export.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/use-keyboard-shortcuts.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/use-mobile.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/use-toast.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useABCAnalysis.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useABTest.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAbortController.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAlerts.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAnalytics.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAnimation.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAnimationFrame.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAriaDescribedBy.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAriaHidden.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAriaLabel.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAriaLive.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useArray.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAsync.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAsyncCallback.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAtividadeRecente.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAudio.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAuditLog.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAuth.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAuthorization.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useAutocomplete.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBalanca.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBarcodePrint.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBarcodeScanner.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBarcodes.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBattery.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBatteryStatus.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBlobUrl.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBroadcast.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useBulkActions.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCache.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCamera.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCarrierIntegration.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCarriers.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useChannel.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCheckbox.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCheckboxState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useClickAway.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useClickOutside.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useClipboard.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useClipboardAdvanced.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useClock.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useColorPicker.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useColorScheme.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCombobox.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCompass.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useConfirmation.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useConflictResolution.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useConquistas.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useConquistas.test.tsx` - `(so teste/mock/asset)`
+- `src/hooks/useContextMenu.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useController.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCookie.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCookies.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCopyToClipboard.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCountdown.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCounter.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCurvaABC.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCustomers.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useCycleCounts.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDarkMode.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDashboard.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDatePicker.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDebounce.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDebugLog.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDebugState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDeferredValue.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDemandForecast.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDesafiosDiarios.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDesafiosDiarios.test.tsx` - `(so teste/mock/asset)`
+- `src/hooks/useDeviceMotion.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDeviceOrientation.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDeviceOrientationHook.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDevtools.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDivergencias.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDivergencias.test.tsx` - `(so teste/mock/asset)`
+- `src/hooks/useDocumentTitle.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDocumentVisibility.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDoubleClick.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useDrag.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useEffectOnce.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useElementSize.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useErrorBoundaryState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useEstoque.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useEvent.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useEventListener.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useEventSource.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useExperiment.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useExpiration.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useExport.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFEFO.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFIFO.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFavicon.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFeatureFlag.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFetch.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useField.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFieldArray.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFileDownload.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFileDrop.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFilePicker.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFileReader.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFilter.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFirstRender.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFocus.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFocusReturn.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFocusWithin.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useForceUpdate.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useForm.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFormContext.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFormState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFornecedores.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useFullscreen.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useGamificacao.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useGeoDistance.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useGeofencing.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useGeolocation.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useGesture.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useGovernanca.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useHead.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useHistory.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useHover.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useIdle.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useIdleCallback.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useImage.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useImagePreload.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useImmerState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInView.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useIndexedDB.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInfiniteQuery.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInput.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInstallPrompt.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useIntersectionObserver.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInterval.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInventarioCiclico.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInventory.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useInventoryCount.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useIsFirstRender.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useIsMounted.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useIsomorphicLayoutEffect.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useKPIAlerts.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useKPIsOperacionais.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useKeyPress.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useKeyboard.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useKeyboardShortcuts.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLIFO.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLabelPrint.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLabels.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLatest.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLazyLoad.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLeadTime.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLifecycles.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useList.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLocalStorage.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLocations.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLockBodyScroll.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLogger.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLongPress.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useLotTracking.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMap.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMeasure.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMediaDevices.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMediaQuery.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMediaRecorder.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMeta.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMicrophone.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useModal.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMotionTemplate.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMotionValue.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMountEffect.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMounted.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMovimentacoes.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMultiSelect.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useMutation.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNetworkState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNetworkStatus.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNotificacoes.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNotificationChannel.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNotificationPermission.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNotifications.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNotifications.ts` - `(so teste/mock/asset)`
+- `src/hooks/useNow.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useObject.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useObjectUrl.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useOffline.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useOnline.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useOnlineStatus.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useOptimisticUpdate.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useOrders.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useOrientation.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePacking.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePageView.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePageVisibility.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePaginatedQuery.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePagination.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePermission.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePermissions.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePersistedState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePicking.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePickingOptimization.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePinch.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePortal.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePreferredLanguage.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePresence.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePresenceAnimation.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePreventScroll.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePrevious.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePrint.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePrinter.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useProducts.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useProdutividade.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useProdutos.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useProfiler.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePromise.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePushNotifications.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/usePushSubscription.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useQRCode.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useQualityControl.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useQuery.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useQueue.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRFID.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRadio.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRadioState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRaf.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRange.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRanking.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRating.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRealtime.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRealtimeKPIs.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRealtimeToast.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRecebimentos.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useReceiving.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useReducedMotion.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useReducerWithMiddleware.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRefreshOnFocus.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRefreshToken.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRenderCount.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useReorderPoint.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useReports.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRequest.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useResizeObserver.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRetry.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRoles.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRomaneios.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRomaneios.test.tsx` - `(so teste/mock/asset)`
+- `src/hooks/useRoving.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSSE.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSWR.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSafeState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSafetyStock.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScanner.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScreenCapture.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScript.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScroll.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScrollLock.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScrollPosition.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScrollProgress.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useScrollTo.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSearch.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSelect.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSelect2.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSelectState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSerialTracking.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useServiceWorker.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSession.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSessionStorage.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSet.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useShare.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useShipping.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useShippingLabel.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSlider2.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSliderState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSort.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSound.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSpeechRecognition.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSpeechSynthesis.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSpring.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useStack.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useStock.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useStockLevel.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useStopwatch.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useStorage.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useStreaks.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useStyleSheet.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSubscription.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSuppliers.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSwipe.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSync.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useSyncedState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTarefas.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTextarea.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTextareaState.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTheme.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useThrottle.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTimeAgo.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTimePicker.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTimeout.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTimeoutFn.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTimer.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useToast.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useToggle.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useToken.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTouchGestures.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTracking.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTransition.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTrapFocus.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTriagemFotos.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTriagemTimer.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTriagens.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTrocasDevolucoes.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useTrocasDevolucoes.test.tsx` - `(so teste/mock/asset)`
+- `src/hooks/useUndo.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useUnmount.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useUpdateEffect.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useUser.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useVelocity.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useVibration.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useVideo.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWakeLock.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWarehouses.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWatch.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWatchPosition.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWaveManagement.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWaves.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWebSocket.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWeightScale.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWhyDidYouUpdate.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useWindowSize.test.ts` - `(so teste/mock/asset)`
+- `src/i18n/index.test.ts` - `(so teste/mock/asset)`
+- `src/lib/analytics.test.ts` - `(so teste/mock/asset)`
+- `src/lib/api.test.ts` - `(so teste/mock/asset)`
+- `src/lib/api.ts` - `(so teste/mock/asset)`
+- `src/lib/arrays.test.ts` - `(so teste/mock/asset)`
+- `src/lib/backup.test.ts` - `(so teste/mock/asset)`
+- `src/lib/cache.test.ts` - `(so teste/mock/asset)`
+- `src/lib/calculators.test.ts` - `(so teste/mock/asset)`
+- `src/lib/circuit-breaker.test.ts` - `(so teste/mock/asset)`
+- `src/lib/color.test.ts` - `(so teste/mock/asset)`
+- `src/lib/constants.test.ts` - `(so teste/mock/asset)`
+- `src/lib/constants.ts` - `(so teste/mock/asset)`
+- `src/lib/converters.test.ts` - `(so teste/mock/asset)`
+- `src/lib/crypto.test.ts` - `(so teste/mock/asset)`
+- `src/lib/date.test.ts` - `(so teste/mock/asset)`
+- `src/lib/dates.test.ts` - `(so teste/mock/asset)`
+- `src/lib/encryption.test.ts` - `(so teste/mock/asset)`
+- `src/lib/env.test.ts` - `(so teste/mock/asset)`
+- `src/lib/errors.test.ts` - `(so teste/mock/asset)`
+- `src/lib/events.test.ts` - `(so teste/mock/asset)`
+- `src/lib/export.test.ts` - `(so teste/mock/asset)`
+- `src/lib/featureFlags.test.ts` - `(so teste/mock/asset)`
+- `src/lib/file.test.ts` - `(so teste/mock/asset)`
+- `src/lib/format.test.ts` - `(so teste/mock/asset)`
+- `src/lib/formatters.test.ts` - `(so teste/mock/asset)`
+- `src/lib/healthcheck.test.ts` - `(so teste/mock/asset)`
+- `src/lib/helpers.test.ts` - `(so teste/mock/asset)`
+- `src/lib/i18n.test.ts` - `(so teste/mock/asset)`
+- `src/lib/image.test.ts` - `(so teste/mock/asset)`
+- `src/lib/index.test.ts` - `(so teste/mock/asset)`
+- `src/lib/index.ts` - `(so teste/mock/asset)`
+- `src/lib/logger.test.ts` - `(so teste/mock/asset)`
+- `src/lib/logger.ts` - `(so teste/mock/asset)`
+- `src/lib/masks.test.ts` - `(so teste/mock/asset)`
+- `src/lib/monitoring.test.ts` - `(so teste/mock/asset)`
+- `src/lib/numbers.test.ts` - `(so teste/mock/asset)`
+- `src/lib/objects.test.ts` - `(so teste/mock/asset)`
+- `src/lib/offlineQueue.test.ts` - `(so teste/mock/asset)`
+- `src/lib/parsers.test.ts` - `(so teste/mock/asset)`
+- `src/lib/pdf.test.ts` - `(so teste/mock/asset)`
+- `src/lib/performance.test.ts` - `(so teste/mock/asset)`
+- `src/lib/performance.ts` - `(so teste/mock/asset)`
+- `src/lib/print.test.ts` - `(so teste/mock/asset)`
+- `src/lib/queryClient.test.ts` - `(so teste/mock/asset)`
+- `src/lib/queue.test.ts` - `(so teste/mock/asset)`
+- `src/lib/rateLimit.test.ts` - `(so teste/mock/asset)`
+- `src/lib/rateLimiter.test.ts` - `(so teste/mock/asset)`
+- `src/lib/realtime.test.ts` - `(so teste/mock/asset)`
+- `src/lib/retry.test.ts` - `(so teste/mock/asset)`
+- `src/lib/sanitize.test.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas.test.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas/cycleCountFormSchema.test.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas/index.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas/inventoryFormSchema.test.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas/packingFormSchema.test.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas/pickingFormSchema.test.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas/shipmentFormSchema.test.ts` - `(so teste/mock/asset)`
+- `src/lib/schemas/waveFormSchema.test.ts` - `(so teste/mock/asset)`
+- `src/lib/security.test.ts` - `(so teste/mock/asset)`
+- `src/lib/sentry.test.ts` - `(so teste/mock/asset)`
+- `src/lib/serviceWorker.test.ts` - `(so teste/mock/asset)`
+- `src/lib/statusColors.test.ts` - `(so teste/mock/asset)`
+- `src/lib/storage.test.ts` - `(so teste/mock/asset)`
+- `src/lib/strings.test.ts` - `(so teste/mock/asset)`
+- `src/lib/supabase.test.ts` - `(so teste/mock/asset)`
+- `src/lib/supabase.ts` - `(so teste/mock/asset)`
+- `src/lib/types.test.ts` - `(so teste/mock/asset)`
+- `src/lib/utils.test.ts` - `(so teste/mock/asset)`
+- `src/lib/uuid.test.ts` - `(so teste/mock/asset)`
+- `src/lib/validation.test.ts` - `(so teste/mock/asset)`
+- `src/lib/validation.ts` - `(so teste/mock/asset)`
+- `src/lib/validations.test.ts` - `(so teste/mock/asset)`
+- `src/lib/validations/index.test.ts` - `(so teste/mock/asset)`
+- `src/lib/validators.test.ts` - `(so teste/mock/asset)`
+- `src/lib/webVitals.test.ts` - `(so teste/mock/asset)`
+- `src/lib/websocket.test.ts` - `(so teste/mock/asset)`
+- `src/middleware/index.test.ts` - `(so teste/mock/asset)`
+- `src/middleware/index.ts` - `(so teste/mock/asset)`
+- `src/pages/Adjustments.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/AlertasInteligentes.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Alerts.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Analytics.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Armazenamento.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/AuditLog.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Auth.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Carriers.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Categories.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/ConferenciaRecebimento.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/ConferenciaRecebimento.tsx` - `(so teste/mock/asset)`
+- `src/pages/Configuracoes.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/CurvaABC.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Customers.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/CycleCounts.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Dashboard.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/DashboardPage.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/DashboardPage.tsx` - `(so teste/mock/asset)`
+- `src/pages/DashboardTriador.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/DashboardTrocas.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Error.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Estoque.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/FormularioTriagem.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/GestaoTarefas.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Help.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Index.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/InventarioCiclico.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Inventory.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/KPIsOperacionais.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Locations.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Login.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Maintenance.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Manifests.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Movimentacao.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/NFe.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/NotFound.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/OrderDetail.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Orders.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/PackStation.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Packing.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/PickLists.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Picking.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/ProductDetail.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Products.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Produtividade.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Profile.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Rastreabilidade.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Recebimento.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Receiving.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Register.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/RelatorioDivergencias.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/RelatorioFornecedores.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Relatorios.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Reports.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Romaneios.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Scanner.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Settings.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/ShipStation.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Shipping.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Suppliers.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Transfers.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Triagem.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/TrocasDevolucoes.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Unauthorized.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Users.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Warehouses.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/Waves.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/admin/__tests__/AdminTelemetriaPage.test.tsx` - `(so teste/mock/asset)`
+- `src/pages/picking/PickingPage.tsx` - `(so teste/mock/asset)`
+- `src/services/__tests__/stockService.test.ts` - `(so teste/mock/asset)`
+- `src/services/abcService.test.ts` - `(so teste/mock/asset)`
+- `src/services/alertService.test.ts` - `(so teste/mock/asset)`
+- `src/services/analyticsService.test.ts` - `(so teste/mock/asset)`
+- `src/services/auditService.test.ts` - `(so teste/mock/asset)`
+- `src/services/authService.test.ts` - `(so teste/mock/asset)`
+- `src/services/backupService.test.ts` - `(so teste/mock/asset)`
+- `src/services/barcodeService.test.ts` - `(so teste/mock/asset)`
+- `src/services/batchService.test.ts` - `(so teste/mock/asset)`
+- `src/services/cacheService.test.ts` - `(so teste/mock/asset)`
+- `src/services/carrierService.test.ts` - `(so teste/mock/asset)`
+- `src/services/categoryService.test.ts` - `(so teste/mock/asset)`
+- `src/services/cteService.test.ts` - `(so teste/mock/asset)`
+- `src/services/customerService.test.ts` - `(so teste/mock/asset)`
+- `src/services/cycleCountService.test.ts` - `(so teste/mock/asset)`
+- `src/services/dashboardService.test.ts` - `(so teste/mock/asset)`
+- `src/services/estoqueService.test.ts` - `(so teste/mock/asset)`
+- `src/services/eventService.test.ts` - `(so teste/mock/asset)`
+- `src/services/exportService.test.ts` - `(so teste/mock/asset)`
+- `src/services/forecastService.test.ts` - `(so teste/mock/asset)`
+- `src/services/gamificacaoService.test.ts` - `(so teste/mock/asset)`
+- `src/services/importService.test.ts` - `(so teste/mock/asset)`
+- `src/services/index.test.ts` - `(so teste/mock/asset)`
+- `src/services/integrationService.test.ts` - `(so teste/mock/asset)`
+- `src/services/kpiService.test.ts` - `(so teste/mock/asset)`
+- `src/services/labelService.test.ts` - `(so teste/mock/asset)`
+- `src/services/locationService.test.ts` - `(so teste/mock/asset)`
+- `src/services/lotService.test.ts` - `(so teste/mock/asset)`
+- `src/services/mappingService.test.ts` - `(so teste/mock/asset)`
+- `src/services/migrationService.test.ts` - `(so teste/mock/asset)`
+- `src/services/movimentacaoService.test.ts` - `(so teste/mock/asset)`
+- `src/services/nfeService.test.ts` - `(so teste/mock/asset)`
+- `src/services/notificacaoService.test.ts` - `(so teste/mock/asset)`
+- `src/services/notificationService.test.ts` - `(so teste/mock/asset)`
+- `src/services/orderService.test.ts` - `(so teste/mock/asset)`
+- `src/services/packingService.test.ts` - `(so teste/mock/asset)`
+- `src/services/permissionService.test.ts` - `(so teste/mock/asset)`
+- `src/services/pickService.test.ts` - `(so teste/mock/asset)`
+- `src/services/posicaoService.test.ts` - `(so teste/mock/asset)`
+- `src/services/productService.test.ts` - `(so teste/mock/asset)`
+- `src/services/putawayService.test.ts` - `(so teste/mock/asset)`
+- `src/services/qualityService.test.ts` - `(so teste/mock/asset)`
+- `src/services/queueService.test.ts` - `(so teste/mock/asset)`
+- `src/services/recebimentoService.test.ts` - `(so teste/mock/asset)`
+- `src/services/receivingService.test.ts` - `(so teste/mock/asset)`
+- `src/services/relatorioService.test.ts` - `(so teste/mock/asset)`
+- `src/services/reportService.test.ts` - `(so teste/mock/asset)`
+- `src/services/roleService.test.ts` - `(so teste/mock/asset)`
+- `src/services/schedulerService.test.ts` - `(so teste/mock/asset)`
+- `src/services/searchService.test.ts` - `(so teste/mock/asset)`
+- `src/services/serialService.test.ts` - `(so teste/mock/asset)`
+- `src/services/settingsService.test.ts` - `(so teste/mock/asset)`
+- `src/services/shipmentService.test.ts` - `(so teste/mock/asset)`
+- `src/services/stockService.test.ts` - `(so teste/mock/asset)`
+- `src/services/supplierService.test.ts` - `(so teste/mock/asset)`
+- `src/services/syncService.test.ts` - `(so teste/mock/asset)`
+- `src/services/taskService.test.ts` - `(so teste/mock/asset)`
+- `src/services/transformService.test.ts` - `(so teste/mock/asset)`
+- `src/services/triagemService.test.ts` - `(so teste/mock/asset)`
+- `src/services/userService.test.ts` - `(so teste/mock/asset)`
+- `src/services/validationService.test.ts` - `(so teste/mock/asset)`
+- `src/services/warehouseService.test.ts` - `(so teste/mock/asset)`
+- `src/services/waveService.test.ts` - `(so teste/mock/asset)`
+- `src/services/webhookService.test.ts` - `(so teste/mock/asset)`
+- `src/services/workflowService.test.ts` - `(so teste/mock/asset)`
+- `src/stores/index.test.ts` - `(so teste/mock/asset)`
+- `src/test/business-logic-comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/test/formatters-comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/test/nfe-parser-comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/test/quick-smoke.test.ts` - `(so teste/mock/asset)`
+- `src/test/regras-negocio.test.ts` - `(so teste/mock/asset)`
+- `src/test/rls-logic.test.ts` - `(so teste/mock/asset)`
+- `src/test/rls-policies.test.ts` - `(so teste/mock/asset)`
+- `src/test/validators-comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/test/wms-comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/tests/amostragemUtils.test.ts` - `(so teste/mock/asset)`
+- `src/tests/component-204..210.test.ts` - `(so teste/mock/asset)`
+- `src/tests/final-test-225.test.ts` - `(so teste/mock/asset)`
+- `src/tests/final-test-226.test.ts` - `(so teste/mock/asset)`
+- `src/tests/final-test-227.test.ts` - `(so teste/mock/asset)`
+- `src/tests/final-test-228.test.ts` - `(so teste/mock/asset)`
+- `src/tests/final-test-229.test.ts` - `(so teste/mock/asset)`
+- `src/tests/final-test-230.test.ts` - `(so teste/mock/asset)`
+- `src/tests/formatters.test.ts` - `(so teste/mock/asset)`
+- `src/tests/rls-policies.test.ts` - `(so teste/mock/asset)`
+- `src/tests/useGeoWhitelist.test.tsx` - `(so teste/mock/asset)`
+- `src/tests/useMFA.test.tsx` - `(so teste/mock/asset)`
+- `src/tests/validations.test.ts` - `(so teste/mock/asset)`
+- `src/tests/validators.test.ts` - `(so teste/mock/asset)`
+- `src/utils/accessibility.test.ts` - `(so teste/mock/asset)`
+- `src/utils/date.test.ts` - `(so teste/mock/asset)`
+- `src/utils/exportExcel.test.ts` - `(so teste/mock/asset)`
+- `src/utils/formatters.comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/utils/formatters.test.ts` - `(so teste/mock/asset)`
+- `src/utils/formatters.ts` - `(so teste/mock/asset)`
+- `src/utils/index.test.ts` - `(so teste/mock/asset)`
+- `src/utils/nfe-parser.comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/utils/number.test.ts` - `(so teste/mock/asset)`
+- `src/utils/parseNFXML.test.ts` - `(so teste/mock/asset)`
+- `src/utils/validators.comprehensive.test.ts` - `(so teste/mock/asset)`
+- `src/utils/validators.test.ts` - `(so teste/mock/asset)`
+- `src/utils/validators.ts` - `(so teste/mock/asset)`
+- `src/workers/index.test.ts` - `(so teste/mock/asset)`
+- `src/workers/index.ts` - `(so teste/mock/asset)`
+- `src/workers/offlineWorker.test.ts` - `(so teste/mock/asset)`
+- `src/workers/reportWorker.test.ts` - `(so teste/mock/asset)`
+- `src/workers/syncWorker.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-2fa-setup/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-2fa-verify/contract.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-2fa-verify/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-change-password/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-login/auth-login.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-login/contract.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-logout/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-refresh-token/contract.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-refresh-token/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-register/auth-register.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-register/contract.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-register/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-reset-password/contract.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-reset-password/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-social-login/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/auth-verify-email/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/backup-admin/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/batch-import/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/batch-processor/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/bulk-delete/contract.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/bulk-delete/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/bulk-insert/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/bulk-update/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/bulk-upsert/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/cache-invalidate/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/check-expiration/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/check-permission/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/create-subscription/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/cte-import/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/danfe-generate/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/data-migration/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/delete-file/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/download-file/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/expiration-check/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/export-pdf/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/export-products/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/generate-barcode/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/generate-csv/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/generate-excel/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/generate-putaway-list/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/generate-report/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/generate-sku/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/import-csv/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/integration-accounting/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/integration-ecommerce/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/integration-erp/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/integration-marketplace/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/migrate-helper/index.ts` - `(so teste/mock/asset)`
+- `supabase/functions/webhook-handler/contract.test.ts` - `(so teste/mock/asset)`
+- `supabase/functions/webhook-handler/index.test.ts` - `(so teste/mock/asset)`
+- `src/hooks/useRefreshToken.ts` - `02b497352`
+- `src/services/supplierService.ts` - `063b2344f`
+- `src/hooks/use-debounce.ts` - `0644f42b3`
+- `src/hooks/use-auth.tsx` - `08f4344ef`
+- `src/hooks/use-notifications.tsx` - `08f4344ef`
+- `src/hooks/use-previous.ts` - `08f4344ef`
+- `src/services/abcService.ts` - `0fb7eb2f4`
+- `src/services/analyticsService.ts` - `0fb7eb2f4`
+- `src/services/cacheService.ts` - `0fb7eb2f4`
+- `src/services/carrierService.ts` - `0fb7eb2f4`
+- `src/services/cycleCountService.ts` - `0fb7eb2f4`
+- `src/services/dashboardService.ts` - `0fb7eb2f4`
+- `src/services/eventService.ts` - `0fb7eb2f4`
+- `src/services/exportService.ts` - `0fb7eb2f4`
+- `src/services/forecastService.ts` - `0fb7eb2f4`
+- `src/services/importService.ts` - `0fb7eb2f4`
+- `src/services/integrationService.ts` - `0fb7eb2f4`
+- `src/services/kpiService.ts` - `0fb7eb2f4`
+- `src/services/labelService.ts` - `0fb7eb2f4`
+- `src/services/mappingService.ts` - `0fb7eb2f4`
+- `src/services/migrationService.ts` - `0fb7eb2f4`
+- `src/services/notificationService.ts` - `0fb7eb2f4`
+- `src/services/permissionService.ts` - `0fb7eb2f4`
+- `src/services/pickService.ts` - `0fb7eb2f4`
+- `src/services/putawayService.ts` - `0fb7eb2f4`
+- `src/services/queueService.ts` - `0fb7eb2f4`
+- `src/services/reportService.ts` - `0fb7eb2f4`
+- `src/services/roleService.ts` - `0fb7eb2f4`
+- `src/services/schedulerService.ts` - `0fb7eb2f4`
+- `src/services/searchService.ts` - `0fb7eb2f4`
+- `src/services/serialService.ts` - `0fb7eb2f4`
+- `src/services/settingsService.ts` - `0fb7eb2f4`
+- `src/services/shipmentService.ts` - `0fb7eb2f4`
+- `src/services/syncService.ts` - `0fb7eb2f4`
+- `src/services/taskService.ts` - `0fb7eb2f4`
+- `src/services/transformService.ts` - `0fb7eb2f4`
+- `src/services/userService.ts` - `0fb7eb2f4`
+- `src/services/validationService.ts` - `0fb7eb2f4`
+- `src/services/webhookService.ts` - `0fb7eb2f4`
+- `src/services/workflowService.ts` - `0fb7eb2f4`
+- `src/test/setup.ts` - `187b50654`
+- `src/test/utils.tsx` - `187b50654`
+- `src/components/error-boundary.tsx` - `191e84989`
+- `src/components/notifications/NotificacoesGlobais.tsx` - `1c400bd99`
+- `src/workers/offlineWorker.ts` - `282cc821b`
+- `src/workers/syncWorker.ts` - `282cc821b`
+- `src/components/wms/PickList.tsx` - `28aa32e22`
+- `src/hooks/usePickingOptimization.ts` - `28aa32e22`
+- `src/components/ui/component-ui-216.tsx` - `2bda13a72`
+- `src/lib/dates.ts` - `3e0511d37`
+- `src/lib/rateLimit.ts` - `3e0511d37`
+- `src/lib/rateLimiter.ts` - `3e0511d37`
+- `src/lib/security.ts` - `3e0511d37`
+- `src/utils/dateUtils.ts` - `3e0511d37`
+- `supabase/migrations/001_rls_policies.sql` - `42556edef`
+- `src/components/ui/component-ui-215.tsx` - `44f2a3818`
+- `src/components/estoque/PositionGrid.tsx` - `45f3ba49e`
+- `supabase/migrations/004_gamification.sql` - `4bd66e372`
+- `src/config/bitrix24-client.ts` - `507b4fe86`
+- `src/pages/CurvaABC.tsx` - `50bad1a4e`
+- `src/pages/DashboardTempoReal.tsx` - `50bad1a4e`
+- `src/pages/Error.tsx` - `50bad1a4e`
+- `src/pages/Estoque.tsx` - `50bad1a4e`
+- `src/pages/KPIsOperacionais.tsx` - `50bad1a4e`
+- `src/pages/Maintenance.tsx` - `50bad1a4e`
+- `src/pages/PrevisaoDemandaIA.tsx` - `50bad1a4e`
+- `src/pages/Recebimento.tsx` - `50bad1a4e`
+- `src/pages/Triagem.tsx` - `50bad1a4e`
+- `src/pages/admin/AuditLogs.tsx` - `50bad1a4e`
+- `src/pages/alerts/AlertsPage.tsx` - `50bad1a4e`
+- `src/pages/auth/Profile.tsx` - `50bad1a4e`
+- `src/pages/auth/Settings.tsx` - `50bad1a4e`
+- `src/pages/cycle-count/CycleCountPage.tsx` - `50bad1a4e`
+- `src/pages/error/ForbiddenPage.tsx` - `50bad1a4e`
+- `src/pages/error/NotFoundPage.tsx` - `50bad1a4e`
+- `src/pages/locations/LocationDetailPage.tsx` - `50bad1a4e`
+- `src/pages/locations/LocationsPage.tsx` - `50bad1a4e`
+- `src/pages/lots/LotDetailPage.tsx` - `50bad1a4e`
+- `src/pages/lots/LotsPage.tsx` - `50bad1a4e`
+- `src/pages/products/ProductDetailPage.tsx` - `50bad1a4e`
+- `src/pages/products/ProductsPage.tsx` - `50bad1a4e`
+- `src/pages/receiving/ReceivingPage.tsx` - `50bad1a4e`
+- `src/pages/reports/InventoryReportPage.tsx` - `50bad1a4e`
+- `src/pages/reports/MovementReportPage.tsx` - `50bad1a4e`
+- `src/pages/reports/ReportsPage.tsx` - `50bad1a4e`
+- `src/pages/reports/TurnoverReportPage.tsx` - `50bad1a4e`
+- `src/pages/reports/ValuationReportPage.tsx` - `50bad1a4e`
+- `src/pages/shipping/ShippingPage.tsx` - `50bad1a4e`
+- `src/pages/suppliers/SupplierDetailPage.tsx` - `50bad1a4e`
+- `src/pages/suppliers/SuppliersPage.tsx` - `50bad1a4e`
+- `supabase/functions/tests/abc-analysis_test.ts` - `55fe3ced4`
+- `src/components/ui/component-ui-218.tsx` - `564e83d44`
+- `src/services/triagemService.ts` - `5769f6da4`
+- `src/hooks/useABCAnalysis.ts` - `612ccb7c9`
+- `src/services/categoryService.ts` - `612ccb7c9`
+- `src/services/customerService.ts` - `612ccb7c9`
+- `src/services/locationService.ts` - `612ccb7c9`
+- `src/services/lotService.ts` - `612ccb7c9`
+- `src/services/stockService.ts` - `612ccb7c9`
+- `src/services/warehouseService.ts` - `612ccb7c9`
+- `src/router.tsx` - `618fe54f8`
+- `src/hooks/use-barcode-scanner.ts` - `61adfb826`
+- `src/hooks/use-click-outside.ts` - `61adfb826`
+- `src/hooks/use-copy-to-clipboard.ts` - `61adfb826`
+- `src/hooks/use-form.ts` - `61adfb826`
+- `src/hooks/use-intersection-observer.ts` - `61adfb826`
+- `src/hooks/use-pagination.ts` - `61adfb826`
+- `src/hooks/use-window-size.ts` - `61adfb826`
+- `src/lib/env.ts` - `646916463`
+- `src/services/estoqueService.ts` - `65e647755`
+- `src/services/posicaoService.ts` - `65e647755`
+- `src/hooks/useToken.ts` - `6677635f4`
+- `src/hooks/useUser.ts` - `6677635f4`
+- `src/features/shipping/pages/ShippingPage.tsx` - `6b68367d0`
+- `supabase/migrations/007_functions.sql` - `6c290d330`
+- `src/workers/reportWorker.ts` - `6db4862c7`
+- `src/hooks/useHead.ts` - `6fe175691`
+- `src/lib/webVitals.ts` - `6fe175691`
+- `src/components/ui/component-ui-220.tsx` - `73f898e09`
+- `src/components/navigation/Tour.tsx` - `773f56edd`
+- `src/hooks/use-local-storage.ts` - `773f56edd`
+- `src/hooks/usePersistedState.ts` - `773f56edd`
+- `src/hooks/useSearch.ts` - `773f56edd`
+- `src/hooks/useSession.ts` - `773f56edd`
+- `src/hooks/useSessionStorage.ts` - `773f56edd`
+- `src/hooks/useStorage.ts` - `773f56edd`
+- `src/hooks/useSync.ts` - `773f56edd`
+- `src/hooks/useSyncedState.ts` - `773f56edd`
+- `src/assets/debug-image-10.jpg` - `7a3810d44`
+- `src/assets/debug-image-9.jpg` - `7a3810d44`
+- `src/assets/placeholder.png` - `7a3810d44`
+- `src/lib/backup.ts` - `8063de241`
+- `src/lib/cache.ts` - `8063de241`
+- `src/lib/crypto.ts` - `8063de241`
+- `src/lib/encryption.ts` - `8063de241`
+- `src/lib/errors.ts` - `8063de241`
+- `src/lib/healthcheck.ts` - `8063de241`
+- `src/lib/pdf.ts` - `8063de241`
+- `src/lib/queue.ts` - `8063de241`
+- `src/lib/websocket.ts` - `8063de241`
+- `supabase/migrations/002_indexes.sql` - `8bbf29401`
+- `src/hooks/useLoginLockout.ts` - `932c70af9`
+- `src/components/ia/PrevisaoDemandaIA.tsx` - `942388140`
+- `src/components/common/KeyboardShortcuts.tsx` - `981bf36db`
+- `src/components/etiquetas/pdfGenerator.ts` - `98a91f4c3`
+- `src/pages/auth/LoginPage.tsx` - `99075fe9b`
+- `src/components/charts/ModuleCharts.tsx` - `9b5b49d3d`
+- `src/hooks/useABTest.ts` - `9b5b49d3d`
+- `src/hooks/useExperiment.ts` - `9b5b49d3d`
+- `src/hooks/useInventory.ts` - `9d0af835f`
+- `src/hooks/useNetworkState.ts` - `9d0af835f`
+- `src/hooks/useProducts.ts` - `9d0af835f`
+- `src/hoc/withAnalytics.tsx` - `9d917d7ea`
+- `src/hoc/withErrorHandler.tsx` - `9d917d7ea`
+- `src/hoc/withLoading.tsx` - `9d917d7ea`
+- `src/lib/pdfReports.ts` - `9e59d88f6`
+- `src/components/common/SearchCommand.tsx` - `a0b63807b`
+- `supabase/migrations/003_audit_log.sql` - `a367f52da`
+- `src/components/ui/component-ui-219.tsx` - `a386e1a74`
+- `src/components/maps/MapCluster.tsx` - `acc2c2803`
+- `src/components/maps/MapContainer.tsx` - `acc2c2803`
+- `src/components/maps/MapMarker.tsx` - `acc2c2803`
+- `src/components/maps/MapPopup.tsx` - `acc2c2803`
+- `src/components/maps/MapRoute.tsx` - `acc2c2803`
+- `src/components/ui/resizable.tsx` - `acc2c2803`
+- `src/components/common/StepProgress.tsx` - `ad558a245`
+- `src/components/mobile/BottomNav.tsx` - `ad558a245`
+- `src/components/mobile/PullToRefresh.tsx` - `ad558a245`
+- `src/hooks/useKeyboardShortcuts.ts` - `ad558a245`
+- `src/hooks/use-mobile.tsx` - `afba86e49`
+- `src/pages/Index.tsx` - `b175db63b`
+- `src/components/armazenamento/PosicaoStatusBadge.tsx` - `b2da92f47`
+- `src/components/common/UnsavedChangesDialog.tsx` - `b2da92f47`
+- `src/components/dashboard/QuickActionButton.tsx` - `b2da92f47`
+- `src/components/display/StatCard.tsx` - `b2da92f47`
+- `src/components/feedback/Alert.tsx` - `b2da92f47`
+- `src/components/filters/FilterBar.tsx` - `b2da92f47`
+- `src/components/forms/Autocomplete.tsx` - `b2da92f47`
+- `src/components/forms/CEPInput.tsx` - `b2da92f47`
+- `src/components/forms/CNPJInput.tsx` - `b2da92f47`
+- `src/components/forms/CPFInput.tsx` - `b2da92f47`
+- `src/components/forms/CheckboxGroup.tsx` - `b2da92f47`
+- `src/components/forms/CodeEditor.tsx` - `b2da92f47`
+- `src/components/forms/ColorInput.tsx` - `b2da92f47`
+- `src/components/forms/ColorPicker.tsx` - `b2da92f47`
+- `src/components/forms/Combobox.tsx` - `b2da92f47`
+- `src/components/forms/CurrencyInput.tsx` - `b2da92f47`
+- `src/components/forms/DatePicker.tsx` - `b2da92f47`
+- `src/components/forms/DateRangePicker.tsx` - `b2da92f47`
+- `src/components/forms/DateTimePicker.tsx` - `b2da92f47`
+- `src/components/forms/EmojiPicker.tsx` - `b2da92f47`
+- `src/components/forms/FileDropzone.tsx` - `b2da92f47`
+- `src/components/forms/FilePreview.tsx` - `b2da92f47`
+- `src/components/forms/FileUpload.tsx` - `b2da92f47`
+- `src/components/forms/FormField.tsx` - `b2da92f47`
+- `src/components/forms/IconPicker.tsx` - `b2da92f47`
+- `src/components/forms/ImageCropper.tsx` - `b2da92f47`
+- `src/components/forms/ImageUpload.tsx` - `b2da92f47`
+- `src/components/forms/JsonEditor.tsx` - `b2da92f47`
+- `src/components/forms/MonthPicker.tsx` - `b2da92f47`
+- `src/components/forms/MultiSelect.tsx` - `b2da92f47`
+- `src/components/forms/NumberInput.tsx` - `b2da92f47`
+- `src/components/forms/PasswordInput.tsx` - `b2da92f47`
+- `src/components/forms/PhoneInput.tsx` - `b2da92f47`
+- `src/components/forms/RadioGroup.tsx` - `b2da92f47`
+- `src/components/forms/RangeSlider.tsx` - `b2da92f47`
+- `src/components/forms/Rating.tsx` - `b2da92f47`
+- `src/components/forms/RatingInput.tsx` - `b2da92f47`
+- `src/components/forms/SelectField.tsx` - `b2da92f47`
+- `src/components/forms/SignaturePad.tsx` - `b2da92f47`
+- `src/components/forms/SwitchCard.tsx` - `b2da92f47`
+- `src/components/forms/TagInput.tsx` - `b2da92f47`
+- `src/components/forms/TextareaField.tsx` - `b2da92f47`
+- `src/components/forms/TimePicker.tsx` - `b2da92f47`
+- `src/components/forms/TransferList.tsx` - `b2da92f47`
+- `src/components/forms/WeekPicker.tsx` - `b2da92f47`
+- `src/components/forms/YearPicker.tsx` - `b2da92f47`
+- `src/components/gamificacao/AchievementBadge.tsx` - `b2da92f47`
+- `src/components/gamificacao/DailyChallenge.tsx` - `b2da92f47`
+- `src/components/gamificacao/StreakCounter.tsx` - `b2da92f47`
+- `src/components/gamificacao/StreakIndicator.tsx` - `b2da92f47`
+- `src/components/inventario/StatusCicloCard.tsx` - `b2da92f47`
+- `src/components/kpi/KPIGrid.tsx` - `b2da92f47`
+- `src/components/movimentacao/MovimentacaoHistorico.tsx` - `b2da92f47`
+- `src/components/notifications/NotificationBell.tsx` - `b2da92f47`
+- `src/components/produtos/ProdutosList.tsx` - `b2da92f47`
+- `src/components/relatorios/ReportFilters.tsx` - `b2da92f47`
+- `src/components/ui/accordion-custom.tsx` - `b2da92f47`
+- `src/components/ui/aspect-ratio.tsx` - `b2da92f47`
+- `src/components/ui/avatar-group.tsx` - `b2da92f47`
+- `src/components/ui/breadcrumb.tsx` - `b2da92f47`
+- `src/components/ui/carousel.tsx` - `b2da92f47`
+- `src/components/ui/context-menu.tsx` - `b2da92f47`
+- `src/components/ui/countdown.tsx` - `b2da92f47`
+- `src/components/ui/data-table-advanced.tsx` - `b2da92f47`
+- `src/components/ui/data-table.tsx` - `b2da92f47`
+- `src/components/ui/data-table/DataTablePagination.tsx` - `b2da92f47`
+- `src/components/ui/data-table/DataTableToolbar.tsx` - `b2da92f47`
+- `src/components/ui/date-range-picker.tsx` - `b2da92f47`
+- `src/components/ui/drawer.tsx` - `b2da92f47`
+- `src/components/ui/file-upload.tsx` - `b2da92f47`
+- `src/components/ui/filter-panel.tsx` - `b2da92f47`
+- `src/components/ui/hover-card.tsx` - `b2da92f47`
+- `src/components/ui/input-otp.tsx` - `b2da92f47`
+- `src/components/ui/loading-patterns.tsx` - `b2da92f47`
+- `src/components/ui/loading-spinner.tsx` - `b2da92f47`
+- `src/components/ui/menubar.tsx` - `b2da92f47`
+- `src/components/ui/modal.tsx` - `b2da92f47`
+- `src/components/ui/navigation-menu.tsx` - `b2da92f47`
+- `src/components/ui/pagination.tsx` - `b2da92f47`
+- `src/components/ui/progress-steps.tsx` - `b2da92f47`
+- `src/components/ui/search-input.tsx` - `b2da92f47`
+- `src/components/ui/sidebar.tsx` - `b2da92f47`
+- `src/components/ui/spinner.tsx` - `b2da92f47`
+- `src/components/ui/stats-card.tsx` - `b2da92f47`
+- `src/components/ui/tabs-custom.tsx` - `b2da92f47`
+- `src/components/ui/timeline.tsx` - `b2da92f47`
+- `src/components/ui/toggle-group.tsx` - `b2da92f47`
+- `src/components/ui/tooltip-icon.tsx` - `b2da92f47`
+- `src/components/wms/BatchInfo.tsx` - `b2da92f47`
+- `src/components/wms/BinGrid.tsx` - `b2da92f47`
+- `src/components/wms/CycleCountCard.tsx` - `b2da92f47`
+- `src/components/wms/ProductCard.tsx` - `b2da92f47`
+- `src/components/wms/WarehouseMap.tsx` - `b2da92f47`
+- `src/contexts/ToastContext.tsx` - `b2da92f47`
+- `src/features/inventory/components/PosicaoCard.tsx` - `b2da92f47`
+- `src/features/inventory/components/PosicaoGrid.tsx` - `b2da92f47`
+- `src/features/inventory/components/WarehouseMap.tsx` - `b2da92f47`
+- `src/features/quality/components/TriagemCard.tsx` - `b2da92f47`
+- `src/features/receiving/components/RecebimentoCard.tsx` - `b2da92f47`
+- `src/lib/schemas/adjustmentSchema.ts` - `b2da92f47`
+- `src/lib/schemas/authFormSchemas.ts` - `b2da92f47`
+- `src/lib/schemas/carrierSchema.ts` - `b2da92f47`
+- `src/lib/schemas/customerSchema.ts` - `b2da92f47`
+- `src/lib/schemas/cycleCountFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/cycleCountSchema.ts` - `b2da92f47`
+- `src/lib/schemas/inventoryFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/inventorySchema.ts` - `b2da92f47`
+- `src/lib/schemas/locationSchema.ts` - `b2da92f47`
+- `src/lib/schemas/lotSchema.ts` - `b2da92f47`
+- `src/lib/schemas/orderFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/orderSchema.ts` - `b2da92f47`
+- `src/lib/schemas/packingFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/packingSchema.ts` - `b2da92f47`
+- `src/lib/schemas/pickingFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/pickingSchema.ts` - `b2da92f47`
+- `src/lib/schemas/productFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/productSchema.ts` - `b2da92f47`
+- `src/lib/schemas/qualitySchema.ts` - `b2da92f47`
+- `src/lib/schemas/receivingFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/receivingSchema.ts` - `b2da92f47`
+- `src/lib/schemas/serialSchema.ts` - `b2da92f47`
+- `src/lib/schemas/settingsFormSchemas.ts` - `b2da92f47`
+- `src/lib/schemas/shipmentFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/shipmentSchema.ts` - `b2da92f47`
+- `src/lib/schemas/supplierSchema.ts` - `b2da92f47`
+- `src/lib/schemas/transferSchema.ts` - `b2da92f47`
+- `src/lib/schemas/userSchema.ts` - `b2da92f47`
+- `src/lib/schemas/warehouseSchema.ts` - `b2da92f47`
+- `src/lib/schemas/waveFormSchema.ts` - `b2da92f47`
+- `src/lib/schemas/waveSchema.ts` - `b2da92f47`
+- `src/services/alertService.ts` - `b2da92f47`
+- `src/services/notificacaoService.ts` - `b2da92f47`
+- `supabase/migrations/005_notifications.sql` - `b701c1c33`
+- `src/components/theme/ThemeProvider.tsx` - `b8e48ffa7`
+- `src/hooks/useClipboardAdvanced.ts` - `b8e48ffa7`
+- `src/hooks/useCopyToClipboard.ts` - `b8e48ffa7`
+- `src/hooks/useDeferredValue.ts` - `b8e48ffa7`
+- `src/hooks/useInfiniteQuery.ts` - `b8e48ffa7`
+- `src/hooks/useMutation.ts` - `b8e48ffa7`
+- `src/hooks/usePermission.ts` - `b8e48ffa7`
+- `src/hooks/useQuery.ts` - `b8e48ffa7`
+- `src/hooks/useTransition.ts` - `b8e48ffa7`
+- `src/components/common/SkipLink.tsx` - `be8351c15`
+- `src/hooks/useBarcodePrint.ts` - `beb469c81`
+- `src/hooks/useCarrierIntegration.ts` - `beb469c81`
+- `src/hooks/useLeadTime.ts` - `beb469c81`
+- `src/hooks/useRFID.ts` - `beb469c81`
+- `src/hooks/useReorderPoint.ts` - `beb469c81`
+- `src/hooks/useSafetyStock.ts` - `beb469c81`
+- `src/hooks/useWeightScale.ts` - `beb469c81`
+- `supabase/functions/tests/webhook-handler_test.ts` - `bf8b53fed`
+- `src/components/auth/SignupForm.tsx` - `c0bd1cad6`
+- `src/pages/auth/Register.tsx` - `c0bd1cad6`
+- `src/pages/auth/RegisterPage.tsx` - `c0bd1cad6`
+- `src/i18n/locales/en-US.json` - `c2baff10e`
+- `src/components/ui/toast.tsx` - `c81721eab`
+- `src/components/ui/toaster.tsx` - `c81721eab`
+- `src/config/feature-flags.tsx` - `d9efc61ae`
+- `supabase/migrations/001_initial.sql` - `df391abe7`
+- `src/lib/i18n.ts` - `e3e4dc415`
+- `src/features/inventory/components/EstoqueToolbar.tsx` - `e4229d8f0`
+- `src/features/quality/components/TriagemTimer.tsx` - `e4229d8f0`
+- `src/components/estoque/PositionCard.tsx` - `e9562997e`
+- `src/guards/AuthGuard.tsx` - `ea58c1aa5`
+- `src/guards/PermissionGuard.tsx` - `ea58c1aa5`
+- `src/guards/RoleGuard.tsx` - `ea58c1aa5`
+- `src/hoc/withAuth.tsx` - `ea58c1aa5`
+- `src/services/recebimentoService.ts` - `ea7e8ee70`
+- `src/hooks/useDebouncedValue.ts` - `eb60fab69`
+- `src/hooks/useFilter.ts` - `eb60fab69`
+- `src/hooks/usePaginatedQuery.ts` - `eb60fab69`
+- `src/hooks/usePagination.ts` - `eb60fab69`
+- `src/hooks/useSort.ts` - `eb60fab69`
+- `supabase/migrations/006_storage.sql` - `efc1924af`
+- `supabase/migrations/002_gamificacao.sql` - `f0940b90d`
+- `src/hooks/useAriaLive.ts` - `f2eba1c93`
+- `src/hooks/useFormContext.ts` - `f2eba1c93`
+- `src/hooks/useAsync.ts` - `f3189582d`
+- `src/hooks/useAsyncCallback.ts` - `f3189582d`
+- `src/hooks/useColorScheme.ts` - `f3189582d`
+- `src/hooks/useController.ts` - `f3189582d`
+- `src/hooks/useCounter.ts` - `f3189582d`
+- `src/hooks/useDarkMode.ts` - `f3189582d`
+- `src/hooks/useEffectOnce.ts` - `f3189582d`
+- `src/hooks/useElementSize.ts` - `f3189582d`
+- `src/hooks/useFieldArray.ts` - `f3189582d`
+- `src/hooks/useFirstRender.ts` - `f3189582d`
+- `src/hooks/useFocus.ts` - `f3189582d`
+- `src/hooks/useFocusReturn.ts` - `f3189582d`
+- `src/hooks/useFocusWithin.ts` - `f3189582d`
+- `src/hooks/useForceUpdate.ts` - `f3189582d`
+- `src/hooks/useForm.ts` - `f3189582d`
+- `src/hooks/useFormState.ts` - `f3189582d`
+- `src/hooks/useFullscreen.ts` - `f3189582d`
+- `src/hooks/useGeolocation.ts` - `f3189582d`
+- `src/hooks/useHover.ts` - `f3189582d`
+- `src/hooks/useIdle.ts` - `f3189582d`
+- `src/hooks/useIdleCallback.ts` - `f3189582d`
+- `src/hooks/useInView.ts` - `f3189582d`
+- `src/hooks/useIsFirstRender.ts` - `f3189582d`
+- `src/hooks/useIsMounted.ts` - `f3189582d`
+- `src/hooks/useKeyPress.ts` - `f3189582d`
+- `src/hooks/useLatest.ts` - `f3189582d`
+- `src/hooks/useLockBodyScroll.ts` - `f3189582d`
+- `src/hooks/useLongPress.ts` - `f3189582d`
+- `src/hooks/useMeasure.ts` - `f3189582d`
+- `src/hooks/useMediaDevices.ts` - `f3189582d`
+- `src/hooks/useNotificationPermission.ts` - `f3189582d`
+- `src/hooks/usePortal.ts` - `f3189582d`
+- `src/hooks/usePreventScroll.ts` - `f3189582d`
+- `src/hooks/useProfiler.ts` - `f3189582d`
+- `src/hooks/useProfiler.tsx` - `f3189582d`
+- `src/hooks/usePushSubscription.ts` - `f3189582d`
+- `src/hooks/useRenderCount.ts` - `f3189582d`
+- `src/hooks/useRoving.ts` - `f3189582d`
+- `src/hooks/useScrollLock.ts` - `f3189582d`
+- `src/hooks/useScrollPosition.ts` - `f3189582d`
+- `src/hooks/useShare.ts` - `f3189582d`
+- `src/hooks/useToggle.ts` - `f3189582d`
+- `src/hooks/useTrapFocus.ts` - `f3189582d`
+- `src/hooks/useUnmount.ts` - `f3189582d`
+- `src/hooks/useVersioning.ts` - `f3189582d`
+- `src/hooks/useWhyDidYouUpdate.ts` - `f3189582d`
+- `src/hooks/useWindowSize.ts` - `f3189582d`
+- `src/lib/a11y.ts` - `f3189582d`
+- `src/lib/arrays.ts` - `f3189582d`
+- `src/lib/calculators.ts` - `f3189582d`
+- `src/lib/color.ts` - `f3189582d`
+- `src/lib/converters.ts` - `f3189582d`
+- `src/lib/events.ts` - `f3189582d`
+- `src/lib/file.ts` - `f3189582d`
+- `src/lib/helpers.ts` - `f3189582d`
+- `src/lib/image.ts` - `f3189582d`
+- `src/lib/numbers.ts` - `f3189582d`
+- `src/lib/objects.ts` - `f3189582d`
+- `src/lib/parsers.ts` - `f3189582d`
+- `src/lib/retry.ts` - `f3189582d`
+- `src/lib/storage.ts` - `f3189582d`
+- `src/lib/strings.ts` - `f3189582d`
+- `src/lib/uuid.ts` - `f3189582d`
+- `src/utils/accessibility.ts` - `f3189582d`
+- `src/components/ui/component-ui-217.tsx` - `f39549d2e`
+- `src/hooks/useAuthorization.ts` - `f48e69824`
+
+## Anexo B - as 136 entregas fechadas sem merge
+
+- #575 - fix(edges): timeout e checagem de status nos 31 modulos que chamam API externa
+- #586 - fix(backup): cria o bucket de backup e para de silenciar falha parcial
+- #587 - chore(edges): remove batch-import e libera slot do plano para a edge nova
+- #610 - docs(estado): auditoria planejado × implementado em 05/12
+- #671 - chore(qa): registra F417 como resolvido na main
+- #680 - chore(auth): remove codigo morto de autenticacao que restava (F407)
+- #703 - feat(triagem): lote Estoki onda 4 — triagem grava aprovadas, reprovadas e liberadas para personalização (RB-10
+- #732 - feat(cobrancas): tela /admin/cobrancas para consultar a tabela pagamentos (somente leitura)
+- #751 - feat(ui): liga botões inertes de divergências, sessão, auditoria, ajuda e usuários
+- #755 - feat: fecha os 6 itens de TODO/FIXME funcionais (MFA, plugin, service worker)
+- #764 - chore(deps-dev): bump eslint-plugin-react-hooks from 5.2.0 to 7.1.1
+- #817 - [rascunho, não mergear] PLANO_190 E-027/E-040: fundação de webhook_events — 2 de 18 agentes concluídos
+- #827 - chore(db): remove 3 tabelas mortas (pick_orders, putaway_orders, produtividade_operador)
+- #832 - feat(db): vigia de atraso dos crons de alerta (26h)
+- #852 - feat(admin): tela de eventos de webhook (E-042)
+- #854 - docs(qa): corrige F049 e F126 — já resolvidos, catálogo desatualizado
+- #898 - perf(db): indices para Kanban de lotes e filtro de produtividade (etapas 204 e 215)
+- #900 - infra(sec): fechar 8 etapas de RLS/papel — integration_logs, ajustes_estoque, shipments, cadastros e CHECKs de
+- #902 - feat(produtos): inativacao logica e FKs RESTRICT no catalogo (etapas 085, 118 e 119)
+- #904 - feat(auth): hook custom_access_token emite tenant_id no JWT (etapa 072)
+- #905 - chore(qa): etapa 071 já está na main pela #517 e a auditoria RLS deixa de isentar products com motivo falso
+- #906 - docs(reposicao): decide a etapa 213 e registra a fonte oficial do ponto de pedido
+- #908 - fix(rls): UPDATE em trocas_devolucoes passa a exigir admin ou supervisor
+- #909 - fix(sec): declara o GRANT das tres tabelas do EST01 e fixa a policy como camada de controle (etapa 260)
+- #910 - docs(edges): lista de chamador por arquivo:linha e 178 orfas por grupo (etapa 298)
+- #911 - fix(sec): policies permissivas, login_attempts restritivo, auditoria do navegador e ajuste visivel ao solicita
+- #912 - fix(sec): CHECK de eventos_triagem (217) e revoga escrita anon (262)
+- #913 - chore(qa): fecha a etapa 128 (ja entregue) e documenta as etapas bloqueadas
+- #916 - fix(indicadores): remove metricas inventadas de Romaneios e declara o Hub como demonstracao (F235)
+- #917 - docs(qa): verifica as 58 Altas do backlog 09 contra a main atual
+- #918 - perf(ocupacao): mapa para de varrer posicoes com a aba em segundo plano (F236)
+- #924 - chore(testes): guarda contra função edge nova sem consumidor (F175)
+- #927 - infra(wms): impede o mesmo lote em dois romaneios ativos (etapas 234/242)
+- #928 - fix(banco): integration_logs so admin + verificacao de 083/092/093/129/228/263 (etapas 090 e verificacoes)
+- #931 - fix(rls): escrita de reposicao e alertas so por admin/supervisor (etapas 259, 077)
+- #932 - fix(rls): revoga escrita (inclusive TRUNCATE) do papel anon e dos default privileges (etapa 262)
+- #933 - fix(rls): UPDATE de trocas, recebimentos e triagens restrito por papel com WITH CHECK (etapas 263 e 264)
+- #934 - fix(banco): recria 12 colunas ausentes no repo e indices de kanban/produtividade (080, 204, 215)
+- #935 - fix(rls): solicitante passa a ver o proprio ajuste de estoque (etapa 113)
+- #936 - fix(triagem): fecha o vocabulario de eventos_triagem.resultado com CHECK (etapa 217)
+- #937 - feat(produtos): inativacao logica com coluna ativo, toggle e acao na tela (etapas 118 e 119)
+- #942 - docs(banco): declara o GRANT das tabelas do EST01 e fixa policy como camada de controle
+- #943 - chore(qa): 069, 077 e 079 ja estavam fechadas no banco — registra a evidencia
+- #944 - fix(seguranca): fecha o UPDATE irrestrito de recebimentos e triagens
+- #945 - fix(seguranca): restringe leitura de integration_logs ao admin
+- #946 - chore(qa): confirma etapas 092 e 263 como ja resolvidas no banco
+- #947 - fix(seguranca): troca EXISTS em user_roles por has_role nas policies de cadastros
+- #948 - fix(estoque): solicitante enxerga o proprio ajuste e o insert de ajuste volta a funcionar
+- #949 - perf(lotes,tarefas): coluna status em lotes, enum alinhado e indices (etapas 204 e 215)
+- #951 - fix(banco): replay do repo passa a produzir o schema que o app usa (080, 204, 215)
+- #952 - feat(banco): CHECK de quantidade e de atendimento em order_items (etapa 216)
+- #953 - feat(banco): fecha o vocabulario de eventos_triagem.resultado e corrige os contadores de ressalva (etapa 217)
+- #955 - fix(rls): fecha o UPDATE aberto de trocas_devolucoes, recebimentos e triagens (etapas 263 e 264)
+- #956 - fix(rls): escrita de reorder_suggestions, stock_alerts e shipments passa a exigir papel (etapas 259 e 270)
+- #957 - fix(rls): policies de cadastro passam a checar papel com has_role (etapa 266)
+- #958 - fix(ajustes): solicitante vê o próprio ajuste e conserta auditoria quebrada (etapa 113)
+- #959 - chore(qa): fecha 5 etapas medidas — 069, 079, 083, 116, 129
+- #960 - fix(lotes): restaura colunas e valores de status que a migration abortada nao cria + indices 204/215
+- #961 - fix(schema): alinha replay ao banco real (enum, 12 colunas, indices 204/215)
+- #962 - fix(auditoria): restaura gravacao de auditoria e visao do solicitante de ajuste
+- #963 - fix(db): audit_log ganha user_email, user_nome e entity_label — trigger de auditoria derrubava a escrita de or
+- #1020 - fix(plugins): destrava o typecheck do host de plugins na main
+- #1021 - fix(plugins): destrava o typecheck do host de plugins na main (recupera #1020)
+- #1022 - fix(seguranca): zera o SLA vencido dos alertas de code scanning (W83)
+- #1023 - ci(permissions): least privilege do GITHUB_TOKEN em ci, cd e e2e-real
+- #1027 - fix(edges): abc-analysis para de devolver 500 e declara a base da curva
+- #1037 - fix(abc-analysis): filtrar tenant, a funcao devolvia estoque de todos os tenants
+- #1039 - fix(ci): prettier nos 4 docs que deixaram o CI Pipeline vermelho na main
+- #1061 - chore(deps): bump the radix-ui group with 26 updates
+- #1062 - chore(deps): bump react-i18next from 16.6.6 to 18.0.3
+- #1063 - chore(deps): bump @tanstack/react-virtual from 3.14.26 to 3.14.33
+- #1064 - chore(deps-dev): bump @sentry/vite-plugin from 11.15.0 to 11.25.0
+- #1065 - chore(deps): bump html5-qrcode from 2.3.8 to 2.3.9
+- #1066 - chore(deps-dev): bump @capacitor/cli from 8.6.3 to 9.1.1
+- #1067 - chore(deps): bump @supabase/supabase-js from 2.119.2 to 2.120.0
+- #1100 - feat(edges): receptor eventos-inbox para compra.emitida do Supply
+- #1101 - fix(e2e): fixa locale pt-BR no Playwright para o CI nao testar a UI em ingles
+- #1102 - infra(deploy): inclui eventos-inbox e eventos-despachante no PADRAO de deploy
+- #1110 - feat(rastreabilidade): mostra os KPIs de movimentação na tela
+- #1111 - feat(plugins): fluxos de domínio emitem os eventos de plugin
+- #1159 - fix: sugestao de posicoes vem do cadastro, sem rotulo de IA (E-140)
+- #1162 - fix: posição com saldo não pode ser liberada (E-141)
+- #1176 - fix: textos do dialogo de inicio de triagem passam por i18n (E-134)
+- #1188 - fix: código de onda único por tenant e retry no diálogo (E-162)
+- #1192 - infra(seguranca): HSTS e X-DNS-Prefetch-Control no vercel.json (E-187)
+- #1194 - fix(edge): webhooks de entrada sem CORS e OPTIONS em 405 (E-048)
+- #1197 - fix(seguranca): /configuracoes exige admin ou supervisor (E-188)
+- #1199 - fix(posicoes): bloquear/liberar em lote pede confirmacao e mostra a recusa real (E-141)
+- #1200 - feat(metrics): metricas de webhooks de entrada no /metrics (E-050)
+- #1204 - feat(ci): smoke pos-deploy dos webhooks (E-046)
+- #1207 - feat(docs): inventario executavel funcao x estado do contrato (E-091)
+- #1212 - feat(webhooks): replay administrativo de evento de webhook (E-043)
+- #1217 - chore(deps-dev): bump @types/node from 26.6.11 to 26.6.12 in the types group across 1 directory
+- #1219 - chore(deps-dev): bump typescript from 5.9.3 to 7.0.2
+- #1222 - chore(deps): bump recharts from 2.15.4 to 3.11.3
+- #1223 - chore(estado): inventario do estado real
+- #1224 - feat(eventos): publica ocorrencia.aberta quando o lote diverge (RN-34)
+- #1248 - fix(ci): o vigia passa a ler da API o domínio real de cada sistema
+- #1251 - feat(infra): vigia de pausa lê o domínio real de cada sistema na API da Vercel
+- #1258 - docs(auditoria): laudo dos 547 órfãos de src/ com categoria e evidência
+- #1270 - feat(infra): vigia da Vercel descobre os dominios pela API
+- #1272 - fix(ci): vigia da Vercel descobre o dominio de producao pela API
+- #1291 - chore(deps): bump actions/checkout from 4 to 7
+- #1292 - chore(deps): bump peter-evans/create-pull-request from 8.1.3 to 8.1.4
+- #1293 - chore(deps): bump the radix-ui group with 26 updates
+- #1294 - chore(deps-dev): bump @playwright/test from 1.66.0 to 1.66.1 in the testing group
+- #1295 - chore(deps): bump @tiptap/react from 3.31.3 to 3.35.3
+- #1296 - chore(deps): bump tailwind-merge from 3.7.0 to 3.7.3
+- #1297 - chore(deps-dev): bump typescript-eslint from 8.73.0 to 8.76.0
+- #1298 - chore(deps-dev): bump supabase from 3.6.0 to 3.7.0
+- #1319 - fix(edge): SAP, credenciais das integration-*, payload validado e etiquetas (F680, F329, F689, F688)
+- #1327 - fix(eventos): kit 0.19.31 -- inbox pronta para o tratador de 4 args (E077)
+- #1373 - fix: ajuste de estoque avisa e barra quantidade invalida (F020)
+- #1374 - fix(ci): remove marcador TODO que deixa o Quality Gate vermelho na main
+- #1382 - resgate: fix(ci): integracoes leem o corpo do request e auditorias voltam ao verde
+- #1387 - chore(backlog): 7 itens marcados como verificado_ok com evidência
+- #1394 - fix: colunas de envio em shipments/orders e edges alinhadas (F565)
+- #1399 - feat(push): canal Web Push real, sem stub (F181)
+- #1423 - ci(qa): executa a spec de acessibilidade no CI (F311)
+- #1429 - feat(edges): recupera a logica real do F181 que ficou presa na #1379 (contem DDL)
+- #1442 - fix(a11y): nome acessivel em controles de formulario + guarda no CI (F153)
+- #1449 - infra(ci): pin de todas as actions em SHA (org exige full-length SHA)
+- #1469 - [F181] 38 cascas de edge viram lógica real + push web + onda
+- #1499 - fix(banco): lotes 2, 4, 6, 7 e 8 das migrations que nunca foram ao banco [DDL]
+- #1500 - feat(tarefas): pessoas e tarefas do kit 0.23.1 no banco e na tela [DDL]
+- #1501 - fix(recebimento): conferência volta a gravar; nota por conferir não vira falta [DDL]
+- #1502 - feat(garimpo): devolve da #1475 os arquivos que nao tinham substituto (tarefa 206)
+- #1503 - fix(armazenagem): guardar o material nao baixa o lote nem cria peca [DDL]
+- #1505 - ci(migrations): aplicar em producao exige o nome da migration
+- #1507 - fix(funcoes): cinco funcoes seguem a regra de papel das demais
+- #1510 - fix(gamificacao): o bônus de XP da triagem volta a ser gravado [DDL]
+- #1521 - chore(tarefas): traz o kit 0.23.1 sem apagar as migrations ja aplicadas [DDL]
+- #1528 - feat(governanca): ocorrencia com a quantidade real e reprovacao na triagem [DDL]
+- #1529 - feat(triagem): aceite de Compras e volume ausente sem quantidade inventada
+- #1551 - fix: contabiliza o saldo inteiro nos KPIs de estoque e zera o gate de consultas
+- #1559 - feat(wms): E400 - QR por volume, bipagem obrigatoria, alcada de perda e tempos de setor editaveis
