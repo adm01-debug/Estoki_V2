@@ -435,6 +435,12 @@ grant select, insert, update on public.presentes_catalogo to authenticated;
 -- pedido_presentes: SO LEITURA para authenticated. A escrita passa obrigatoriamente pelas funcoes
 -- (reservar/separar/confirmar/cancelar), que e onde se desconta o saldo e se checa o papel. Com
 -- INSERT/UPDATE direto dava para gravar status 'enviado' na tabela sem baixar nada do estoque.
+--
+-- `grant select` sozinho NAO tira o resto: o baseline tem ALTER DEFAULT PRIVILEGES para postgres
+-- em public com SELECT,INSERT,DELETE,UPDATE em authenticated, que vale so para objetos que
+-- `postgres` cria. Se a migracao roda como outro dono, a tabela nasce com INSERT/UPDATE/DELETE e
+-- o grant so acrescenta. Por isso o revoke explicito de tudo, antes do grant.
+revoke all on public.pedido_presentes from public, anon, authenticated;
 grant select on public.pedido_presentes to authenticated;
 grant all on public.presentes_catalogo to service_role;
 grant all on public.pedido_presentes to service_role;
