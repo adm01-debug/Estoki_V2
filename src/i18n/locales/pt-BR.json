@@ -1674,5 +1674,30 @@
     "exemploEmpresa": "CNPJ ou código",
     "colunaNome": "Nome",
     "nomeLabel": "Nome da chave"
+  },
+  "movimentacaoVolume": {
+    "title": "Movimentação de volume",
+    "metaDescription": "Mover volume entre setores lendo a etiqueta: nada muda de mão sem bipar.",
+    "heading": "Bipar e mover o volume",
+    "explain": "Leia o código da etiqueta para identificar o volume. O destino só é gravado com o código bipado; sem ele, o banco recusa o movimento.",
+    "volume": "Volume",
+    "codigo": "Código da etiqueta",
+    "codigoPlaceholder": "VOL-XXXXXXXX-001",
+    "bipar": "Bipar",
+    "setorAtual": "Setor atual",
+    "quantidade": "Quantidade",
+    "destino": "Setor de destino",
+    "escolhaSetor": "Escolha o setor",
+    "observacoes": "Observações (opcional)",
+    "mover": "Mover volume",
+    "historico": "Histórico do volume",
+    "semHistorico": "Este volume ainda não se movimentou.",
+    "bipePrimeiro": "Bipe o código do volume primeiro.",
+    "naoEncontrado": "Nenhum volume com esse código",
+    "falhaBusca": "Não foi possível consultar o volume",
+    "falhaSetores": "Não foi possível carregar os setores",
+    "falhaHistorico": "Não foi possível carregar o histórico",
+    "movido": "Volume movido",
+    "falhaMover": "Não foi possível mover o volume"
   }
 }
