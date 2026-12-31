@@ -100,18 +100,18 @@ describe("ProdutosPage", () => {
 
     const searchInput = screen.getByPlaceholderText(/Buscar por nome ou SKU/i);
 
-    expect(screen.getByTestId("product-grid-results")).toBeInTheDocument();
+    expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getByText("Produto Real")).toBeInTheDocument();
 
     fireEvent.change(searchInput, { target: { value: "novo termo" } });
 
     await waitFor(() => {
-      expect(screen.getByTestId("product-grid-loading")).toBeInTheDocument();
+      expect(screen.getByTestId("data-table-loading")).toBeInTheDocument();
     });
 
     await waitFor(
       () => {
-        expect(screen.queryByTestId("product-grid-loading")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("data-table-loading")).not.toBeInTheDocument();
       },
       { timeout: 1500 }
     );

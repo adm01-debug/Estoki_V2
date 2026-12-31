@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Highlight } from "@/components/display/Highlight";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useExportData, type ExportFormat } from "@/hooks/useExportData";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
@@ -35,6 +36,14 @@ export interface DataTableProps<T> {
   selectable?: boolean;
   selectedIds?: Set<string>;
   onSelectionChange?: (ids: Set<string>) => void;
+  /** Enquanto os dados ainda est?o chegando: mostra linhas em esqueleto no lugar da tabela. */
+  loading?: boolean;
+  /** Linhas de esqueleto exibidas durante o carregamento. */
+  loadingRows?: number;
+  /** Clique na linha (a tabela inteira fica clic?vel e foc?vel pelo teclado). */
+  onRowClick?: (item: T) => void;
+  /** Texto do estado vazio quando n?o h? dados. */
+  emptyMessage?: string;
 }
 
 function renderCelula(valor: unknown, busca: string): React.ReactNode {
@@ -55,6 +64,10 @@ export function DataTable<T extends Record<string, any>>({
   selectable = false,
   selectedIds,
   onSelectionChange,
+  loading = false,
+  loadingRows = 5,
+  onRowClick,
+  emptyMessage,
 }: DataTableProps<T>) {
   const { t } = useTranslation("common");
   const [search, setSearch] = React.useState("");
@@ -169,6 +182,13 @@ export function DataTable<T extends Record<string, any>>({
           )}
         </div>
       )}
+      {loading ? (
+        <div className="space-y-2 rounded-md border p-3" data-testid="data-table-loading">
+          {Array.from({ length: loadingRows }).map((_, i) => (
+            <Skeleton key={i} className="h-9 w-full" />
+          ))}
+        </div>
+      ) : (
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -204,6 +224,19 @@ export function DataTable<T extends Record<string, any>>({
                 <TableRow
                   key={idLinha}
                   data-state={selectedIds?.has(idLinha) ? "selected" : undefined}
+                  onClick={onRowClick ? () => onRowClick(item) : undefined}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (e: React.KeyboardEvent<HTMLTableRowElement>) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onRowClick(item);
+                          }
+                        }
+                      : undefined
+                  }
+                  className={onRowClick ? "cursor-pointer" : undefined}
                 >
                   {selectable && (
                     <TableCell className="w-10">
@@ -227,9 +260,21 @@ export function DataTable<T extends Record<string, any>>({
                 </TableRow>
               );
             })}
+            {pagedData.length === 0 && (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length + (selectable ? 1 : 0)}
+                  className="py-8 text-center text-sm text-muted-foreground"
+                  data-testid="data-table-empty"
+                >
+                  {emptyMessage ?? "Nenhum resultado encontrado"}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
+      )}
       {pagination && pageCount > 1 && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">
