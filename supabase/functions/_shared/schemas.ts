@@ -1636,3 +1636,11 @@ export const NotificacaoEnvioSchema = z.object({
   referencia_id: z.string().uuid().optional(),
 });
 
+// SMS e WhatsApp: quem envia para fora informa o telefone. Só chamada interna pode, senão um usuário
+// comum gastaria o crédito do provedor mandando mensagem para qualquer número.
+export const MensagemExternaSchema = NotificacaoEnvioSchema.extend({
+  telefone: z.string().max(30).optional(),
+  modelo: z.string().trim().min(1).max(512).optional(),
+  componentes: z.array(z.record(z.unknown())).max(10).optional(),
+});
+

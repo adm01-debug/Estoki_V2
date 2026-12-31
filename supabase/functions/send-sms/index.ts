@@ -1,10 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
+import { enviarSms } from "../_shared/canais.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { registrarNotificacao } from "../_shared/notificacoes.ts";
-import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
+import { MensagemExternaSchema } from "../_shared/schemas.ts";
 
 /**
  * `send-sms` — registro real de SMS (F181)
@@ -14,9 +15,9 @@ import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
  * caixa de entrada que a tela /notificacoes le — e a resposta diz o estado real do canal
  * externo.
  *
- * Canal externo: nenhum provedor esta contratado. O envio sai quando existir um adaptador em
- * `_shared/canais.ts`; ate la a resposta e 503 com `canal_externo: "nao_configurado"` e a
- * notificacao continua visivel para quem opera o sistema. Nunca mais "enviado" sem envio.
+ * Canal externo: sai por `_shared/canais.ts` quando `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` e `TWILIO_PHONE_NUMBER` estao nos
+ * secrets. Sem eles a resposta e 503 com `canal_externo: "nao_configurado"` e a notificacao
+ * continua visivel para quem opera o sistema. Nunca mais "enviado" sem envio.
  */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
   if (semSessao) return semSessao;
 
   try {
-    const parsed = await corpoValidado(req, NotificacaoEnvioSchema);
+    const parsed = await corpoValidado(req, MensagemExternaSchema);
     if (!parsed.ok) return parsed.resposta;
     const dados = parsed.data;
 
@@ -46,6 +47,9 @@ Deno.serve(async (req) => {
       if (dados.user_id && dados.user_id !== proprio) {
         return erro(req, 403, CODIGOS.FORBIDDEN, "usuario comum so envia mensagem para si mesmo");
       }
+      if (dados.telefone) {
+        return erro(req, 403, CODIGOS.FORBIDDEN, "usuario comum nao escolhe o telefone de destino");
+      }
       destinatarios = [proprio];
     }
 
@@ -62,23 +66,47 @@ Deno.serve(async (req) => {
       referencia_tipo: dados.referencia_tipo,
       referencia_id: dados.referencia_id,
     });
+    const envio = await enviarSms(
+      {
+        telefone: dados.telefone,
+        texto: dados.corpo ?? dados.titulo,
+      },
+      (nome) => Deno.env.get(nome),
+    );
+    const enviado = envio.estado === "enviado";
     // trilha em integration_logs (best-effort, nunca derruba o envio)
     try {
       await supabase.from("integration_logs").insert({
         integration: "send-sms",
         action: "sms",
         request: { action: "sms" },
-        response: { ok: false, error: "provedor de SMS nao configurado", notificacoes: ids.length },
-        status: "error",
+        response: { ok: enviado, canal_externo: envio.estado, notificacoes: ids.length },
+        status: enviado ? "success" : "error",
       });
     } catch { /* log best-effort */ }
 
+    if (enviado) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          notificacoes: ids.length,
+          canal_externo: envio.estado,
+          provedor_id: envio.provedor_id,
+        }),
+        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
+      );
+    }
+    const motivo = {
+      nao_configurado: "Canal de SMS sem provedor configurado.",
+      sem_telefone: "Telefone de destino ausente ou invalido.",
+      falhou: "O provedor de SMS recusou ou nao respondeu.",
+    }[envio.estado as "nao_configurado" | "sem_telefone" | "falhou"];
     return erro(
       req,
-      503,
+      envio.estado === "falhou" ? 502 : 503,
       CODIGOS.INTERNAL_ERROR,
-      "Canal de SMS sem provedor configurado. Notificacao registrada na caixa de entrada.",
-      { notificacoes: ids.length, canal_externo: "nao_configurado" },
+      `${motivo} Notificacao registrada na caixa de entrada.`,
+      { notificacoes: ids.length, canal_externo: envio.estado },
     );
   } catch (error) {
     return erroInterno(req, error, "send-sms");

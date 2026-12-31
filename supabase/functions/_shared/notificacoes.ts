@@ -10,8 +10,8 @@
  * le) com `tipo` = `push` | `sms` | `whatsapp`, e o Web Push e disparado pelo mesmo contrato de
  * `notification-push` (assinatura expirada = `ativo = false`).
  *
- * O canal externo (SMS/WhatsApp) so sai quando houver provedor configurado — nenhum provedor
- * esta contratado hoje. Sem provedor a linha fica registrada e a resposta diz `canal_externo:
+ * O canal externo (SMS/WhatsApp) sai por `canais.ts` e so quando houver provedor configurado —
+ * nenhum provedor esta contratado hoje. Sem provedor a linha fica registrada e a resposta diz `canal_externo:
  * "nao_configurado"`; nunca mais `success: true` de um envio que nao aconteceu sem que o estado
  * real apareca no corpo.
  */
