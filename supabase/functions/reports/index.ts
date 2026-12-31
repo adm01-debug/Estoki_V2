@@ -10,6 +10,8 @@ import {
   ErroPublico,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { clienteDoTenant, escopoDeTenant } from "../_shared/escopo-tenant.ts";
+import { lerTodas } from "../_shared/paginar.ts";
 
 const ParametrosSchema = z
   .object({
@@ -42,6 +44,8 @@ const RelatorioSchema = z
       "inventory_accuracy",
     ]),
     params: ParametrosSchema.optional(),
+    /** So vale em chamada interna; para quem tem sessao a empresa vem do token. */
+    tenant_id: z.string().uuid().optional(),
   })
   .strict();
 
@@ -60,9 +64,16 @@ Deno.serve(async (req) => {
   const corpo = await corpoValidado(req, RelatorioSchema);
   if (!corpo.ok) return corpo.resposta;
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  const escopo = await escopoDeTenant(req);
+  if (escopo instanceof Response) return escopo;
+
+  // `service_role` ignora a RLS: sem o filtro o relatorio juntava dados de todas as empresas.
+  const supabase = clienteDoTenant(
+    createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    ),
+    escopo ?? corpo.data.tenant_id ?? null,
   );
 
   try {
@@ -132,86 +143,74 @@ Deno.serve(async (req) => {
   }
 });
 
-/** Levanta em uma consulta o estoque por produto (tabelas `estoque_posicao` + `lotes`). */
-async function estoquePorProduto(supabase: Cliente): Promise<Map<string, number>> {
-  const { data, error } = await supabase.from("estoque_posicao").select("produto_id, quantidade");
-  if (error) {
-    throw new ErroPublico("Falha ao ler o estoque: " + error.message, 502, "DEPENDENCY_ERROR");
+/** Le a tabela inteira: sem paginar, o PostgREST corta em 1000 linhas e o total sai menor. */
+async function lerTabela<T>(supabase: Cliente, tabela: string, colunas: string): Promise<T[]> {
+  try {
+    return await lerTodas<T>((de, ate) =>
+      supabase.from(tabela).select(colunas).order("id").range(de, ate)
+    );
+  } catch (e) {
+    throw new ErroPublico(
+      `Falha ao ler ${tabela}: ${(e as { message?: string })?.message ?? "erro"}`,
+      502,
+      "DEPENDENCY_ERROR",
+    );
   }
+}
+
+/** Saldo por produto, somando todas as posições (`estoque_posicao`). */
+async function estoquePorProduto(supabase: Cliente): Promise<Map<string, number>> {
+  const linhas = await lerTabela<{ produto_id: string | null; quantidade: number | null }>(
+    supabase,
+    "estoque_posicao",
+    "produto_id, quantidade",
+  );
   const mapa = new Map<string, number>();
-  for (const linha of (data ?? []) as { produto_id: string | null; quantidade: number | null }[]) {
+  for (const linha of linhas) {
     if (!linha.produto_id) continue;
     mapa.set(linha.produto_id, (mapa.get(linha.produto_id) ?? 0) + (linha.quantidade ?? 0));
   }
   return mapa;
 }
 
-/** Preço unitário do produto: a tabela `produtos` não guarda preço, então usamos o lote. */
-async function precosPorProduto(supabase: Cliente): Promise<Map<string, number>> {
-  const { data } = await supabase
-    .from("lotes")
-    .select("produto_id, quantidade_inicial, valor_unitario")
-    .order("data_recebimento", { ascending: false })
-    .limit(20000);
-  const mapa = new Map<string, number>();
-  for (const item of (data ?? []) as { produto_id: string | null; valor_unitario?: number }[]) {
-    if (!item.produto_id || mapa.has(item.produto_id)) continue;
-    const valor = Number(item.valor_unitario ?? 0);
-    if (valor > 0) mapa.set(item.produto_id, valor);
-  }
-  return mapa;
-}
-
-/** Resumo de inventário: produtos, quantidade total, valor e distribuição por curva ABC. */
+/**
+ * Resumo de inventário: produtos, quantidade total e distribuição por curva ABC.
+ *
+ * Sem valor em reais: nenhuma tabela guarda preço de custo do produto. A leitura anterior usava
+ * `lotes.valor_unitario`, que não existe, e o valor saía zero como se fosse medido.
+ */
 async function inventorySummary(supabase: Cliente, _params: Parametros) {
-  const [produtos, estoque, precos] = await Promise.all([
-    supabase.from("produtos").select("id, sku, nome, unidade, curva_abc, estoque_minimo"),
+  const [lista, estoque] = await Promise.all([
+    lerTabela<{ id: string; curva_abc: string | null; estoque_minimo: number | null }>(
+      supabase,
+      "produtos",
+      "id, curva_abc, estoque_minimo",
+    ),
     estoquePorProduto(supabase),
-    precosPorProduto(supabase),
   ]);
-  if (produtos.error) {
-    throw new ErroPublico(
-      "Falha ao ler produtos: " + produtos.error.message,
-      502,
-      "DEPENDENCY_ERROR",
-    );
-  }
-
-  const lista = (produtos.data ?? []) as {
-    id: string;
-    sku: string;
-    nome: string;
-    unidade: string | null;
-    curva_abc: string | null;
-    estoque_minimo: number | null;
-  }[];
 
   let quantidadeTotal = 0;
-  let valorTotal = 0;
   let semEstoque = 0;
   let abaixoDoMinimo = 0;
-  const porCurva: Record<string, { produtos: number; quantidade: number; valor: number }> = {};
+  const porCurva: Record<string, { produtos: number; quantidade: number }> = {};
 
   for (const produto of lista) {
     const quantidade = estoque.get(produto.id) ?? 0;
-    const valor = quantidade * (precos.get(produto.id) ?? 0);
     quantidadeTotal += quantidade;
-    valorTotal += valor;
     if (quantidade === 0) semEstoque++;
     if ((produto.estoque_minimo ?? 0) > 0 && quantidade <= (produto.estoque_minimo ?? 0)) {
       abaixoDoMinimo++;
     }
     const curva = produto.curva_abc ?? "sem_curva";
-    const bucket = (porCurva[curva] ??= { produtos: 0, quantidade: 0, valor: 0 });
+    const bucket = (porCurva[curva] ??= { produtos: 0, quantidade: 0 });
     bucket.produtos++;
     bucket.quantidade += quantidade;
-    bucket.valor += valor;
   }
 
   return {
     total_produtos: lista.length,
     quantidade_total: quantidadeTotal,
-    valor_total_estimado: Math.round(valorTotal * 100) / 100,
+    valor_total_estimado: null,
     produtos_sem_estoque: semEstoque,
     produtos_abaixo_do_minimo: abaixoDoMinimo,
     por_curva_abc: porCurva,
@@ -223,7 +222,9 @@ async function stockMovementHistory(supabase: Cliente, params: Parametros) {
   const limite = params.limit ?? 1000;
   let query = supabase
     .from("stock_movements")
-    .select("id, product_id, type, quantity, from_location, to_location, user_id, created_at")
+    .select(
+      "id, product_id, type, quantity, from_location, to_location, user_id, created_at, produto:produtos(sku, nome)",
+    )
     .order("created_at", { ascending: false })
     .limit(limite);
 
@@ -236,7 +237,11 @@ async function stockMovementHistory(supabase: Cliente, params: Parametros) {
     throw new ErroPublico("Falha ao ler movimentações: " + error.message, 502, "DEPENDENCY_ERROR");
   }
 
-  const movimentos = (data ?? []) as { type: string | null; quantity: number | null }[];
+  const movimentos = ((data ?? []) as {
+    type: string | null;
+    quantity: number | null;
+    produto: { sku: string; nome: string } | null;
+  }[]).map(({ produto, ...mov }) => ({ sku: produto?.sku, nome: produto?.nome, ...mov }));
   const porTipo: Record<string, { movimentos: number; quantidade: number }> = {};
   for (const mov of movimentos) {
     const tipo = mov.type ?? "desconhecido";
@@ -254,26 +259,17 @@ async function stockMovementHistory(supabase: Cliente, params: Parametros) {
 /** Produtos cujo estoque está abaixo do mínimo (ou do percentual informado dele). */
 async function lowStockReport(supabase: Cliente, params: Parametros) {
   const limite = params.threshold_percentage ?? 100;
-  const [produtos, estoque] = await Promise.all([
-    supabase.from("produtos").select("id, sku, nome, estoque_minimo, ponto_pedido, curva_abc"),
+  const [lista, estoque] = await Promise.all([
+    lerTabela<{
+      id: string;
+      sku: string;
+      nome: string;
+      estoque_minimo: number | null;
+      ponto_pedido: number | null;
+      curva_abc: string | null;
+    }>(supabase, "produtos", "id, sku, nome, estoque_minimo, ponto_pedido, curva_abc"),
     estoquePorProduto(supabase),
   ]);
-  if (produtos.error) {
-    throw new ErroPublico(
-      "Falha ao ler produtos: " + produtos.error.message,
-      502,
-      "DEPENDENCY_ERROR",
-    );
-  }
-
-  const lista = (produtos.data ?? []) as {
-    id: string;
-    sku: string;
-    nome: string;
-    estoque_minimo: number | null;
-    ponto_pedido: number | null;
-    curva_abc: string | null;
-  }[];
 
   const abaixo = lista
     .filter((p) => (p.estoque_minimo ?? 0) > 0)
@@ -390,24 +386,11 @@ async function shippingPerformance(supabase: Cliente, params: Parametros) {
 /** Utilização das posições de estoque: ocupadas, livres, bloqueadas e reservadas. */
 async function locationUtilization(supabase: Cliente, params: Parametros) {
   void params;
-  const { data, error } = await supabase
-    .from("posicoes_estoque")
-    .select("id, codigo, tipo, zona, secao, status, capacidade_kg, warehouse_id")
-    .limit(5000);
-
-  if (error) {
-    throw new ErroPublico("Falha ao ler posições: " + error.message, 502, "DEPENDENCY_ERROR");
-  }
-
-  const posicoes = (data ?? []) as {
-    id: string;
-    codigo: string;
-    tipo: string | null;
-    zona: string | null;
-    secao: string | null;
-    status: string | null;
-    capacidade_kg: number | null;
-  }[];
+  const posicoes = await lerTabela<{ zona: string | null; status: string | null }>(
+    supabase,
+    "posicoes_estoque",
+    "zona, status",
+  );
 
   const porZona: Record<string, { posicoes: number; ocupadas: number; ocupacao_percent: number }> =
     {};
@@ -552,48 +535,33 @@ async function expiryReport(supabase: Cliente, params: Parametros) {
   };
 }
 
-/** Valorização do estoque atual, por curva ABC, com base no valor unitário dos lotes. */
+/**
+ * Unidades em estoque por curva ABC. O valor vai nulo pelo mesmo motivo de `inventorySummary`:
+ * não há preço de custo no cadastro, e zero seria lido como estoque que não vale nada.
+ */
 async function inventoryValuation(supabase: Cliente, params: Parametros) {
   void params;
-  const [produtos, estoque, precos] = await Promise.all([
-    supabase.from("produtos").select("id, sku, nome, curva_abc").limit(30000),
+  const [produtos, estoque] = await Promise.all([
+    lerTabela<{ id: string; curva_abc: string | null }>(supabase, "produtos", "id, curva_abc"),
     estoquePorProduto(supabase),
-    precosPorProduto(supabase),
   ]);
-  if (produtos.error) {
-    throw new ErroPublico(
-      "Falha ao ler produtos: " + produtos.error.message,
-      502,
-      "DEPENDENCY_ERROR",
-    );
-  }
 
   let totalItens = 0;
-  let totalValor = 0;
   let semPreco = 0;
-  const porCurva: Record<string, { itens: number; valor: number }> = {};
+  const porCurva: Record<string, { itens: number }> = {};
 
-  for (
-    const produto of (produtos.data ?? []) as {
-      id: string;
-      curva_abc: string | null;
-    }[]
-  ) {
+  for (const produto of produtos) {
     const quantidade = estoque.get(produto.id) ?? 0;
     if (quantidade <= 0) continue;
-    const preco = precos.get(produto.id) ?? 0;
-    if (!preco) semPreco++;
+    semPreco++;
     totalItens += quantidade;
-    totalValor += quantidade * preco;
-    const curva = produto.curva_abc ?? "sem_curva";
-    const bucket = (porCurva[curva] ??= { itens: 0, valor: 0 });
+    const bucket = (porCurva[produto.curva_abc ?? "sem_curva"] ??= { itens: 0 });
     bucket.itens += quantidade;
-    bucket.valor += quantidade * preco;
   }
 
   return {
     total_items: totalItens,
-    total_value: Math.round(totalValor * 100) / 100,
+    total_value: null,
     produtos_sem_preco: semPreco,
     by_curva_abc: porCurva,
   };
@@ -620,11 +588,14 @@ async function kpiDashboard(supabase: Cliente, params: Parametros) {
       inicioDoDia,
     ),
     supabase.from("produtos").select("id", { count: "exact", head: true }).gt("estoque_minimo", 0),
-    supabase.from("stock_movements").select("type").gte("created_at", inicioDoMes).limit(20000),
+    lerTodas<{ type: string | null }>((de, ate) =>
+      supabase.from("stock_movements").select("type").gte("created_at", inicioDoMes)
+        .order("id").range(de, ate)
+    ),
   ]);
 
   const porTipo: Record<string, number> = {};
-  for (const mov of (movimentos.data ?? []) as { type: string | null }[]) {
+  for (const mov of movimentos) {
     const tipo = mov.type ?? "desconhecido";
     porTipo[tipo] = (porTipo[tipo] ?? 0) + 1;
   }
@@ -633,7 +604,7 @@ async function kpiDashboard(supabase: Cliente, params: Parametros) {
     receiving_today: recebimentos.count ?? 0,
     shipping_today: expedicoes.count ?? 0,
     produtos_com_minimo_definido: produtos.count ?? 0,
-    movements_this_month: movimentos.data?.length ?? 0,
+    movements_this_month: movimentos.length,
     movement_breakdown: porTipo,
   };
 }

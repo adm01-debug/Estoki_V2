@@ -20,3 +20,20 @@ export async function escopoDeTenant(
     return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Não foi possível verificar a permissão");
   }
 }
+
+/**
+ * Client que filtra toda leitura por `tenant_id`. `null` devolve o client sem filtro.
+ *
+ * Expoe so `from(...).select(...)`: serve a funcao que apenas le, onde esquecer um `.eq` em uma
+ * das consultas vazaria dado de outra empresa.
+ */
+// deno-lint-ignore no-explicit-any
+export function clienteDoTenant(cliente: any, tenantId: string | null): any {
+  if (!tenantId) return cliente;
+  return {
+    from: (tabela: string) => ({
+      select: (...args: unknown[]) =>
+        cliente.from(tabela).select(...args).eq("tenant_id", tenantId),
+    }),
+  };
+}

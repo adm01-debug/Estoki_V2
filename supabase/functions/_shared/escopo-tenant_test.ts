@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals } from "std/assert";
 
-import { escopoDeTenant } from "./escopo-tenant.ts";
+import { clienteDoTenant, escopoDeTenant } from "./escopo-tenant.ts";
 
 const URL_BASE = "https://projeto.supabase.co";
 const SERVICE = "chave-service-role";
@@ -387,4 +387,94 @@ teste("cache: a chave e prefixada pelo tenant", async () => {
   await chamar("cache", { action: "set", key: "k", value: 1 }, { interno: true });
   const usuario = await chamar("cache", { action: "get", key: "k" });
   assertEquals(usuario.json.hit, false);
+});
+
+Deno.test("clienteDoTenant: toda leitura sai filtrada; sem tenant, o client e o original", () => {
+  const filtros: unknown[][] = [];
+  const cliente = {
+    from: (tabela: string) => ({
+      select: (...args: unknown[]) => ({
+        eq: (coluna: string, valor: string) => {
+          filtros.push([tabela, args, coluna, valor]);
+          return "consulta";
+        },
+      }),
+    }),
+  };
+  const opcoes = { count: "exact" };
+  assertEquals(clienteDoTenant(cliente, "t1").from("produtos").select("id", opcoes), "consulta");
+  assertEquals(filtros, [["produtos", ["id", opcoes], "tenant_id", "t1"]]);
+  assertEquals(clienteDoTenant(cliente, null), cliente);
+});
+
+const RELATORIOS = [
+  "inventory_summary",
+  "stock_movement_history",
+  "low_stock_report",
+  "receiving_performance",
+  "shipping_performance",
+  "location_utilization",
+  "product_abc_analysis",
+  "expiry_report",
+  "inventory_valuation",
+  "kpi_dashboard",
+  "picking_performance",
+  "supplier_performance",
+  "inventory_accuracy",
+];
+const ESTOQUE_DE_DOIS = {
+  produtos: [
+    { id: "a", sku: "A", nome: "Caneca", curva_abc: "A", tenant_id: MEU },
+    { id: "b", sku: "B", nome: "Alheio", curva_abc: "A", tenant_id: OUTRO },
+  ],
+  estoque_posicao: [
+    { produto_id: "a", quantidade: 7, tenant_id: MEU },
+    { produto_id: "b", quantidade: 900, tenant_id: OUTRO },
+  ],
+};
+
+teste("reports: os 13 relatorios leem so a empresa de quem chamou", async () => {
+  for (const report of RELATORIOS) {
+    // `tenant_id` no corpo nao vale para quem tem sessao.
+    const res = await chamar("reports", { report, tenant_id: OUTRO }, { tabelas: ESTOQUE_DE_DOIS });
+    assertEquals([report, res.status], [report, 200]);
+    assert(chamadas.length > 0, `${report} nao leu nada`);
+    assertEquals(chamadas.filter((c) => c.filtros.get("tenant_id") !== `eq.${MEU}`), []);
+  }
+});
+
+teste("relatorio agendado: o e-mail sai com os dados da empresa do relatorio", async () => {
+  const relatorio = {
+    id: ID,
+    nome: "Estoque da semana",
+    tipo: "estoque",
+    frequencia: "semanal",
+    destinatarios: ["dono@exemplo.com"],
+    ativo: true,
+    proximo_envio: null,
+    tenant_id: MEU,
+  };
+  const reports = await carregar("reports");
+  const falso = globalThis.fetch;
+  let email: { to: string[]; html: string } | undefined;
+  globalThis.fetch = async (entrada: string | URL | Request, init?: RequestInit) => {
+    const req = new Request(entrada, init);
+    if (req.url.endsWith("/functions/v1/reports")) return await reports(req);
+    if (req.url.endsWith("/functions/v1/send-email-alert")) {
+      email = await req.json();
+      return json({ success: true });
+    }
+    return await falso(req);
+  };
+  try {
+    await chamar("relatorios-agendados-enviar", {}, {
+      interno: true,
+      tabelas: { ...ESTOQUE_DE_DOIS, relatorios_agendados: [relatorio] },
+    });
+  } finally {
+    globalThis.fetch = falso;
+  }
+  assertEquals(email?.to, ["dono@exemplo.com"]);
+  assert(email?.html.includes('Quantidade total</th><td>7</td>'), email?.html);
+  assertEquals(email?.html.includes("Sem dados"), false);
 });
