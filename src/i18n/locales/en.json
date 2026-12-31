@@ -1785,6 +1785,13 @@
         "reserved": "Reserved",
         "blocked": "Blocked"
       }
+    },
+    "positionQr": {
+      "title": "Shelf QR",
+      "hint": "Stick it on the shelf. The scanner reads code {{codigo}}.",
+      "print": "Print label",
+      "printAria": "Print label for position {{codigo}}",
+      "error": "Failed to generate the label"
     }
   },
   "editor": {

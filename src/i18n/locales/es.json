@@ -1785,6 +1785,13 @@
         "reserved": "Reservada",
         "blocked": "Bloqueada"
       }
+    },
+    "positionQr": {
+      "title": "QR de la estantería",
+      "hint": "Pégalo en la estantería. El colector lee el código {{codigo}}.",
+      "print": "Imprimir etiqueta",
+      "printAria": "Imprimir etiqueta de la posición {{codigo}}",
+      "error": "No se pudo generar la etiqueta"
     }
   },
   "editor": {

@@ -1820,6 +1820,13 @@
         "reserved": "Reservada",
         "blocked": "Bloqueada"
       }
+    },
+    "positionQr": {
+      "title": "QR da prateleira",
+      "hint": "Cole na prateleira. O coletor lê o código {{codigo}}.",
+      "print": "Imprimir etiqueta",
+      "printAria": "Imprimir etiqueta da posição {{codigo}}",
+      "error": "Falha ao gerar a etiqueta"
     }
   },
   "editor": {

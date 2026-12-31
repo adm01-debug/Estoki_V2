@@ -11,6 +11,15 @@ vi.mock("@/components/display/QRCode", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (chave: string, vars?: Record<string, unknown>) => {
+      if (vars && typeof vars.codigo === "string") return `${chave} ${vars.codigo}`;
+      return chave;
+    },
+  }),
+}));
+
 const posicao = {
   id: "p1",
   codigo: "A-01-01",
@@ -35,7 +44,7 @@ describe("PosicaoEtiquetaQr", () => {
     render(<PosicaoEtiquetaQr position={posicao} />);
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: /Imprimir etiqueta da posicao A-01-01/ }));
+      .click(screen.getByRole("button", { name: /wms\.positionQr\.printAria A-01-01/ }));
     await waitFor(() => expect(gerar).toHaveBeenCalledTimes(1));
     expect(gerar.mock.calls[0][0]).toEqual([
       {
