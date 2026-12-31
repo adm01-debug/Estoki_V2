@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useTriagemFotos, type FotoTriagem } from "@/hooks/useTriagemFotos";
 import { Lightbox } from "@/components/data/Lightbox";
+import { PhotoCapture } from "@/components/camera/PhotoCapture";
+import { dataUrlParaArquivo } from "@/features/quality/utils/dataUrlParaArquivo";
 
 interface FotosLoteProps {
   triagemId?: string;
@@ -35,6 +37,12 @@ const tiposFoto = [
     emoji: "🔍",
     descricao: "Detalhe do produto (opcional)",
   },
+  {
+    tipo: "defeito" as const,
+    label: "Avaria",
+    emoji: "??",
+    descricao: "Foto de avaria/defeito pela c?mera do coletor (opcional)",
+  },
 ];
 
 export function FotosLoteObrigatorias({
@@ -49,6 +57,7 @@ export function FotosLoteObrigatorias({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tipoSelecionado, setTipoSelecionado] = useState<FotoTriagem["tipo"]>("geral");
   const [fotoAberta, setFotoAberta] = useState(-1);
+  const [cameraAberta, setCameraAberta] = useState(false);
 
   const fotosCompletas = fotos.filter((f) => !f.uploading).length >= minFotos;
   const temFotoGeral = fotos.some((f) => f.tipo === "geral" && !f.uploading);
@@ -68,8 +77,18 @@ export function FotosLoteObrigatorias({
   };
 
   const handleCapture = (tipo: FotoTriagem["tipo"]) => {
+    if (tipo === "defeito") {
+      setCameraAberta(true);
+      return;
+    }
     setTipoSelecionado(tipo);
     fileInputRef.current?.click();
+  };
+
+  const handleCameraCapture = async (dataUrl: string) => {
+    setCameraAberta(false);
+    const file = dataUrlParaArquivo(dataUrl);
+    await onAddFoto(file, "defeito");
   };
 
   return (
@@ -136,10 +155,10 @@ export function FotosLoteObrigatorias({
       />
 
       {/* Botões de Captura */}
-      <div className="mb-4 grid grid-cols-3 gap-2">
+      <div className="mb-4 grid grid-cols-4 gap-2">
         {tiposFoto.map((tipo) => {
           const temFoto = fotos.some((f) => f.tipo === tipo.tipo && !f.uploading);
-          const isObrigatorio = tipo.tipo !== "detalhe";
+          const isObrigatorio = tipo.tipo !== "detalhe" && tipo.tipo !== "defeito";
 
           return (
             <button
@@ -240,6 +259,16 @@ export function FotosLoteObrigatorias({
           <p className="text-sm">Capture as fotos obrigatórias do lote</p>
           <p className="mt-1 text-xs">Fotos são salvas automaticamente na nuvem</p>
         </div>
+      )}
+
+      {cameraAberta && (
+        <PhotoCapture
+          onCapture={(dataUrl) => {
+            void handleCameraCapture(dataUrl);
+          }}
+          onClose={() => setCameraAberta(false)}
+          aspectRatio="4:3"
+        />
       )}
 
       <Lightbox
