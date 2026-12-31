@@ -892,6 +892,7 @@
         "fechar": "Close",
         "erro": "Could not calculate the route: {{mensagem}}",
         "resumo": "{{itens}} items in {{posicoes}} locations. Distance {{base}} → {{otimizada}} ({{pct}}% shorter).",
+        "tempoPrevisto": "Estimated time: about {{minutos}} min ({{segundos}} s per item).",
         "semEndereco": "{{n}} item(s) with no stock in a location were left out of the route.",
         "colSeq": "#",
         "colPosicao": "Location",

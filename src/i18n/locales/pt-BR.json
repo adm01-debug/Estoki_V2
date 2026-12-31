@@ -892,6 +892,7 @@
         "fechar": "Fechar",
         "erro": "Não foi possível calcular a rota: {{mensagem}}",
         "resumo": "{{itens}} itens em {{posicoes}} posições. Distância {{base}} → {{otimizada}} ({{pct}}% menor).",
+        "tempoPrevisto": "Tempo previsto: cerca de {{minutos}} min ({{segundos}} s por item).",
         "semEndereco": "{{n}} item(ns) sem saldo em posição ficaram fora da rota.",
         "colSeq": "#",
         "colPosicao": "Posição",

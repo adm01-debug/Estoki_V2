@@ -2,6 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { ResultadoRota } from "../services/rotaColetaService";
 
+/** Tempo médio para achar, pegar e conferir um item. É estimativa, não medição. */
+const SEGUNDOS_POR_ITEM = 30;
+
 interface Props {
   resultado: ResultadoRota;
   codigoPorPedido: Record<string, string>;
@@ -19,6 +22,12 @@ export function RotaColetaResultado({ resultado, codigoPorPedido }: Props) {
           base: otimizacao.distancia_base,
           otimizada: otimizacao.distancia_otimizada,
           pct: otimizacao.melhoria_pct,
+        })}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {t("fluxo.picking.rota.tempoPrevisto", {
+          minutos: Math.ceil((resultado.total_itens * SEGUNDOS_POR_ITEM) / 60),
+          segundos: SEGUNDOS_POR_ITEM,
         })}
       </p>
       {resultado.sem_endereco.length > 0 && (
