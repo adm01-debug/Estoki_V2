@@ -15,6 +15,11 @@
 -- itens: funcoes, tabelas, colunas, constraints, gatilhos, indices, views, policies).
 -- Volta com dado dentro e recusada; volta repetida avisa e nao faz nada.
 
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
+BEGIN;
+
+
 do $volta_lote10$
 declare
   t text;
@@ -289,3 +294,5 @@ begin
 
 end
 $volta_lote10$;
+
+COMMIT;

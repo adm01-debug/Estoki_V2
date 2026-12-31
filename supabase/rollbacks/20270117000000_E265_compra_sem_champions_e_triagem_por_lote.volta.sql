@@ -3,6 +3,8 @@
 -- recria o indice unico antigo e derruba lotes.supply_pedido_item_id.
 -- Lote ja criado por compra sem item do Champions continua existindo.
 
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
 BEGIN;
 
 DROP INDEX IF EXISTS public.lotes_compra_item_produto_uidx;
