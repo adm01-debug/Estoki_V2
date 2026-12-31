@@ -37,13 +37,19 @@ Nas funções de servidor que continuam vivas, a comparação com versões antig
 | `receive-purchase-order`                                                                  | compra fecha quando tudo chega; item reconhecido pelo código                          | [#1641](https://github.com/adm01-debug/Estoki_V2/pull/1641)                                                                         |
 | `useLeadTime`                                                                             | prazo real de cada fornecedor                                                         | [#1642](https://github.com/adm01-debug/Estoki_V2/pull/1642)                                                                         |
 | `usePickingOptimization`                                                                  | tempo previsto da rota                                                                | [#1643](https://github.com/adm01-debug/Estoki_V2/pull/1643)                                                                         |
+| `send-sms`, `send-whatsapp`                                                               | envio real volta a existir; só liga quando houver conta de provedor nos secrets       | [#1645](https://github.com/adm01-debug/Estoki_V2/pull/1645)                                                                         |
+| `cycleCountFormSchema` (`blindCount`)                                                     | contagem cega no ciclo de inventário                                                  | [#1647](https://github.com/adm01-debug/Estoki_V2/pull/1647)                                                                         |
 | `EstoqueToolbar`                                                                          | filtros salvos e planilha de contagem em `/estoque`                                   | branch `claude/feat-estoque-filtros-e-contagem-261231-1610`, depende da [#1637](https://github.com/adm01-debug/Estoki_V2/pull/1637) |
 
 A [#1638](https://github.com/adm01-debug/Estoki_V2/pull/1638) abre espaço no limite de tamanho da primeira tela para esses textos.
 
 O estado de cada PR está no próprio link. A [#1634](https://github.com/adm01-debug/Estoki_V2/pull/1634) muda regra de acesso no banco e espera o dono.
 
+Na mesma leitura apareceu um defeito novo: desde `5fd8a4acb` (29/12) a tabela `feature_flags` era lida com ordenação por uma coluna que não existe, e ligar ou desligar uma função em Admin não valia no app. Corrigido na [#1646](https://github.com/adm01-debug/Estoki_V2/pull/1646).
+
 ## Não terminado, por motivo
+
+**Nunca funcionou e ninguém usa:** liga e desliga de função por usuário ou percentual (`checkOverride`, em `config/feature-flags.tsx`). O arquivo não era importado por nenhuma tela, e hoje só uma chave é lida no app.
 
 **Arquivo em PR aberta de outro agente.** Mexer agora criaria conflito com o trabalho dele:
 
@@ -54,15 +60,14 @@ O estado de cada PR está no próprio link. A [#1634](https://github.com/adm01-d
 
 **Decisão do dono**, por custo, arquitetura, banco ou segurança:
 
-- envio real de SMS e WhatsApp: `f9a966384` trocou as chamadas por eco; hoje as funções respondem 503;
+- contratar provedor de SMS e WhatsApp: o código de envio está na [#1645](https://github.com/adm01-debug/Estoki_V2/pull/1645) e fica parado sem a conta;
 - assinatura paga (`create-subscription`): nunca teve tela;
 - permissões finas de `/admin/roles`: são gravadas, mas nada as consulta; hoje só o papel vale;
-- feature flag por usuário ou percentual;
 - `webhook-handler` aceitar sistema externo: a trava de sessão de `f1249f54b` foi registrada como intencional em `webhooks_com_contrato_test.ts:88`;
 - estoque de segurança pela variação do prazo: mudaria a sugestão de compra;
 - foto do produto: exige coluna nova;
 - avisos em `/notificacoes`: a página abre para o operador, mas o banco só mostra `alertas_historico` a supervisor e admin;
-- zerar o cronômetro da triagem e contagem sem mostrar o saldo;
+- zerar o cronômetro da triagem;
 - conferência de senha vazada;
 - agenda `queue-process-5min` e publicação da função que ela chama.
 
