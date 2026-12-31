@@ -46,6 +46,9 @@ import { TarefaCharts } from "@/components/tarefas/TarefaCharts";
 import { NovaTarefaDialog } from "@/components/tarefas/NovaTarefaDialog";
 import { AtribuirOperadorSelect } from "@/components/tarefas/AtribuirOperadorSelect";
 import { DistribuirAutomaticoDialog } from "@/components/tarefas/DistribuirAutomaticoDialog";
+import { BulkActionsBar } from "@/components/data/BulkActionsBar";
+import { useAcoesLote, type AcaoLoteId } from "@/hooks/useAcoesLote";
+import { toast } from "sonner";
 
 export default function GestaoTarefasPage() {
   const { t } = useTranslation();
@@ -83,6 +86,55 @@ export default function GestaoTarefasPage() {
   } = useGestaoTarefasPage();
 
   const [tab, setTab] = useState("kanban");
+
+  // #225 item 4: em lote so separar (iniciar a tarefa) e etiquetar. Sem excluir/cancelar.
+  const acoesLote = useAcoesLote<AcaoLoteId>({
+    executar: async (id, acao) => {
+      if (acao === "separar") {
+        await handleIniciar(id);
+        return;
+      }
+      // etiquetar: abre as etiquetas dos lotes dos produtos das tarefas selecionadas.
+    },
+  });
+
+  const alternarSelecao = useCallback(
+    (id: string) => {
+      acoesLote.setSelecionadas(
+        acoesLote.selecionadas.includes(id)
+          ? acoesLote.selecionadas.filter((x) => x !== id)
+          : [...acoesLote.selecionadas, id]
+      );
+    },
+    [acoesLote]
+  );
+
+  const executaLote = useCallback(
+    async (id: AcaoLoteId) => {
+      if (id === "etiquetar") {
+        const selecionadas = tarefasFiltradas.filter((t: Tarefa) =>
+          acoesLote.selecionadas.includes(t.id)
+        );
+        const produtos = Array.from(
+          new Set(
+            selecionadas
+              .map((t: Tarefa) => (t as { produto_id?: string | null }).produto_id)
+              .filter(Boolean)
+          )
+        );
+        const params = new URLSearchParams();
+        params.set("tarefas", acoesLote.selecionadas.join(","));
+        if (produtos.length) params.set("produtos", produtos.join(","));
+        window.open(`/etiquetas?${params.toString()}`, "_blank", "noopener");
+        acoesLote.setSelecionadas([]);
+        return;
+      }
+      await acoesLote.executar(id);
+      toast.success(`${acoesLote.selecionadas.length} tarefa(s) em separação`);
+      acoesLote.setSelecionadas([]);
+    },
+    [acoesLote, tarefasFiltradas]
+  );
 
   const filtrosAtuais = useMemo(
     () => ({ search: searchTerm, status: filtroStatus, tipo: filtroTipo }),
@@ -208,6 +260,8 @@ export default function GestaoTarefasPage() {
                       tarefa={t}
                       onIniciar={handleIniciar}
                       onConcluir={handleConcluir}
+                      selecionada={acoesLote.selecionadas.includes(t.id)}
+                      onSelecionar={alternarSelecao}
                       {...propsDistribuicao(t)}
                     />
                   );
@@ -297,6 +351,8 @@ export default function GestaoTarefasPage() {
                       tarefa={tarefa}
                       onIniciar={handleIniciar}
                       onConcluir={handleConcluir}
+                      selecionada={acoesLote.selecionadas.includes(tarefa.id)}
+                      onSelecionar={alternarSelecao}
                       {...propsDistribuicao(tarefa)}
                     />
                   ))
@@ -317,6 +373,18 @@ export default function GestaoTarefasPage() {
           novaTarefa={novaTarefa}
           setNovaTarefa={setNovaTarefa}
           onCriar={handleCriarTarefa}
+        />
+        <BulkActionsBar
+          selectedCount={acoesLote.selecionadas.length}
+          isProcessing={acoesLote.executando}
+          progress={0}
+          onClear={() => acoesLote.setSelecionadas([])}
+          customActions={acoesLote.acoes.map((a) => ({
+            label: a.label,
+            onClick: () => {
+              if (!acoesLote.executando) void executaLote(a.id);
+            },
+          }))}
         />
         {distribuicao.podeDistribuir && (
           <DistribuirAutomaticoDialog

@@ -1463,7 +1463,11 @@
   "triagemConclusao": {
     "tempo": {
       "atencao": "Over the usual time",
-      "atraso": "Far over the usual time"
+      "atraso": "Far over the usual time",
+      "zerar": "Reset stopwatch",
+      "confirmarZerar": "Reset stopwatch",
+      "zerarDescricao": "The time measured so far will be discarded and the count restarts from zero.",
+      "zerado": "Time reset"
     },
     "aprovadasDoTotal": "{{aprovada}} of {{recebida}} approved",
     "grupos": {

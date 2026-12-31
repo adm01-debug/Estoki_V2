@@ -1463,7 +1463,11 @@
   "triagemConclusao": {
     "tempo": {
       "atencao": "Por encima del tiempo habitual",
-      "atraso": "Muy por encima del tiempo habitual"
+      "atraso": "Muy por encima del tiempo habitual",
+      "zerar": "Reiniciar cronómetro",
+      "confirmarZerar": "Reiniciar cronómetro",
+      "zerarDescricao": "El tiempo medido hasta ahora se descartará y el conteo vuelve a cero.",
+      "zerado": "Tiempo reiniciado"
     },
     "aprovadasDoTotal": "{{aprovada}} de {{recebida}} aprobadas",
     "grupos": {
