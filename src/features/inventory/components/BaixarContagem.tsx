@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { PosicaoEstoque } from "@/types/inventory";
 import { linhasDeContagem } from "../lib/planilhaContagem";
 
-/** Contagem em lote: a planilha preenchida volta por "Importar contagem", em Ajustes. */
+/** Contagem em lote: a planilha preenchida volta por "Importar planilha", em Ajustes. */
 export function BaixarContagem({ posicoes }: { posicoes: PosicaoEstoque[] }) {
   const { t } = useTranslation();
 
