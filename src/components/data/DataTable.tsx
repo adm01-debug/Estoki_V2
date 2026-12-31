@@ -189,91 +189,91 @@ export function DataTable<T extends Record<string, any>>({
           ))}
         </div>
       ) : (
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {selectable && (
-                <TableHead className="w-10">
-                  <Checkbox
-                    aria-label={t("selectAll")}
-                    checked={todosMarcados}
-                    onCheckedChange={alternarTodos}
-                  />
-                </TableHead>
-              )}
-              {columns.map((col) => (
-                <TableHead
-                  key={String(col.key)}
-                  onClick={() =>
-                    col.sortable &&
-                    (setSortKey(String(col.key)), setSortDir(sortDir === "asc" ? "desc" : "asc"))
-                  }
-                  className={col.sortable ? "cursor-pointer hover:bg-muted" : ""}
-                  style={col.align ? { textAlign: col.align } : undefined}
-                >
-                  {col.header}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pagedData.map((item, i) => {
-              const idLinha = idDe(item, page * pageSize + i);
-              return (
-                <TableRow
-                  key={idLinha}
-                  data-state={selectedIds?.has(idLinha) ? "selected" : undefined}
-                  onClick={onRowClick ? () => onRowClick(item) : undefined}
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onKeyDown={
-                    onRowClick
-                      ? (e: React.KeyboardEvent<HTMLTableRowElement>) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            onRowClick(item);
-                          }
-                        }
-                      : undefined
-                  }
-                  className={onRowClick ? "cursor-pointer" : undefined}
-                >
-                  {selectable && (
-                    <TableCell className="w-10">
-                      <Checkbox
-                        aria-label={t("selectRow")}
-                        checked={selectedIds?.has(idLinha) ?? false}
-                        onCheckedChange={() => alternarUm(idLinha)}
-                      />
-                    </TableCell>
-                  )}
-                  {columns.map((col) => (
-                    <TableCell
-                      key={String(col.key)}
-                      style={col.align ? { textAlign: col.align } : undefined}
-                    >
-                      {col.render
-                        ? col.render(item)
-                        : renderCelula(item[col.key as keyof T], search)}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              );
-            })}
-            {pagedData.length === 0 && (
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell
-                  colSpan={columns.length + (selectable ? 1 : 0)}
-                  className="py-8 text-center text-sm text-muted-foreground"
-                  data-testid="data-table-empty"
-                >
-                  {emptyMessage ?? "Nenhum resultado encontrado"}
-                </TableCell>
+                {selectable && (
+                  <TableHead className="w-10">
+                    <Checkbox
+                      aria-label={t("selectAll")}
+                      checked={todosMarcados}
+                      onCheckedChange={alternarTodos}
+                    />
+                  </TableHead>
+                )}
+                {columns.map((col) => (
+                  <TableHead
+                    key={String(col.key)}
+                    onClick={() =>
+                      col.sortable &&
+                      (setSortKey(String(col.key)), setSortDir(sortDir === "asc" ? "desc" : "asc"))
+                    }
+                    className={col.sortable ? "cursor-pointer hover:bg-muted" : ""}
+                    style={col.align ? { textAlign: col.align } : undefined}
+                  >
+                    {col.header}
+                  </TableHead>
+                ))}
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {pagedData.map((item, i) => {
+                const idLinha = idDe(item, page * pageSize + i);
+                return (
+                  <TableRow
+                    key={idLinha}
+                    data-state={selectedIds?.has(idLinha) ? "selected" : undefined}
+                    onClick={onRowClick ? () => onRowClick(item) : undefined}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onKeyDown={
+                      onRowClick
+                        ? (e: React.KeyboardEvent<HTMLTableRowElement>) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              onRowClick(item);
+                            }
+                          }
+                        : undefined
+                    }
+                    className={onRowClick ? "cursor-pointer" : undefined}
+                  >
+                    {selectable && (
+                      <TableCell className="w-10">
+                        <Checkbox
+                          aria-label={t("selectRow")}
+                          checked={selectedIds?.has(idLinha) ?? false}
+                          onCheckedChange={() => alternarUm(idLinha)}
+                        />
+                      </TableCell>
+                    )}
+                    {columns.map((col) => (
+                      <TableCell
+                        key={String(col.key)}
+                        style={col.align ? { textAlign: col.align } : undefined}
+                      >
+                        {col.render
+                          ? col.render(item)
+                          : renderCelula(item[col.key as keyof T], search)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })}
+              {pagedData.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length + (selectable ? 1 : 0)}
+                    className="py-8 text-center text-sm text-muted-foreground"
+                    data-testid="data-table-empty"
+                  >
+                    {emptyMessage ?? "Nenhum resultado encontrado"}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       )}
       {pagination && pageCount > 1 && (
         <div className="flex items-center justify-between">

@@ -252,7 +252,7 @@ export default function ProdutosPage() {
         render: (p) => p.unidade ?? "UN",
       },
     ],
-    [getCurvaBadge, abrirDetalhe],
+    [getCurvaBadge, abrirDetalhe]
   );
 
   if (productsLoading) {
