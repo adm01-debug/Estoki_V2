@@ -33,14 +33,15 @@ declare
   v_qtd       numeric;
 begin
   -- Cenario minimo: um tenant, dois produtos, dois clientes, tres pedidos e um endereco com saldo.
-  insert into public.tenants (id, nome) values (v_tenant, 'tenant E665') on conflict do nothing;
+  insert into public.tenants (id, nome, slug) values (v_tenant, 'tenant E665', 'e665-' || substr(v_tenant::text, 1, 8))
+  on conflict do nothing;
   insert into public.clientes (id, nome, tenant_id) values
     (v_cliente,  'Comprador A', v_tenant),
     (v_cliente2, 'Comprador B', v_tenant);
   insert into public.produtos (id, sku, nome, tenant_id, ativo) values
     (v_prod1, 'E665-CANECA', 'Caneca do comprador', v_tenant, true),
     (v_prod2, 'E665-CHAVEIRO', 'Chaveiro do comprador', v_tenant, true);
-  insert into public.posicoes_estoque (id, codigo, tenant_id) values (v_pos, 'E665-P1', v_tenant);
+  insert into public.posicoes_estoque (id, codigo, tenant_id, tipo) values (v_pos, 'E665-P1', v_tenant, 'box');
   insert into public.estoque_posicao (produto_id, posicao_id, quantidade, tenant_id) values
     (v_prod1, v_pos, 10, v_tenant),
     (v_prod2, v_pos, 10, v_tenant);
@@ -48,6 +49,14 @@ begin
     (v_ord1, 'E665-1', v_cliente,  'Comprador A', v_tenant),
     (v_ord2, 'E665-2', v_cliente,  'Comprador A', v_tenant),
     (v_ord3, 'E665-3', v_cliente2, 'Comprador B', v_tenant);
+
+  -- O papel decide quem movimenta estoque: sem ele, separar e confirmar saida sao recusados.
+  insert into auth.users (id, email) values (v_local, 'operador-' || v_local || '@teste.local');
+  insert into public.tenant_members (tenant_id, user_id, papel)
+  values (v_tenant, v_local, 'member');
+  insert into public.user_roles (user_id, role, tenant_id)
+  values (v_local, 'operador', v_tenant)
+  on conflict do nothing;
 
   perform set_config('request.jwt.claims', json_build_object('sub', v_local::text)::text, true);
 
