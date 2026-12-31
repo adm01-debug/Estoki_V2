@@ -1699,5 +1699,15 @@
     "falhaHistorico": "Não foi possível carregar o histórico",
     "movido": "Volume movido",
     "falhaMover": "Não foi possível mover o volume"
+  },
+  "presentes": {
+    "valorDoPedido": "Valor do pedido (R$)",
+    "fotoDaSaida": "Foto da saida (obrigatoria)",
+    "fotoDaSaidaAjuda": "https://... da foto do presente embalado",
+    "carregando": "Carregando presentes...",
+    "recebidos": "Presentes recebidos",
+    "vazio": "Este comprador ainda nao recebeu presente.",
+    "semPedido": "pedido",
+    "foto": "foto"
   }
 }

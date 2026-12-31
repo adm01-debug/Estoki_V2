@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { GerarListaSeparacaoDialog } from "./components/GerarListaSeparacaoDialog";
 import { EmbalagemPedido } from "./components/EmbalagemPedido";
+import { PresenteDoPedidoCard } from "./components/PresenteDoPedidoCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -244,6 +245,9 @@ export default function OrderDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* hasRole e hierarquico: "operador" ja inclui supervisor e admin, igual a pode_movimentar_estoque. */}
+      <PresenteDoPedidoCard orderId={pedido.id} podeMovimentar={hasRole("operador")} />
 
       <Card>
         <CardHeader>
