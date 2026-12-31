@@ -20,6 +20,11 @@ const estado = {
 };
 vi.mock("@/hooks/useCompras", () => ({ useCompras: () => estado }));
 
+const prazos = new Map([["f1", { mediaDias: 12, variacaoDias: 3, compras: 4 }]]);
+vi.mock("@/hooks/usePrazoReal", () => ({
+  usePrazoReal: () => ({ isSuccess: true, data: prazos }),
+}));
+
 const papel = { podeGerenciar: true };
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ hasRole: () => papel.podeGerenciar }) }));
 
@@ -48,6 +53,17 @@ describe("PedidosCompra", () => {
     renderizar();
     await userEvent.click(screen.getByRole("tab", { name: "compras.abas.fornecedores" }));
     expect(screen.getByRole("button", { name: "compras.fornecedor.novo" })).toBeDisabled();
+  });
+
+  it("mostra o prazo medido do fornecedor e avisa quando ainda não há compra recebida", async () => {
+    estado.fornecedores.data = [
+      { id: "f1", name: "Fornecedor Alfa", email: null, lead_time_days: 5 },
+      { id: "f2", name: "Fornecedor Beta", email: null, lead_time_days: 5 },
+    ];
+    renderizar();
+    await userEvent.click(screen.getByRole("tab", { name: "compras.abas.fornecedores" }));
+    expect(screen.getByText("compras.fornecedor.prazoMedido")).toHaveClass("text-destructive");
+    expect(screen.getAllByText("compras.fornecedor.semMedicao")).toHaveLength(1);
   });
 
   it("lista o pedido com o fornecedor e dispara a mudança de status", async () => {

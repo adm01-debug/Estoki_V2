@@ -1256,6 +1256,10 @@
       "vazio": "No suppliers registered",
       "vazioDescricao": "Register suppliers to be able to issue purchase orders.",
       "prazoDias": "{{count}} day(s)",
+      "prazoReal": "Actual lead time",
+      "prazoMedido": "{{dias}} days, varies by {{variacao}}",
+      "comprasMedidas": "{{n}} received order(s)",
+      "semMedicao": "No received orders",
       "confirmarTitulo": "Delete this supplier?",
       "confirmarDescricao": "A supplier with a purchase order cannot be deleted.",
       "erroCarregar": "Could not load suppliers"

@@ -1256,6 +1256,10 @@
       "vazio": "Ningún proveedor registrado",
       "vazioDescricao": "Registre proveedores para poder emitir pedidos de compra.",
       "prazoDias": "{{count}} día(s)",
+      "prazoReal": "Plazo real",
+      "prazoMedido": "{{dias}} días, varía {{variacao}}",
+      "comprasMedidas": "{{n}} compra(s) recibida(s)",
+      "semMedicao": "Ninguna compra recibida",
       "confirmarTitulo": "¿Eliminar este proveedor?",
       "confirmarDescricao": "Un proveedor con pedido de compra no se puede eliminar.",
       "erroCarregar": "No se pudieron cargar los proveedores"
