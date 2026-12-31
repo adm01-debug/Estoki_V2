@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { ImportarAjustes } from "@/components/ajustes/ImportarAjustes";
 import { ErrorState } from "@/components/common/AsyncStates";
 import {
   AlertDialog,
@@ -272,222 +273,228 @@ export default function AjustesEstoquePage() {
                 />
               </div>
 
-              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="w-full gap-2 md:w-auto">
-                    <Plus className="h-4 w-4" /> Novo Ajuste
-                  </Button>
-                </DialogTrigger>
-                <DialogContent aria-describedby={undefined} className="max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>Solicitar Ajuste de Quantidade</DialogTitle>
-                  </DialogHeader>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (createAdjustment.isPending) return;
-                      // F020: sem `await`, a falta de campo nunca desabilitava o botao e a
-                      // validacao do hook terminava fora do render, sem nenhum aviso.
-                      void handleCreate();
-                    }}
-                  >
-                    <div className="space-y-4 py-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="produto">Produto *</Label>
-                        <ProdutoSearchSelect
-                          id="produto"
-                          value={newAdj.produto_id}
-                          onChange={(v) =>
-                            setNewAdj({
-                              ...newAdj,
-                              produto_id: v,
-                              lote_id: null,
-                              posicao_id: null,
-                              quantidade_anterior: 0,
-                            })
-                          }
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="lote">Lote ou posição *</Label>
-                        <Select
-                          value={
-                            newAdj.posicao_id
-                              ? `pos:${newAdj.posicao_id}:${newAdj.lote_id ?? ""}`
-                              : newAdj.lote_id
-                                ? `lote:${newAdj.lote_id}`
-                                : ""
-                          }
-                          disabled={
-                            !newAdj.produto_id ||
-                            (lotesDoProduto.length === 0 && posicoesDoProduto.length === 0)
-                          }
-                          onValueChange={(v) => {
-                            const [tipo, id, loteDaPosicao] = v.split(":");
-                            if (tipo === "lote") {
-                              const lote = lotesDoProduto.find((l) => l.id === id);
+              <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row">
+                <ImportarAjustes onImportado={() => void refetch()} />
+                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="w-full gap-2 md:w-auto">
+                      <Plus className="h-4 w-4" /> Novo Ajuste
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent aria-describedby={undefined} className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Solicitar Ajuste de Quantidade</DialogTitle>
+                    </DialogHeader>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (createAdjustment.isPending) return;
+                        // F020: sem `await`, a falta de campo nunca desabilitava o botao e a
+                        // validacao do hook terminava fora do render, sem nenhum aviso.
+                        void handleCreate();
+                      }}
+                    >
+                      <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="produto">Produto *</Label>
+                          <ProdutoSearchSelect
+                            id="produto"
+                            value={newAdj.produto_id}
+                            onChange={(v) =>
                               setNewAdj({
                                 ...newAdj,
-                                lote_id: id,
+                                produto_id: v,
+                                lote_id: null,
                                 posicao_id: null,
-                                quantidade_anterior: lote?.quantidade_atual ?? 0,
-                              });
-                            } else {
-                              const pos = posicoesDoProduto.find(
-                                (p) => p.posicao_id === id && (p.lote_id ?? "") === loteDaPosicao
-                              );
-                              setNewAdj({
-                                ...newAdj,
-                                lote_id: loteDaPosicao || null,
-                                posicao_id: id,
-                                quantidade_anterior: pos?.quantidade ?? 0,
-                              });
+                                quantidade_anterior: 0,
+                              })
                             }
-                          }}
-                        >
-                          <SelectTrigger id="lote">
-                            <SelectValue
-                              placeholder={
-                                !newAdj.produto_id
-                                  ? "Escolha o produto primeiro"
-                                  : lotesDoProduto.length === 0 && posicoesDoProduto.length === 0
-                                    ? "Produto sem saldo em lote ou posição"
-                                    : "Selecione o lote ou a posição..."
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="lote">Lote ou posição *</Label>
+                          <Select
+                            value={
+                              newAdj.posicao_id
+                                ? `pos:${newAdj.posicao_id}:${newAdj.lote_id ?? ""}`
+                                : newAdj.lote_id
+                                  ? `lote:${newAdj.lote_id}`
+                                  : ""
+                            }
+                            disabled={
+                              !newAdj.produto_id ||
+                              (lotesDoProduto.length === 0 && posicoesDoProduto.length === 0)
+                            }
+                            onValueChange={(v) => {
+                              const [tipo, id, loteDaPosicao] = v.split(":");
+                              if (tipo === "lote") {
+                                const lote = lotesDoProduto.find((l) => l.id === id);
+                                setNewAdj({
+                                  ...newAdj,
+                                  lote_id: id,
+                                  posicao_id: null,
+                                  quantidade_anterior: lote?.quantidade_atual ?? 0,
+                                });
+                              } else {
+                                const pos = posicoesDoProduto.find(
+                                  (p) => p.posicao_id === id && (p.lote_id ?? "") === loteDaPosicao
+                                );
+                                setNewAdj({
+                                  ...newAdj,
+                                  lote_id: loteDaPosicao || null,
+                                  posicao_id: id,
+                                  quantidade_anterior: pos?.quantidade ?? 0,
+                                });
                               }
-                            />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {lotesDoProduto.map((l) => {
-                              const dias = diasParaVencer(l.data_validade);
-                              const ehSugerido = loteDoFEFO?.id === l.id;
-                              return (
-                                <SelectItem key={l.id} value={`lote:${l.id}`}>
-                                  Lote {l.numero_lote}
+                            }}
+                          >
+                            <SelectTrigger id="lote">
+                              <SelectValue
+                                placeholder={
+                                  !newAdj.produto_id
+                                    ? "Escolha o produto primeiro"
+                                    : lotesDoProduto.length === 0 && posicoesDoProduto.length === 0
+                                      ? "Produto sem saldo em lote ou posição"
+                                      : "Selecione o lote ou a posição..."
+                                }
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {lotesDoProduto.map((l) => {
+                                const dias = diasParaVencer(l.data_validade);
+                                const ehSugerido = loteDoFEFO?.id === l.id;
+                                return (
+                                  <SelectItem key={l.id} value={`lote:${l.id}`}>
+                                    Lote {l.numero_lote}
+                                    <span className="text-muted-foreground">
+                                      {" "}
+                                      · saldo {l.quantidade_atual}
+                                      {dias !== null ? ` · vence em ${dias}d` : ""}
+                                    </span>
+                                    {ehSugerido && (
+                                      <span className="ml-2 text-xs font-medium text-primary">
+                                        sugerido (FEFO)
+                                      </span>
+                                    )}
+                                  </SelectItem>
+                                );
+                              })}
+                              {posicoesDoProduto.map((p) => (
+                                <SelectItem
+                                  key={`${p.posicao_id}:${p.lote_id ?? ""}`}
+                                  value={`pos:${p.posicao_id}:${p.lote_id ?? ""}`}
+                                >
+                                  Posição {p.posicoes?.codigo ?? p.posicao_id.slice(0, 8)}
+                                  {p.lote && ` · Lote ${p.lote.numero_lote}`}
                                   <span className="text-muted-foreground">
                                     {" "}
-                                    · saldo {l.quantidade_atual}
-                                    {dias !== null ? ` · vence em ${dias}d` : ""}
+                                    · saldo {p.quantidade}
                                   </span>
-                                  {ehSugerido && (
-                                    <span className="ml-2 text-xs font-medium text-primary">
-                                      sugerido (FEFO)
-                                    </span>
-                                  )}
                                 </SelectItem>
-                              );
-                            })}
-                            {posicoesDoProduto.map((p) => (
-                              <SelectItem
-                                key={`${p.posicao_id}:${p.lote_id ?? ""}`}
-                                value={`pos:${p.posicao_id}:${p.lote_id ?? ""}`}
-                              >
-                                Posição {p.posicoes?.codigo ?? p.posicao_id.slice(0, 8)}
-                                {p.lote && ` · Lote ${p.lote.numero_lote}`}
-                                <span className="text-muted-foreground">
-                                  {" "}
-                                  · saldo {p.quantidade}
-                                </span>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <p className="text-xs text-muted-foreground">
-                          O ajuste aprovado altera o saldo do lote ou da posição escolhida.
-                        </p>
-                        {(posicoesDoProduto?.length ?? 0) >= TETO_POSICOES_PRODUTO && (
-                          <p className="text-xs text-amber-600" data-testid="aviso-teto-posicoes">
-                            Mostrando as {TETO_POSICOES_PRODUTO} posições de maior saldo — este
-                            produto tem mais lotes/posições do que a lista exibe.
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <p className="text-xs text-muted-foreground">
+                            O ajuste aprovado altera o saldo do lote ou da posição escolhida.
                           </p>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="qtd-atual">Qtd. Atual</Label>
-                          <Input
-                            id="qtd-atual"
-                            type="number"
-                            min={0}
-                            step={1}
-                            inputMode="numeric"
-                            value={newAdj.quantidade_anterior}
-                            onChange={(e) =>
-                              setNewAdj({
-                                ...newAdj,
-                                // campo vazio vira 0; parseInt("") gerava NaN
-                                quantidade_anterior: Math.max(0, parseInt(e.target.value, 10) || 0),
-                              })
-                            }
-                          />
+                          {(posicoesDoProduto?.length ?? 0) >= TETO_POSICOES_PRODUTO && (
+                            <p className="text-xs text-amber-600" data-testid="aviso-teto-posicoes">
+                              Mostrando as {TETO_POSICOES_PRODUTO} posições de maior saldo — este
+                              produto tem mais lotes/posições do que a lista exibe.
+                            </p>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="qtd-atual">Qtd. Atual</Label>
+                            <Input
+                              id="qtd-atual"
+                              type="number"
+                              min={0}
+                              step={1}
+                              inputMode="numeric"
+                              value={newAdj.quantidade_anterior}
+                              onChange={(e) =>
+                                setNewAdj({
+                                  ...newAdj,
+                                  // campo vazio vira 0; parseInt("") gerava NaN
+                                  quantidade_anterior: Math.max(
+                                    0,
+                                    parseInt(e.target.value, 10) || 0
+                                  ),
+                                })
+                              }
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="nova-qtd">Nova Qtd.</Label>
+                            <Input
+                              id="nova-qtd"
+                              type="number"
+                              min={0}
+                              step={1}
+                              inputMode="numeric"
+                              value={newAdj.quantidade_nova}
+                              onChange={(e) =>
+                                setNewAdj({
+                                  ...newAdj,
+                                  quantidade_nova: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                })
+                              }
+                            />
+                          </div>
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="nova-qtd">Nova Qtd.</Label>
-                          <Input
-                            id="nova-qtd"
-                            type="number"
-                            min={0}
-                            step={1}
-                            inputMode="numeric"
-                            value={newAdj.quantidade_nova}
-                            onChange={(e) =>
-                              setNewAdj({
-                                ...newAdj,
-                                quantidade_nova: Math.max(0, parseInt(e.target.value, 10) || 0),
-                              })
-                            }
+                          <Label htmlFor="motivo">Motivo</Label>
+                          <Select
+                            value={newAdj.motivo}
+                            onValueChange={(v) => setNewAdj({ ...newAdj, motivo: v })}
+                          >
+                            <SelectTrigger id="motivo">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="correcao">Correção de Contagem</SelectItem>
+                              <SelectItem value="quebra">Quebra/Avaria</SelectItem>
+                              <SelectItem value="perda">Perda/Extravio</SelectItem>
+                              <SelectItem value="inventario">Ajuste de Inventário</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="observacoes">Observações</Label>
+                          <Textarea
+                            id="observacoes"
+                            value={newAdj.observacoes}
+                            onChange={(e) => setNewAdj({ ...newAdj, observacoes: e.target.value })}
+                            placeholder="Explique o motivo do ajuste..."
                           />
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="motivo">Motivo</Label>
-                        <Select
-                          value={newAdj.motivo}
-                          onValueChange={(v) => setNewAdj({ ...newAdj, motivo: v })}
+                      <DialogFooter>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setIsDialogOpen(false)}
                         >
-                          <SelectTrigger id="motivo">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="correcao">Correção de Contagem</SelectItem>
-                            <SelectItem value="quebra">Quebra/Avaria</SelectItem>
-                            <SelectItem value="perda">Perda/Extravio</SelectItem>
-                            <SelectItem value="inventario">Ajuste de Inventário</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="observacoes">Observações</Label>
-                        <Textarea
-                          id="observacoes"
-                          value={newAdj.observacoes}
-                          onChange={(e) => setNewAdj({ ...newAdj, observacoes: e.target.value })}
-                          placeholder="Explique o motivo do ajuste..."
-                        />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsDialogOpen(false)}
-                      >
-                        Cancelar
-                      </Button>
-                      <Button
-                        type="submit"
-                        disabled={
-                          createAdjustment.isPending ||
-                          !newAdj.produto_id ||
-                          (!newAdj.lote_id && !newAdj.posicao_id) ||
-                          newAdj.quantidade_nova === newAdj.quantidade_anterior
-                        }
-                      >
-                        Enviar para Aprovação
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </DialogContent>
-              </Dialog>
+                          Cancelar
+                        </Button>
+                        <Button
+                          type="submit"
+                          disabled={
+                            createAdjustment.isPending ||
+                            !newAdj.produto_id ||
+                            (!newAdj.lote_id && !newAdj.posicao_id) ||
+                            newAdj.quantidade_nova === newAdj.quantidade_anterior
+                          }
+                        >
+                          Enviar para Aprovação
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
 
             <Card>
