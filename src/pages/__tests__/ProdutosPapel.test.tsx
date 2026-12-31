@@ -112,7 +112,7 @@ describe("ProdutosPage — acoes de escrita por papel", () => {
     montarHook();
     renderizar();
 
-    fireEvent.click(screen.getByTestId("product-item-REAL1"));
+    fireEvent.click(screen.getByRole("row", { name: /Produto Real/ }));
 
     expect(screen.queryByTestId("produto-editar")).toBeNull();
   });
@@ -122,7 +122,7 @@ describe("ProdutosPage — acoes de escrita por papel", () => {
     montarHook();
     renderizar();
 
-    fireEvent.click(screen.getByTestId("product-item-REAL1"));
+    fireEvent.click(screen.getByRole("row", { name: /Produto Real/ }));
 
     expect(screen.getByTestId("produto-editar")).toBeInTheDocument();
   });
