@@ -32,6 +32,26 @@ async function fetchSaldos(ids: string[]): Promise<Record<string, number>> {
   }, {});
 }
 
+/** Validade mais próxima entre os lotes com peça, por produto. */
+async function fetchValidades(ids: string[]): Promise<Record<string, string>> {
+  const { linhas } = await buscarPaginado<{ produto_id: string; data_validade: string | null }>(
+    (de, ate) =>
+      supabase
+        .from("lotes")
+        .select("produto_id, data_validade")
+        .in("produto_id", ids)
+        .gt("quantidade_atual", 0)
+        .not("data_validade", "is", null)
+        .order("data_validade")
+        .order("id")
+        .range(de, ate)
+  );
+  return linhas.reduce<Record<string, string>>((acc, l) => {
+    if (l.data_validade) acc[l.produto_id] ??= l.data_validade;
+    return acc;
+  }, {});
+}
+
 export function ProductCardGrid({
   produtos,
   onViewDetails,
@@ -47,6 +67,11 @@ export function ProductCardGrid({
   } = useQuery({
     queryKey: ["produtos-saldo", ids],
     queryFn: () => fetchSaldos(ids),
+  });
+  // Aviso extra: se esta leitura falhar, os cartões continuam com o saldo.
+  const { data: validades } = useQuery({
+    queryKey: ["produtos-validade", ids],
+    queryFn: () => fetchValidades(ids),
   });
 
   if (error) {
@@ -80,6 +105,7 @@ export function ProductCardGrid({
               curva_abc: p.curva_abc,
               estoque_minimo: p.estoque_minimo ?? 0,
               estoque_atual: saldos[p.id] ?? 0,
+              proxima_validade: validades?.[p.id],
             }}
             onViewDetails={(id) => comProduto(id, onViewDetails)}
             onViewHistory={(id) => comProduto(id, onViewHistory)}

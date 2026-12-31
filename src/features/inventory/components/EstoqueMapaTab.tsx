@@ -15,7 +15,9 @@ import {
   XCircle,
   Clock,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { corDaOcupacao, ocupacaoPorPeso } from "@/lib/ocupacaoEndereco";
 import { PosicaoEstoque, StatusPosicao } from "../hooks/useEstoque";
 import { selecionarPosicoesLivres } from "../lib/sugestaoPosicoes";
 import { differenceInDays } from "date-fns";
@@ -40,6 +42,7 @@ interface EstoqueMapaTabProps {
 
 export const EstoqueMapaTab = memo(
   ({ filteredPositions, ruas, zoom, onZoomChange, onSelectPosition }: EstoqueMapaTabProps) => {
+    const { t } = useTranslation();
     const [heatmapEnabled, setHeatmapEnabled] = useState(false);
 
     const getDiasArmazenado = (pos: PosicaoEstoque): number => {
@@ -170,6 +173,13 @@ export const EstoqueMapaTab = memo(
                                     return <div key={secao} className="h-8 rounded bg-muted/30" />;
                                   const config = statusConfig[position.status];
                                   const diasArmazenado = getDiasArmazenado(position);
+                                  const ocupacao = ocupacaoPorPeso(
+                                    (position.saldos ?? []).map((s) => ({
+                                      quantidade: s.quantidade,
+                                      pesoUnitario: s.produto?.peso_unitario,
+                                    })),
+                                    position.capacidade_kg
+                                  );
 
                                   let heatmapStyle = {};
                                   if (heatmapEnabled && position.status === "ocupado") {
@@ -239,6 +249,18 @@ export const EstoqueMapaTab = memo(
                                           <span className="absolute right-0.5 bottom-0 text-[7px] opacity-40 transition-opacity group-hover:opacity-100">
                                             {secao}
                                           </span>
+                                          {ocupacao && ocupacao.percentual > 0 && (
+                                            <span
+                                              aria-hidden="true"
+                                              className={cn(
+                                                "absolute bottom-0 left-0 h-0.5",
+                                                corDaOcupacao(ocupacao.percentual)
+                                              )}
+                                              style={{
+                                                width: `${Math.min(100, ocupacao.percentual)}%`,
+                                              }}
+                                            />
+                                          )}
                                         </button>
                                       </TooltipTrigger>
                                       <TooltipContent side="top" className="w-64 p-3">
@@ -258,6 +280,15 @@ export const EstoqueMapaTab = memo(
                                               {statusConfig[position.status].label}
                                             </Badge>
                                           </div>
+                                          {ocupacao && (
+                                            <p className="text-xs">
+                                              {t("endereco.ocupacao")}:{" "}
+                                              {t("endereco.ocupacaoValor", {
+                                                ...ocupacao,
+                                                capacidade: position.capacidade_kg,
+                                              })}
+                                            </p>
+                                          )}
 
                                           {position.saldos && position.saldos.length > 0 ? (
                                             <div className="space-y-1.5">

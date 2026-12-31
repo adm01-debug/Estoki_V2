@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
+import { SituacaoEndereco } from "./SituacaoEndereco";
 import { PosicaoVisual, statusConfig } from "./types";
 
 interface PosicaoDetalhePanelProps {
@@ -96,6 +97,17 @@ export function PosicaoDetalhePanel({ posicao, open, onClose }: PosicaoDetalhePa
               </div>
             )}
           </div>
+
+          {estoqueData && (
+            <SituacaoEndereco
+              posicaoId={posicao.id}
+              capacidadeKg={posicao.capacidade_kg}
+              itens={estoqueData.map((item) => ({
+                quantidade: item.quantidade,
+                pesoUnitario: item.produtos?.peso_unitario,
+              }))}
+            />
+          )}
 
           <div>
             <h4 className="mb-2 text-xs font-semibold text-muted-foreground uppercase">
