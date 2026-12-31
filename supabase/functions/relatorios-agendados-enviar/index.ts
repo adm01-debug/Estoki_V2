@@ -5,7 +5,12 @@ import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 import { registrarRodadaCron } from "../_shared/integration-log.ts";
-import { montarHtmlRelatorio, proximoEnvio, relatorioDoTipo } from "../_shared/relatorios.ts";
+import {
+  inicioDoPeriodo,
+  montarHtmlRelatorio,
+  proximoEnvio,
+  relatorioDoTipo,
+} from "../_shared/relatorios.ts";
 
 /**
  * Envio dos relatorios agendados (F667).
@@ -108,6 +113,11 @@ Deno.serve(async (req) => {
         continue;
       }
 
+      if (!rel.tenant_id) {
+        falhas.push({ id: rel.id, motivo: "relatorio sem empresa definida" });
+        continue;
+      }
+
       const destinatarios = (rel.destinatarios ?? []).filter((e) => EMAIL.test(e));
       if (destinatarios.length === 0) {
         falhas.push({ id: rel.id, motivo: "sem destinatario valido" });
@@ -126,7 +136,12 @@ Deno.serve(async (req) => {
               "Content-Type": "application/json",
               Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
             },
-            body: JSON.stringify({ report: relatorio, params: {} }),
+            body: JSON.stringify({
+              report: relatorio,
+              params: { start_date: inicioDoPeriodo(rel.frequencia) },
+              // Sem isto o e-mail de uma empresa somaria o estoque de todas.
+              tenant_id: rel.tenant_id,
+            }),
           },
         );
         const corpoRelatorio = await resRelatorio.json().catch(() => null);
