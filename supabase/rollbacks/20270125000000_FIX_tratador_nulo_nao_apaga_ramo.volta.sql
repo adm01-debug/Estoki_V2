@@ -10,17 +10,25 @@ BEGIN;
 
 DO $volta$
 DECLARE
-  v_def text;
+  v_def   text;
+  v_novo  text;
+  v_velho text;
 BEGIN
   v_def := pg_get_functiondef('public.eventos_tratador_do_sistema(uuid)'::regprocedure);
 
-  v_def := replace(v_def,
-    ''' || coalesce(public.registrar_ocorrencia_resolvida(e.ids, e.dados), ''''{}''''::jsonb);',
-    ''' || public.registrar_ocorrencia_resolvida(e.ids, e.dados);');
+  -- Ramo da ocorrencia.
+  v_novo  := 'jsonb_build_object(''tratador'', ''estoki'', ''tipo'', e.tipo)' || E'\n           || coalesce(public.registrar_ocorrencia_resolvida(e.ids, e.dados), ''{}''::jsonb);';
+  v_velho := 'jsonb_build_object(''tratador'', ''estoki'', ''tipo'', e.tipo)' || E'\n           || public.registrar_ocorrencia_resolvida(e.ids, e.dados);';
+  IF strpos(v_def, v_novo) > 0 THEN
+    v_def := replace(v_def, v_novo, v_velho);
+  END IF;
 
-  v_def := replace(v_def,
-    ''' || coalesce(jsonb_build_object(''''pedido'''', public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados)), ''''{}''''::jsonb);',
-    ''' || jsonb_build_object(''''pedido'''', public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados));');
+  -- Ramo do pedido.
+  v_novo  := '|| coalesce(jsonb_build_object(''pedido'', public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados)), ''{}''::jsonb);';
+  v_velho := '|| jsonb_build_object(''pedido'', public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados));';
+  IF strpos(v_def, v_novo) > 0 THEN
+    v_def := replace(v_def, v_novo, v_velho);
+  END IF;
 
   IF strpos(v_def, 'coalesce(public.registrar_ocorrencia_resolvida') > 0
      OR strpos(v_def, 'coalesce(jsonb_build_object(''pedido''') > 0 THEN
