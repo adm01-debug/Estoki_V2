@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { HistoricoDePresentes } from "./components/HistoricoDePresentes";
 import { EmptyState, ErrorState, PageLoader } from "@/components/common/AsyncStates";
 import { buildHelloChamadaUrl } from "@/lib/helloWeb";
 import { formatPhone } from "@/lib/formatters";
@@ -296,6 +297,8 @@ export default function CustomerDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      <HistoricoDePresentes clienteId={cliente.id} />
     </div>
   );
 }
