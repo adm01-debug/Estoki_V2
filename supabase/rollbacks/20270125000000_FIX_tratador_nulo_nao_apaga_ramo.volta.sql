@@ -3,8 +3,6 @@
 -- O corpo original fica congelado aqui de proposito: nenhuma tabela de backup e criada em public.
 begin;
 
-drop function if exists public.exigir_ramo_do_tratador(text);
-
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -85,4 +83,7 @@ begin
   return v_ret;
 end;
 $function$;
+-- Por ultimo: o tratador original volta a chamar o helper, entao ele so pode sair depois da recriacao.
+drop function if exists public.exigir_ramo_do_tratador(text);
+
 commit;
