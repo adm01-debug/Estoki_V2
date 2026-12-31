@@ -1,4 +1,10 @@
-import { test, expect, injectSession, clickNavByTour } from "./fixtures/auth";
+import {
+  test,
+  expect,
+  injectSession,
+  expectAppAuthenticated,
+  clickNavByTour,
+} from "./fixtures/auth";
 
 test.describe("Auth and Navigation Flow", () => {
   test("Redirect to login when unauthenticated", async ({ page }) => {
@@ -58,16 +64,14 @@ test.describe("Auth and Navigation Flow", () => {
     await injectSession(page);
 
     await page.goto("/inventory");
-    // expectAppAuthenticated (dentro de injectSession é só a semeadura) não roda aqui:
-    // a URL contendo "inventory" passava mesmo com a tela caida em /auth.
-    await expect(page).not.toHaveURL(/\/auth/);
-    await expect(page.locator("#login-email")).toHaveCount(0);
+    // A URL contendo "inventory" passava mesmo com a tela caida em /auth.
+    await expectAppAuthenticated(page);
 
     // Refresh page
     await page.reload();
 
     // Should still be on the same page (session persisted)
-    await expect(page).not.toHaveURL(/\/auth/);
-    await expect(page.locator("#login-email")).toHaveCount(0);
+    await expect(page).toHaveURL(/inventory/);
+    await expectAppAuthenticated(page);
   });
 });

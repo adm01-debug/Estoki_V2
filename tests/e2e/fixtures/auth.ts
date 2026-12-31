@@ -202,16 +202,17 @@ export async function injectSession(page: Page): Promise<void> {
     },
     [SUPABASE_STORAGE_KEY, sessionJson] as const
   );
-  await expectAppAuthenticated(page);
 }
 
 /**
  * Falha se a tela caiu em /auth (ou no formulario de login), que e como um teste
  * "com login" passa sem testar nada: a sessao falsa foi gravada na chave errada, o
  * ProtectedRoute mandou para /auth e a assercao do teste acabou medindo a tela de login.
+ * Chamar DEPOIS do goto da rota protegida: injectSession ainda navega para "/", que
+ * redireciona para /auth antes da sessao valer.
  */
 export async function expectAppAuthenticated(page: Page): Promise<void> {
-  await page.waitForURL((url) => !url.pathname.startsWith("/auth"), { timeout: 15_000 });
+  await expect(page).not.toHaveURL(/\/auth/, { timeout: 15_000 });
   await expect(page.locator("#login-email")).toHaveCount(0);
 }
 
