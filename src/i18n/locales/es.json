@@ -1772,5 +1772,30 @@
     "explain": "Recepción 4 h, triaje 8 h, expedición 24 h y detenido 30 días. Todo cambio queda en el historial.",
     "sectors": "Sectores",
     "naoSalvo": "sin guardar"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Seleccionar ubicación...",
+      "search": "Buscar ubicación...",
+      "empty": "No se encontró ninguna ubicación",
+      "zone": "Zona {{zone}}",
+      "status": {
+        "available": "Libre",
+        "occupied": "Ocupada",
+        "reserved": "Reservada",
+        "blocked": "Bloqueada"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Modos del editor",
+    "edit": "Editar",
+    "preview": "Vista previa",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "bulletList": "Lista con viñetas",
+    "orderedList": "Lista numerada",
+    "blockquote": "Cita",
+    "formatting": "Formato"
   }
 }

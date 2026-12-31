@@ -1807,5 +1807,30 @@
     "vazio": "Este comprador ainda nao recebeu presente.",
     "semPedido": "pedido",
     "foto": "foto"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Selecionar localização...",
+      "search": "Buscar localização...",
+      "empty": "Nenhuma localização encontrada",
+      "zone": "Zona {{zone}}",
+      "status": {
+        "available": "Livre",
+        "occupied": "Ocupada",
+        "reserved": "Reservada",
+        "blocked": "Bloqueada"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Modos do editor",
+    "edit": "Editar",
+    "preview": "Pré-visualização",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "bulletList": "Lista com marcadores",
+    "orderedList": "Lista numerada",
+    "blockquote": "Citação",
+    "formatting": "Formatação"
   }
 }
