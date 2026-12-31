@@ -1,9 +1,14 @@
 -- E467: giro, ocupacao e estoque parado por filial.
 --
 -- A funcao somava todas as filiais. Para quem opera uma filial, o dashboard mostrava o
--- estoque das outras. `posicoes_estoque` e `estoque_posicao` tem `warehouse_id`; o
--- parametro novo e opcional (NULL = todas, o comportamento antigo) para nao quebrar
--- nenhuma chamada existente.
+-- estoque das outras. `posicoes_estoque` tem `warehouse_id`; `estoque_posicao` nao tem, entao
+-- o estoque parado dela passa a ser ligado a filial pela posicao onde o saldo esta.
+--
+-- `p_filial` NULL = todas (o comportamento antigo), para nao quebrar chamada existente. Quando
+-- quem chama e uma pessoa logada de filial (`user_warehouse_id()` preenchido) e nao e admin, a
+-- filial dela manda: o parametro nao serve para ver a filial do vizinho. A regra `filial_isolation`
+-- de `posicoes_estoque` ja recusava a leitura (NULL nao casa com igual), mas `estoque_posicao`
+-- nao tem essa regra, e o resumo sairia com o dado da outra filial.
 
 CREATE OR REPLACE FUNCTION public.dashboard_agregados(
   p_limite_porta_palete integer DEFAULT 50,
@@ -19,7 +24,18 @@ DECLARE
   v_itens_parados jsonb;
   v_itens_parados_total bigint := 0;
   v_valor_parado numeric := 0;
+  v_filial uuid := p_filial;
+  -- Claim de papel igual ao resto do banco: `request.jwt.claims ->> 'role'`.
+  v_papel text := COALESCE(current_setting('request.jwt.claims', true)::jsonb ->> 'role', '');
 BEGIN
+  -- Chamada de servidor (service_role) e rotina sem sessao: o parametro vale como veio.
+  -- Pessoa logada de filial: so a propria. Sem isso, `p_filial` de outra filial devolveria o
+  -- resumo de estoque parado dela, porque `estoque_posicao` nao tem regra por filial.
+  IF v_papel IN ('authenticated', 'anon')
+     AND NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+    v_filial := COALESCE(public.user_warehouse_id(), v_filial);
+  END IF;
+
   SELECT COALESCE(
            jsonb_agg(
              jsonb_build_object(
@@ -39,7 +55,7 @@ BEGIN
              count(*) AS total,
              count(*) FILTER (WHERE status = 'ocupado') AS ocupado
         FROM public.posicoes_estoque
-       WHERE p_filial IS NULL OR warehouse_id = p_filial
+       WHERE v_filial IS NULL OR warehouse_id = v_filial
        GROUP BY 1
        ORDER BY count(*) DESC, 1
        LIMIT p_limite_porta_palete
@@ -58,7 +74,7 @@ BEGIN
       -- funcao inteira (literal inexistente no enum resolvido antes do COALESCE, 22P02).
       SELECT status::text AS status, count(*) AS total
         FROM public.posicoes_estoque
-       WHERE p_filial IS NULL OR warehouse_id = p_filial
+       WHERE v_filial IS NULL OR warehouse_id = v_filial
        GROUP BY 1
     ) st;
 
@@ -69,9 +85,9 @@ BEGIN
     LEFT JOIN public.produtos pr ON pr.id = ep.produto_id
    WHERE ep.data_entrada < now() - interval '30 days'
      -- estoque_posicao nao tem filial; ela vem da posicao onde o saldo esta.
-     AND (p_filial IS NULL
+     AND (v_filial IS NULL
           OR ep.posicao_id IN (SELECT pe2.id FROM public.posicoes_estoque pe2
-                                WHERE pe2.warehouse_id = p_filial));
+                                WHERE pe2.warehouse_id = v_filial));
 
   SELECT COALESCE(
            jsonb_agg(
@@ -102,8 +118,8 @@ BEGIN
         LEFT JOIN public.produtos pr ON pr.id = ep.produto_id
         LEFT JOIN public.posicoes_estoque pe ON pe.id = ep.posicao_id
        WHERE ep.data_entrada < now() - interval '30 days'
-         AND (p_filial IS NULL
-              OR pe.warehouse_id = p_filial)
+         AND (v_filial IS NULL
+              OR pe.warehouse_id = v_filial)
        ORDER BY ep.data_entrada
        LIMIT p_limite_itens_parados
     ) ip;

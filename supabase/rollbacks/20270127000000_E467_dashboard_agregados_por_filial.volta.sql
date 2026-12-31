@@ -1,14 +1,17 @@
 -- Volta da 20270127000000_E467_dashboard_agregados_por_filial.
--- Devolve a funcao de 2 argumentos (todas as filiais) e remove a de 3.
+-- Devolve a funcao de 2 argumentos exatamente como esta no ar (corpo copiado do dump de
+-- producao, sem reformatar) e remove a de 3.
 
 begin;
 
 DROP FUNCTION IF EXISTS public.dashboard_agregados(integer, integer, uuid);
 
-CREATE OR REPLACE FUNCTION public.dashboard_agregados(p_limite_porta_palete integer DEFAULT 50, p_limite_itens_parados integer DEFAULT 500) RETURNS jsonb
-    LANGUAGE plpgsql STABLE
-    SET search_path TO 'public'
-    AS $$
+CREATE OR REPLACE FUNCTION public.dashboard_agregados(p_limite_porta_palete integer DEFAULT 50, p_limite_itens_parados integer DEFAULT 500)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
 DECLARE
   v_pp jsonb;
   v_status jsonb;
@@ -49,6 +52,10 @@ BEGIN
          )
     INTO v_status
     FROM (
+      -- `status` e NOT NULL (enum status_posicao), entao o COALESCE antigo era codigo morto
+      -- e ainda assim quebrava: 'indefinido' nao existe no enum, e o Postgres resolve o
+      -- literal ANTES de avaliar o COALESCE -- a funcao inteira dava 22P02 e o dashboard
+      -- nao carregava. Medido em 07/12/2026 ao aplicar a F343 em producao.
       SELECT status::text AS status, count(*) AS total
         FROM public.posicoes_estoque
        GROUP BY 1
@@ -102,7 +109,7 @@ BEGIN
     'itens_parados', v_itens_parados
   );
 END;
-$$;
+$function$;
 
 REVOKE ALL ON FUNCTION public.dashboard_agregados(integer, integer) FROM PUBLIC, anon;
 GRANT ALL ON FUNCTION public.dashboard_agregados(integer, integer) TO authenticated;
