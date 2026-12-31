@@ -19,6 +19,7 @@ import {
   Star,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFn } from "@/lib/edge/invoke";
 import { logger } from "@/utils/logger";
@@ -86,7 +87,22 @@ export default function FormularioTriagem() {
     start: iniciarTimer,
     pause: pausarTimer,
     stop: pararTimer,
+    reset: zerarTimer,
   } = useTriagemTimer();
+  const confirmacao = useConfirmation();
+
+  // Zerar e manual: o cronometro comeca junto com a tela, e quem abriu o registro errado
+  // ficaria com tempo inflado no takt. Pede confirmacao porque o tempo zerado nao volta.
+  async function handleZerarTimer() {
+    const ok = await confirmacao.confirm({
+      title: t("triagemConclusao.tempo.confirmarZerar"),
+      description: t("triagemConclusao.tempo.zerarDescricao"),
+      confirmLabel: t("triagemConclusao.tempo.zerar"),
+      variant: "warning",
+      onConfirm: zerarTimer,
+    });
+    if (ok) toast.success(t("triagemConclusao.tempo.zerado"));
+  }
 
   const {
     fotos,
@@ -660,6 +676,7 @@ export default function FormularioTriagem() {
             onDescartar={rascunho.descartar}
           />
         )}
+        <confirmacao.Dialog />
         <TriagemHeaderCard
           id={id}
           loteId={triagem.lote_id}
@@ -669,6 +686,7 @@ export default function FormularioTriagem() {
           isRunning={isRunning}
           onPausar={pausarTimer}
           onIniciar={iniciarTimer}
+          onZerar={() => void handleZerarTimer()}
           taktTime={formatarSegundos(taktMedido) ?? "---"}
           tempoEstimado={formatarSegundos(estimativaP50) ?? "---"}
           onSalvarRascunho={() => {

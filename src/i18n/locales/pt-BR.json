@@ -1463,7 +1463,11 @@
   "triagemConclusao": {
     "tempo": {
       "atencao": "Acima do tempo costumeiro",
-      "atraso": "Muito acima do tempo costumeiro"
+      "atraso": "Muito acima do tempo costumeiro",
+      "zerar": "Zerar cronômetro",
+      "confirmarZerar": "Zerar cronômetro",
+      "zerarDescricao": "O tempo medido até agora será descartado e a contagem recomeça do zero.",
+      "zerado": "Tempo zerado"
     },
     "aprovadasDoTotal": "{{aprovada}} de {{recebida}} aprovadas",
     "grupos": {
