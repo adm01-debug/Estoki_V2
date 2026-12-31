@@ -431,6 +431,11 @@ create trigger update_pedido_presentes_updated_at
 -- =====================================================================================
 -- Sem DELETE: presente do catalogo se desativa (`ativo = false`), nunca se apaga — apagar levaria
 -- junto o historico de quem ja recebeu.
+--
+-- O revoke vem ANTES do grant, pelo mesmo motivo do bloco abaixo: o baseline tem ALTER DEFAULT
+-- PRIVILEGES que da SELECT,INSERT,DELETE,UPDATE em authenticated, e `grant` so acrescenta. Sem o
+-- revoke, `authenticated` continuava com DELETE no catalogo e conseguia apagar o presente.
+revoke all on public.presentes_catalogo from public, anon, authenticated;
 grant select, insert, update on public.presentes_catalogo to authenticated;
 -- pedido_presentes: SO LEITURA para authenticated. A escrita passa obrigatoriamente pelas funcoes
 -- (reservar/separar/confirmar/cancelar), que e onde se desconta o saldo e se checa o papel. Com
@@ -448,8 +453,7 @@ grant all on public.pedido_presentes to service_role;
 alter table public.presentes_catalogo enable row level security;
 alter table public.pedido_presentes enable row level security;
 
-revoke all on public.presentes_catalogo from anon;
-revoke all on public.pedido_presentes from anon;
+-- (o revoke de anon ja foi feito acima, junto de public e authenticated)
 
 -- Catalogo: todo mundo do tenant le; so supervisor/admin escreve (mesma regra de `orders`).
 drop policy if exists presentes_catalogo_tenant_select on public.presentes_catalogo;
