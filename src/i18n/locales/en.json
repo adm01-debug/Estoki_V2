@@ -56,6 +56,27 @@
     "page": "Page {{page}} of {{total}}",
     "exportSelected": "Export selected ({{count}})"
   },
+  "importador": {
+    "baixarModelo": "Download template",
+    "erroModelo": "Could not create the template",
+    "semSessao": "Sign in again to import",
+    "previa": "Check: {{mostradas}} of {{total}} rows to be saved",
+    "produtos": {
+      "resumo": "{{novos}} product(s) created, {{existentes}} already existed. {{ajustes}} balance(s) sent for approval in Adjustments."
+    },
+    "ajuste": {
+      "nome": "stock adjustments",
+      "botao": "Import spreadsheet",
+      "resumo": "{{criados}} adjustment(s) sent for approval, {{semMudanca}} unchanged, {{recusados}} refused",
+      "observacao": "Count imported from a spreadsheet",
+      "semProduto": "Product {{sku}} is not registered",
+      "semPosicao": "Location {{posicao}} not found",
+      "semLote": "Lot {{lote}} not found for this product",
+      "loteSemEndereco": "Lot {{lote}} has {{quantidade}} unit(s) without a location. Store the lot before adjusting",
+      "variosLotes": "Location {{posicao}} holds more than one lot. Enter the lot",
+      "jaPedido": "There is already a pending adjustment for this balance"
+    }
+  },
   "ondas": {
     "planejar": {
       "botao": "Plan waves",

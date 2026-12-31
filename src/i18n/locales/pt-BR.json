@@ -56,6 +56,27 @@
     "page": "Página {{page}} de {{total}}",
     "exportSelected": "Exportar selecionadas ({{count}})"
   },
+  "importador": {
+    "baixarModelo": "Baixar modelo",
+    "erroModelo": "Não foi possível gerar o modelo",
+    "semSessao": "Entre de novo para importar",
+    "previa": "Conferência: {{mostradas}} de {{total}} linhas que serão gravadas",
+    "produtos": {
+      "resumo": "{{novos}} produto(s) cadastrado(s), {{existentes}} já existiam. {{ajustes}} saldo(s) enviados para aprovação em Ajustes."
+    },
+    "ajuste": {
+      "nome": "ajustes de estoque",
+      "botao": "Importar planilha",
+      "resumo": "{{criados}} ajuste(s) enviados para aprovação, {{semMudanca}} sem diferença, {{recusados}} recusado(s)",
+      "observacao": "Contagem importada por planilha",
+      "semProduto": "Produto {{sku}} não cadastrado",
+      "semPosicao": "Endereço {{posicao}} não encontrado",
+      "semLote": "Lote {{lote}} não encontrado neste produto",
+      "loteSemEndereco": "O lote {{lote}} tem {{quantidade}} peça(s) sem endereço. Guarde o lote antes de ajustar",
+      "variosLotes": "O endereço {{posicao}} tem mais de um lote. Informe o lote",
+      "jaPedido": "Já existe um ajuste pendente para este saldo"
+    }
+  },
   "ondas": {
     "planejar": {
       "botao": "Planejar ondas",

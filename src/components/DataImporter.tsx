@@ -36,12 +36,22 @@ import {
   Download,
   Loader2,
 } from "lucide-react";
-import { useImportData } from "@/hooks/useImportData";
+import { toast } from "sonner";
+import { useImportData, type AoImportar } from "@/hooks/useImportData";
+import { PreviaImportacao } from "@/components/PreviaImportacao";
+import { generateExcelTemplate } from "@/lib/excelImporter";
+
+export interface ModeloPlanilha {
+  arquivo: string;
+  colunas: string[];
+  exemplo: Record<string, unknown>;
+}
 
 interface DataImporterProps<T> {
   schema: z.ZodSchema<T>;
-  onImport: (data: T[]) => Promise<void>;
-  templateUrl?: string;
+  onImport: AoImportar<T>;
+  /** Colunas e uma linha de exemplo do modelo Excel que a pessoa baixa. */
+  modelo?: ModeloPlanilha;
   entityName: string;
   trigger?: React.ReactNode;
 }
@@ -49,13 +59,22 @@ interface DataImporterProps<T> {
 export function DataImporter<T>({
   schema,
   onImport,
-  templateUrl,
+  modelo,
   entityName,
   trigger,
 }: DataImporterProps<T>) {
   const { t } = useTranslation();
   const { status, progress, result, processFile, confirmImport, reset, isProcessing } =
     useImportData({ schema, onImport });
+
+  const baixarModelo = async () => {
+    if (!modelo) return;
+    try {
+      await generateExcelTemplate(modelo.colunas, modelo.arquivo, [modelo.exemplo]);
+    } catch {
+      toast.error(t("importador.erroModelo"));
+    }
+  };
 
   const handleFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,12 +126,10 @@ export function DataImporter<T>({
                   className="cursor-pointer file:mr-4 file:rounded-md file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-primary/90"
                 />
               </label>
-              {templateUrl && (
-                <Button variant="outline" asChild>
-                  <a href={templateUrl} download>
-                    <Download className="mr-2 h-4 w-4" />
-                    Template
-                  </a>
+              {modelo && (
+                <Button type="button" variant="outline" onClick={() => void baixarModelo()}>
+                  <Download className="mr-2 h-4 w-4" />
+                  {t("importador.baixarModelo")}
                 </Button>
               )}
             </div>
@@ -148,6 +165,8 @@ export function DataImporter<T>({
                       : "Todos os registros estão prontos para importação."}
                   </AlertDescription>
                 </Alert>
+
+                <PreviaImportacao linhas={result.success} />
 
                 {/* Error Table */}
                 {result.errors.length > 0 && (

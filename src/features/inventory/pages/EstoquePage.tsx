@@ -47,9 +47,10 @@ import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { EmptyState, emptyStates } from "@/components/common/EmptyState";
 import { haptics } from "@/utils/haptics";
 import { DataImporter } from "@/components/DataImporter";
-import { produtoEstoqueSchema } from "@/lib/wmsSchemas";
+import { produtoEstoqueSchema, type ProdutoPlanilha } from "@/lib/wmsSchemas";
+import { importarProdutosDoEstoque } from "@/lib/importacao/produtosDoEstoque";
+import { useAuth } from "@/contexts/AuthContext";
 import { exportRowsToCSV } from "@/lib/export";
-import { supabase } from "@/integrations/supabase/client";
 import { Download, Tag, Upload } from "lucide-react";
 
 interface Filters {
@@ -66,6 +67,7 @@ export default function EstoquePage() {
     enableRealtime: true,
   });
   const { log } = useAuditLog();
+  const { user } = useAuth();
   const safePositions = useMemo(() => posicoes ?? [], [posicoes]);
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -73,24 +75,11 @@ export default function EstoquePage() {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const clearSelection = () => setSelectedIds([]);
 
-  // F129: import e export em massa vinham do `EstoqueToolbar`, que ninguem importava e cujo
-  // insert apontava para a tabela `produtos_estoque` (inexistente). Aqui a importacao grava em
-  // `produtos`, que e a tabela real de cadastro.
-  const handleImport = async (importados: unknown[]) => {
-    const linhas = importados.map((linha) => {
-      const l = linha as Record<string, unknown>;
-      return {
-        nome: l.nome,
-        sku: l.codigo ?? l.sku,
-        descricao: l.descricao ?? null,
-        unidade: l.unidade ?? "UN",
-        estoque_minimo: 0,
-      };
-    });
-    const { error: erroImport } = await supabase.from("produtos").insert(linhas as never);
-    if (erroImport) throw erroImport;
-    toast.success(`${linhas.length} produtos importados!`);
+  const handleImport = async (importados: ProdutoPlanilha[], numeros: number[]) => {
+    if (!user) throw new Error(t("importador.semSessao"));
+    const resumo = await importarProdutosDoEstoque(importados, numeros, user.id, t);
     handleRefresh();
+    return resumo;
   };
 
   const handleExport = () => {
@@ -388,6 +377,25 @@ export default function EstoquePage() {
               schema={produtoEstoqueSchema}
               onImport={handleImport}
               entityName="Produtos"
+              modelo={{
+                arquivo: "produtos_estoque",
+                colunas: [
+                  "sku",
+                  "nome",
+                  "descricao",
+                  "unidade",
+                  "quantidade",
+                  "localizacao",
+                  "lote",
+                ],
+                exemplo: {
+                  sku: "SKU-001",
+                  nome: "Caneca 300 ml",
+                  unidade: "UN",
+                  quantidade: 100,
+                  localizacao: "A-01-01",
+                },
+              }}
               trigger={
                 <Button
                   size="sm"

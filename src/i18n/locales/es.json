@@ -56,6 +56,27 @@
     "page": "Página {{page}} de {{total}}",
     "exportSelected": "Exportar seleccionadas ({{count}})"
   },
+  "importador": {
+    "baixarModelo": "Descargar plantilla",
+    "erroModelo": "No se pudo generar la plantilla",
+    "semSessao": "Inicie sesión de nuevo para importar",
+    "previa": "Revisión: {{mostradas}} de {{total}} filas que se guardarán",
+    "produtos": {
+      "resumo": "{{novos}} producto(s) registrado(s), {{existentes}} ya existían. {{ajustes}} saldo(s) enviados para aprobación en Ajustes."
+    },
+    "ajuste": {
+      "nome": "ajustes de stock",
+      "botao": "Importar hoja",
+      "resumo": "{{criados}} ajuste(s) enviados para aprobación, {{semMudanca}} sin diferencia, {{recusados}} rechazado(s)",
+      "observacao": "Conteo importado desde una hoja",
+      "semProduto": "Producto {{sku}} no registrado",
+      "semPosicao": "Ubicación {{posicao}} no encontrada",
+      "semLote": "Lote {{lote}} no encontrado en este producto",
+      "loteSemEndereco": "El lote {{lote}} tiene {{quantidade}} pieza(s) sin ubicación. Guarde el lote antes de ajustar",
+      "variosLotes": "La ubicación {{posicao}} tiene más de un lote. Indique el lote",
+      "jaPedido": "Ya existe un ajuste pendiente para este saldo"
+    }
+  },
   "ondas": {
     "planejar": {
       "botao": "Planificar olas",
