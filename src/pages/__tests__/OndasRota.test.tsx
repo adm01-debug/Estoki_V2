@@ -62,6 +62,9 @@ vi.mock("@/integrations/supabase/client", () => {
   const tarefasChain: Record<string, unknown> = {};
   tarefasChain.select = vi.fn(() => tarefasChain);
   tarefasChain.not = vi.fn(() => tarefasChain);
+  tarefasChain.is = vi.fn(() => tarefasChain);
+  tarefasChain.in = vi.fn(() => tarefasChain);
+  tarefasChain.eq = vi.fn(() => tarefasChain);
   tarefasChain.order = vi.fn(() => tarefasChain);
   tarefasChain.range = vi.fn(() => Promise.resolve({ data: tarefas, error: null }));
 
@@ -95,7 +98,9 @@ describe("Ondas — planejar e otimizar rota", () => {
     invokeFn.mockResolvedValueOnce({ success: true, ondas_criadas: 2, tarefas_alocadas: 7 });
     renderPage();
 
+    // primeira volta: previa em memoria; segunda: grava de verdade
     await userEvent.click(await screen.findByRole("button", { name: /Planejar ondas/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /onda\(s\) . gravar/i }));
 
     await waitFor(() => expect(invokeFn).toHaveBeenCalledWith("wave-planning", expect.anything()));
     expect(toastSuccess).toHaveBeenCalledWith("2 onda(s) criada(s)", expect.anything());
@@ -106,6 +111,7 @@ describe("Ondas — planejar e otimizar rota", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("button", { name: /Planejar ondas/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /onda\(s\) . gravar/i }));
 
     await waitFor(() => expect(toastInfo).toHaveBeenCalled());
     expect(toastSuccess).not.toHaveBeenCalled();
