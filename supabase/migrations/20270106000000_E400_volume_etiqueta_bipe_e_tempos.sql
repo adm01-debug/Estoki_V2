@@ -149,12 +149,35 @@ CREATE TABLE IF NOT EXISTS public.setores_tempos (
 ALTER TABLE public.setores_tempos ADD COLUMN IF NOT EXISTS tenant_id uuid REFERENCES public.tenants(id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS setores_tempos_tenant_idx ON public.setores_tempos (tenant_id);
 
+-- A chave era so `setor`: com duas empresas, a segunda nunca conseguiria cadastrar `expedicao` (a linha global
+-- ja ocupa a chave). Passa a ser (empresa, setor). O global continua unico porque NULL nao se repete na chave.
+DO $chave$
+DECLARE v_def text;
+BEGIN
+  SELECT pg_get_constraintdef(oid) INTO v_def FROM pg_constraint
+   WHERE conrelid = 'public.setores_tempos'::regclass AND contype = 'p';
+  IF v_def IS NULL OR position('tenant_id' in v_def) = 0 THEN
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'setores_tempos_pkey'
+                AND conrelid = 'public.setores_tempos'::regclass) THEN
+      ALTER TABLE public.setores_tempos DROP CONSTRAINT setores_tempos_pkey;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'setores_tempos_tenant_setor_uk'
+                    AND conrelid = 'public.setores_tempos'::regclass) THEN
+      ALTER TABLE public.setores_tempos ADD CONSTRAINT setores_tempos_tenant_setor_uk UNIQUE NULLS NOT DISTINCT (tenant_id, setor);
+    END IF;
+  END IF;
+END
+$chave$;
+
+-- O indice antigo so cobria `setor` e nao serve mais de alvo para ON CONFLICT depois da chave nova.
+DROP INDEX IF EXISTS public.setores_tempos_setor_key;
+
 INSERT INTO public.setores_tempos (setor, rotulo, limite_minutos, ordem) VALUES
   ('recebimento', 'Recebimento', 240, 1),
   ('triagem',     'Triagem',     480, 2),
   ('expedicao',   'Expedicao',  1440, 3),
   ('parado',      'Parado',    43200, 4)
-ON CONFLICT (setor) DO NOTHING;
+ON CONFLICT (tenant_id, setor) DO NOTHING;
 
 ALTER TABLE public.setores_tempos ENABLE ROW LEVEL SECURITY;
 

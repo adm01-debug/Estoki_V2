@@ -73,9 +73,38 @@ DROP POLICY IF EXISTS setores_tempos_hist_select ON public.setores_tempos_histor
 CREATE POLICY setores_tempos_hist_select ON public.setores_tempos_historico FOR SELECT TO authenticated
   USING (true);
 
+-- As policies de escrita criadas pela E400 citam tenant_id e impedem o DROP COLUMN, e sem tenant nao ha o que
+-- isolar: saem por completo. Restam SELECT/UPDATE como antes; a escrita por empresa so existe com a E400.
+DROP POLICY IF EXISTS setores_tempos_insert ON public.setores_tempos;
+DROP POLICY IF EXISTS setores_tempos_update ON public.setores_tempos;
+CREATE POLICY setores_tempos_update ON public.setores_tempos FOR UPDATE TO authenticated
+  USING (true) WITH CHECK (true);
+REVOKE INSERT ON public.setores_tempos FROM authenticated;
+
 -- 2. Colunas e indices novos das tabelas de tempo.
 DROP INDEX IF EXISTS public.setores_tempos_tenant_idx;
 DROP INDEX IF EXISTS public.setores_tempos_historico_tenant_idx;
+-- A chave (empresa, setor) depende de tenant_id: sem tirar a chave antes, a coluna nao sai. E a chave por
+-- setor volta, para que a tabela continue com a mesma unicidade de antes.
+DO $chave_volta$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'setores_tempos_tenant_setor_uk'
+              AND conrelid = 'public.setores_tempos'::regclass) THEN
+    ALTER TABLE public.setores_tempos DROP CONSTRAINT setores_tempos_tenant_setor_uk;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.setores_tempos'::regclass AND contype = 'p') THEN
+    ALTER TABLE public.setores_tempos ADD CONSTRAINT setores_tempos_pkey PRIMARY KEY (setor);
+  END IF;
+END
+$chave_volta$;
+DO $sem_fk$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'setores_tempos' AND column_name = 'tenant_id') THEN
+    ALTER TABLE public.setores_tempos DROP CONSTRAINT IF EXISTS setores_tempos_tenant_id_fkey;
+  END IF;
+END
+$sem_fk$;
 ALTER TABLE public.setores_tempos DROP COLUMN IF EXISTS tenant_id;
 ALTER TABLE public.setores_tempos_historico DROP COLUMN IF EXISTS tenant_id;
 
