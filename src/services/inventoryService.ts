@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
+
 import type { PosicaoEstoque } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
 
