@@ -12,14 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Trash2, Copy, RotateCcw, Edit, MoreHorizontal, X, Loader2 } from "lucide-react";
+import { Trash2, Copy, RotateCcw, Edit, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BulkActionsBarProps {
@@ -41,6 +34,8 @@ interface BulkActionsBarProps {
     icon?: React.ReactNode;
     onClick: () => void;
     variant?: "default" | "destructive";
+    /** Em lote so separar e etiquetar (#225): acoes destrutivas nao aparecem sem pedido explicito. */
+    show?: boolean;
   }>;
 }
 
@@ -54,13 +49,17 @@ export function BulkActionsBar({
   onUpdate,
   onClear,
   className,
-  showDelete = true,
-  showDuplicate = true,
+  showDelete = false,
+  showDuplicate = false,
   showRestore = false,
   showUpdate = false,
   customActions = [],
 }: BulkActionsBarProps) {
   if (selectedCount === 0) return null;
+
+  const acoesVisiveis = customActions.filter(
+    (a) => a.show === true || (a.show === undefined && a.variant !== "destructive")
+  );
 
   return (
     <div
@@ -115,27 +114,18 @@ export function BulkActionsBar({
             </Button>
           )}
 
-          {customActions.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                {customActions.map((action, index) => (
-                  <DropdownMenuItem
-                    key={index}
-                    onClick={action.onClick}
-                    className={action.variant === "destructive" ? "text-destructive" : ""}
-                  >
-                    {action.icon}
-                    {action.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+          {acoesVisiveis.map((action, index) => (
+            <Button
+              key={index}
+              variant="outline"
+              size="sm"
+              onClick={action.onClick}
+              className={action.variant === "destructive" ? "text-destructive" : ""}
+            >
+              {action.icon}
+              {action.label}
+            </Button>
+          ))}
 
           {showDelete && onDelete && (
             <AlertDialog>
