@@ -544,6 +544,43 @@
       }
     }
   },
+  "auditoriaFiltros": {
+    "acao": "Action type",
+    "todasAcoes": "All actions",
+    "entidade": "Entity type",
+    "todasEntidades": "All entities",
+    "acoes": {
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "login": "Login",
+      "logout": "Logout",
+      "approve": "Approval",
+      "reject": "Rejection",
+      "adjust": "Adjustment",
+      "adjust_estorno": "Adjustment reversal",
+      "export": "Export",
+      "bulk_create": "Bulk create",
+      "role_grant": "Role granted",
+      "role_revoke": "Role revoked",
+      "error": "Error"
+    },
+    "entidades": {
+      "produtos": "Products",
+      "estoque": "Stock",
+      "ajustes_estoque": "Stock adjustments",
+      "aprovacao_movimentacao": "Movement approvals",
+      "orders": "Orders",
+      "receiving": "Receivings",
+      "shipment": "Shipments",
+      "comprovante_entrega": "Proofs of delivery",
+      "nfe_document": "Invoices",
+      "gamificacao_transacoes": "Gamification coins",
+      "user_roles": "User roles",
+      "session": "Sessions",
+      "system": "System"
+    }
+  },
   "acessoIp": {
     "titulo": "IP access",
     "descricao": "List of IP addresses (or CIDR ranges) registered as allowed.",

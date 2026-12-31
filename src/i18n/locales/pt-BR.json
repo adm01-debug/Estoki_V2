@@ -544,6 +544,43 @@
       }
     }
   },
+  "auditoriaFiltros": {
+    "acao": "Tipo de ação",
+    "todasAcoes": "Todas as ações",
+    "entidade": "Tipo de entidade",
+    "todasEntidades": "Todas as entidades",
+    "acoes": {
+      "create": "Criação",
+      "update": "Atualização",
+      "delete": "Exclusão",
+      "login": "Login",
+      "logout": "Logout",
+      "approve": "Aprovação",
+      "reject": "Rejeição",
+      "adjust": "Ajuste",
+      "adjust_estorno": "Estorno de ajuste",
+      "export": "Exportação",
+      "bulk_create": "Cadastro em lote",
+      "role_grant": "Papel concedido",
+      "role_revoke": "Papel retirado",
+      "error": "Erro"
+    },
+    "entidades": {
+      "produtos": "Produtos",
+      "estoque": "Estoque",
+      "ajustes_estoque": "Ajustes de estoque",
+      "aprovacao_movimentacao": "Aprovações de movimentação",
+      "orders": "Pedidos",
+      "receiving": "Recebimentos",
+      "shipment": "Envios",
+      "comprovante_entrega": "Comprovantes de entrega",
+      "nfe_document": "Notas fiscais",
+      "gamificacao_transacoes": "Moedas da gamificação",
+      "user_roles": "Papéis de usuário",
+      "session": "Sessões",
+      "system": "Sistema"
+    }
+  },
   "acessoIp": {
     "titulo": "Acesso por IP",
     "descricao": "Lista de endereços IP (ou faixas CIDR) cadastrados como permitidos.",
