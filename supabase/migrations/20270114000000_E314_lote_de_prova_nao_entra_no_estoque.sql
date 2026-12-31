@@ -44,6 +44,11 @@ begin
 end;
 $$;
 
+-- Funcao de gatilho nao e chamavel por ninguem: quem marca e o Banco, ao gravar o lote.
+-- O baseline da EXECUTE a PUBLIC por padrao, entao sem este revoke anon e authenticated aparecem
+-- com execucao sobre uma funcao que nunca deve ser chamada direto.
+revoke all on function public.lotes_marca_prova() from public, anon, authenticated;
+
 drop trigger if exists lotes_marca_prova on public.lotes;
 create trigger lotes_marca_prova
   before insert or update of numero_lote on public.lotes
