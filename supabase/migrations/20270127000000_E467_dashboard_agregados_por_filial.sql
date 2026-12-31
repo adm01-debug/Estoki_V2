@@ -118,5 +118,10 @@ BEGIN
 END;
 $$;
 
+-- A versao de 2 argumentos ficaria como sobrecarga e `dashboard_agregados(50, 500)` passaria a
+-- dar "function is not unique" (erro medido no banco de teste). Sai de cena: a de 3 argumentos
+-- atende as mesmas chamadas, com o terceiro valor default.
+DROP FUNCTION IF EXISTS public.dashboard_agregados(integer, integer);
+
 COMMENT ON FUNCTION public.dashboard_agregados(integer, integer, uuid) IS
   'E467: ocupacao, distribuicao e estoque parado do dashboard, limitados a uma filial quando p_filial e informada.';
