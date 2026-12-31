@@ -695,6 +695,13 @@
       "pedidos": "Orders"
     }
   },
+  "estoqueContagem": {
+    "botao": "Download count",
+    "vazia": "The selected positions have no product to count.",
+    "pronta": "Spreadsheet with {{n}} line(s) to count",
+    "proximoPasso": "Fix the quantities and import it in Stock Adjustments.",
+    "erro": "Could not create the spreadsheet."
+  },
   "acessibilidade": {
     "atalhos": {
       "titulo": "Keyboard shortcuts",
