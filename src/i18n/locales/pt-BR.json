@@ -1451,6 +1451,10 @@
       "aceita_como_veio": "Compras aceitou estas peças como vieram. Confira e aprove. Se ainda não servirem, reprove de novo."
     }
   },
+  "cep": {
+    "buscando": "Buscando o endereço...",
+    "naoEncontrado": "Endereço não encontrado. Preencha à mão."
+  },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}",
     "nome": "Nome",

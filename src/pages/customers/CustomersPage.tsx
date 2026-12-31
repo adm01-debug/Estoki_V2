@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { CampoCep } from "@/components/common/CampoCep";
+import { maskDocumento, maskPhone, variantesDeDocumento } from "@/lib/masks";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { clienteSchema, errosPorCampo, UFS } from "@/lib/validations/cadastros";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,7 +95,10 @@ export default function CustomersPage() {
       let query = supabase.from("clientes").select("*", { count: "exact" });
       if (!showInativos) query = query.eq("ativo", true);
       const termo = search.trim();
-      if (termo) query = query.or(`nome.ilike.%${termo}%,cpf_cnpj.ilike.%${termo}%`);
+      if (termo) {
+        const documentos = variantesDeDocumento(termo).map((v) => `cpf_cnpj.ilike.%${v}%`);
+        query = query.or([`nome.ilike.%${termo}%`, ...documentos].join(","));
+      }
 
       const from = (page - 1) * PAGE_SIZE;
       const { data, error, count } = await query.order("nome").range(from, from + PAGE_SIZE - 1);
@@ -244,7 +249,7 @@ export default function CustomersPage() {
                   placeholder={t("clientes.cpfCnpj")}
                   aria-label={t("clientes.cpfCnpj")}
                   value={form.cpf_cnpj}
-                  onChange={(e) => setForm({ ...form, cpf_cnpj: e.target.value })}
+                  onChange={(e) => setForm({ ...form, cpf_cnpj: maskDocumento(e.target.value) })}
                 />
               </div>
               <div className="space-y-1">
@@ -265,7 +270,7 @@ export default function CustomersPage() {
                   placeholder={t("clientes.telefone")}
                   aria-label={t("clientes.telefone")}
                   value={form.telefone}
-                  onChange={(e) => setForm({ ...form, telefone: e.target.value })}
+                  onChange={(e) => setForm({ ...form, telefone: maskPhone(e.target.value) })}
                 />
               </div>
               <div className="space-y-1">
@@ -308,12 +313,11 @@ export default function CustomersPage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="cliente-cep">{t("clientes.cep")}</Label>
-                <Input
+                <CampoCep
                   id="cliente-cep"
-                  placeholder={t("clientes.cep")}
-                  aria-label={t("clientes.cep")}
-                  value={form.cep}
-                  onChange={(e) => setForm({ ...form, cep: e.target.value })}
+                  rotulo={t("clientes.cep")}
+                  form={form}
+                  setForm={setForm}
                 />
               </div>
               {Object.keys(erros).length > 0 && (

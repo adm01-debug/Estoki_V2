@@ -1451,6 +1451,10 @@
       "aceita_como_veio": "Purchasing accepted these pieces as they came. Check and approve. If they are still not good, reject them again."
     }
   },
+  "cep": {
+    "buscando": "Looking up the address...",
+    "naoEncontrado": "Address not found. Fill it in by hand."
+  },
   "clientes": {
     "pagina": "Page {{atual}} of {{total}}",
     "nome": "Name",

@@ -1451,6 +1451,10 @@
       "aceita_como_veio": "Compras aceptó estas piezas como vinieron. Revise y apruebe. Si aún no sirven, rechácelas de nuevo."
     }
   },
+  "cep": {
+    "buscando": "Buscando la dirección...",
+    "naoEncontrado": "Dirección no encontrada. Complétela a mano."
+  },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}",
     "nome": "Nombre",
