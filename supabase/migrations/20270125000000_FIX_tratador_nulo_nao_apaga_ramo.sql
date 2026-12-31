@@ -20,7 +20,9 @@
 create or replace function public.exigir_ramo_do_tratador(p_ramo text)
 returns jsonb
 language plpgsql
-immutable
+-- VOLATILE de proposito: immutable deixaria o planejador dobrar/antecipar a chamada, e o efeito
+-- dela e levantar erro, nao calcular valor.
+volatile
 security invoker
 set search_path = pg_catalog, public
 as $fn$
