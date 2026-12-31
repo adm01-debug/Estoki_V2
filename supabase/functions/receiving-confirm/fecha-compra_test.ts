@@ -36,7 +36,7 @@ globalThis.fetch = async (entrada: string | URL | Request, init?: RequestInit) =
       compraGravada = corpo;
       return json([{ id: COMPRA }]);
     }
-    return json([{ items: [{ product_id: PRODUTO, quantity: 10 }] }]);
+    return json([{ items: [{ sku: "CAN-1", quantity: 10, unitPrice: 2 }] }]);
   }
   if (tabela === "receiving_items") {
     if (req.method === "PATCH") {
@@ -45,8 +45,8 @@ globalThis.fetch = async (entrada: string | URL | Request, init?: RequestInit) =
     }
     if (url.searchParams.has("receivings.purchase_order_id")) {
       return json([
-        { product_id: PRODUTO, received_quantity: entregueAntes },
-        { product_id: PRODUTO, received_quantity: recebido },
+        { product_id: PRODUTO, received_quantity: entregueAntes, produtos: { sku: "CAN-1" } },
+        { product_id: PRODUTO, received_quantity: recebido, produtos: { sku: "CAN-1" } },
       ]);
     }
     return json([{ status: "received" }]);

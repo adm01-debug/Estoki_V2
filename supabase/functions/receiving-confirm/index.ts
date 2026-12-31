@@ -4,7 +4,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao, usuarioDaSessao, veioDoCron, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { entregaCompleta } from "../_shared/entrega-compra.ts";
+import { entregaCompleta, type ItemRecebido } from "../_shared/entrega-compra.ts";
 import { corpoValidado, erroInterno, semSessao } from "../_shared/envelope.ts";
 
 /**
@@ -52,9 +52,10 @@ async function fecharCompra(
 
     const { data: recebidos, error: erroRecebidos } = await supabase
       .from("receiving_items")
-      .select("product_id, received_quantity, receivings!inner(purchase_order_id)")
+      .select("product_id, received_quantity, produtos(sku), receivings!inner(purchase_order_id)")
       .eq("receivings.purchase_order_id", compraId)
-      .eq("status", "received");
+      .eq("status", "received")
+      .returns<ItemRecebido[]>();
     if (erroRecebidos) throw erroRecebidos;
     if (!entregaCompleta(compra.items, recebidos ?? [])) return false;
 

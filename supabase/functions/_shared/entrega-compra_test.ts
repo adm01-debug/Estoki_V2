@@ -33,3 +33,16 @@ Deno.test("entregaCompleta: compra sem itens ou sem produto identificado não fe
   assertEquals(entregaCompleta(null, []), false);
   assertEquals(entregaCompleta([{ nome: "Caneca", quantity: 1 }], []), false);
 });
+
+Deno.test("entregaCompleta: compra feita na tela traz só o código do produto", () => {
+  const daTela = [{ sku: "CAN-1", quantity: 10, unitPrice: 2 }];
+  const linha = (q: number) => [
+    { product_id: "a", received_quantity: q, produtos: { sku: "CAN-1" } },
+  ];
+  assertEquals(entregaCompleta(daTela, linha(10)), true);
+  assertEquals(entregaCompleta(daTela, linha(9)), false);
+  assertEquals(
+    entregaCompleta([{ product_id: "a", quantity: 6 }, { sku: "CAN-1", quantity: 5 }], linha(10)),
+    false,
+  );
+});
