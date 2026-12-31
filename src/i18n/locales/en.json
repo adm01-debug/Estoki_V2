@@ -1,5 +1,6 @@
 {
   "common": {
+    "dismissNotification": "Dismiss notification",
     "produtoBusca": {
       "placeholder": "Select product...",
       "buscar": "Search by name or SKU...",
