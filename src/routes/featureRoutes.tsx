@@ -43,6 +43,7 @@ const IntegracaoTransportadoras = lazy(() => import("@/pages/IntegracaoTransport
 const PrevisaoDemandaIA = lazy(() => import("@/features/analytics/pages/DemandForecastPage"));
 const Etiquetas = lazy(() => import("@/pages/Etiquetas"));
 const TemposSetor = lazy(() => import("@/pages/TemposSetor"));
+const MovimentacaoVolume = lazy(() => import("@/pages/MovimentacaoVolume"));
 const TarefasKit = lazy(() => import("@/features/tarefas/pages/TarefasPage"));
 
 export const featureRoutes = (
@@ -379,6 +380,18 @@ export const featureRoutes = (
           <RouteErrorBoundary>
             <Suspense fallback={<RouteLoadingFallback type="form" />}>
               <TemposSetor />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+
+      {/* E400/R153: troca de setor exige o bipe do proprio volume. */}
+      <Route
+        path="movimentacao-volume"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <MovimentacaoVolume />
             </Suspense>
           </RouteErrorBoundary>
         }

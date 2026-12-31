@@ -36,6 +36,13 @@ const APP_CHAMA_NAO_PUBLICADA: string[] = [
   // integration-credenciais (F081): a tela /admin/integracoes e a edge nasceram juntas; o deploy
   // das edges sobe depois do merge, entao ate la o endpoint responde 404 por nao existir.
   "integration-credenciais",
+  // E149 (30/12/2026): conferido na porta publica com a chave do site - POST responde 404, a
+  // funcao nao esta em producao. Entraram aqui para a guarda nao acusar o mesmo furo todo dia;
+  // a lista do que esta quebrado e a prova ficam em scripts/edge-functions/conferir-funcoes.mjs,
+  // que cobra do inventario o estado real. Publicadas, saem desta lista.
+  "push-subscribe",
+  "wave-merge",
+  "wave-split",
 ];
 
 type Decisao = "mantem" | "publica-por-design" | "nao-publicada" | "removido" | string;

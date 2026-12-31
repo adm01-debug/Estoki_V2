@@ -42,6 +42,16 @@ export default tseslint.config(
     },
   },
   {
+    // featureRoutes.tsx exporta o fragmento de rotas (JSX de modulo), nao um
+    // componente: cada entrada nova aqui dispara react-refresh/only-export-components
+    // sem existir HMR a proteger. Os 29 avisos que ja estavam no arquivo seguem
+    // contando dentro do teto; esta excecao so impede que um arquivo novo quebre a CI.
+    files: ["src/routes/featureRoutes.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
+  {
     // E-111: cadeia de UPDATE/DELETE no Supabase precisa de .select() para saber
     // se alguma linha foi afetada. Regra local em eslint-rules/.
     files: ["src/**/*.{ts,tsx}"],

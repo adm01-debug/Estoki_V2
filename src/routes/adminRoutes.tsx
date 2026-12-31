@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import ChavesIndicadores360 from "@/pages/chavesIndicadores360Lazy";
 import { Navigate, Route } from "react-router-dom";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -181,6 +182,18 @@ export const adminRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <IntegrationsPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="admin/chaves-360"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <ChavesIndicadores360 />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
