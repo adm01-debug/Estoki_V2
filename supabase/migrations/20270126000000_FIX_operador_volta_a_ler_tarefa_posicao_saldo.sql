@@ -34,5 +34,16 @@ begin
       v_tabela
     );
   end loop;
+
+  -- Mesma perda, um degrau acima: /kpis-operacionais e /alertas abrem para o supervisor, mas em
+  -- metas e regras de alerta sobrou so "Admins can manage ...". Alterar continua sendo do admin.
+  foreach v_tabela in array array['metas_kpi', 'alertas_config'] loop
+    execute format('drop policy if exists "Supervisor le" on public.%I', v_tabela);
+    execute format(
+      'create policy "Supervisor le" on public.%I for select to authenticated using ('
+      '(select public.has_role((select auth.uid()), ''supervisor''::public.app_role)))',
+      v_tabela
+    );
+  end loop;
 end
 $$;

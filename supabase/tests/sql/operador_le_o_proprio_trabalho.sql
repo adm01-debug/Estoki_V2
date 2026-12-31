@@ -58,6 +58,30 @@ begin
     reset role;
   end loop;
 
+  -- Metas e regras de alerta: as telas abrem para admin e supervisor; so admin altera.
+  insert into public.metas_kpi (nome, tipo, metrica, valor_meta, tenant_id)
+    values ('Meta teste', 'producao', 'teste', 90, v_t), ('Meta alheia', 'producao', 'teste', 90, v_outra);
+  insert into public.alertas_config (tipo, tenant_id)
+    values ((enum_range(null::public.tipo_alerta))[1], v_t);
+  for v_caso in
+    select * from (values (v_sup, 'supervisor', 1), (v_op, 'operador', 0)) as c(usuario, papel, linhas)
+  loop
+    perform set_config('request.jwt.claims', json_build_object('sub', v_caso.usuario)::text, true);
+    set local role authenticated;
+    select count(*) into v_n from public.metas_kpi;
+    if v_n <> v_caso.linhas then
+      raise exception '% leu % meta(s), esperado %', v_caso.papel, v_n, v_caso.linhas;
+    end if;
+    select count(*) into v_n from public.alertas_config;
+    if v_n <> v_caso.linhas then
+      raise exception '% leu % regra(s) de alerta, esperado %', v_caso.papel, v_n, v_caso.linhas;
+    end if;
+    update public.metas_kpi set valor_meta = 1;
+    get diagnostics v_n = row_count;
+    if v_n <> 0 then raise exception '% alterou meta', v_caso.papel; end if;
+    reset role;
+  end loop;
+
   -- Leitura aberta nao abre escrita: o operador mexe na tarefa dele e em mais nada.
   perform set_config('request.jwt.claims', json_build_object('sub', v_op)::text, true);
   set local role authenticated;
