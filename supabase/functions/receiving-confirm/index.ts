@@ -1,9 +1,10 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao, usuarioDaSessao, veioDoCron, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { entregaCompleta } from "../_shared/entrega-compra.ts";
 import { corpoValidado, erroInterno, semSessao } from "../_shared/envelope.ts";
 
 /**
@@ -26,6 +27,52 @@ const ConfirmReceivingSchema = z.object({
     )
     .min(1),
 });
+
+/**
+ * Marca a ordem de compra como `received` quando tudo dela chegou. O recebimento já está gravado
+ * neste ponto: falha aqui vai para o log e para a resposta, sem desfazer a conferência.
+ */
+async function fecharCompra(
+  // deno-lint-ignore no-explicit-any
+  supabase: SupabaseClient<any, any, any>,
+  compraId: string | null,
+  tenantId: string,
+): Promise<boolean> {
+  if (!compraId) return false;
+  try {
+    const { data: compra, error: erroCompra } = await supabase
+      .from("purchase_orders")
+      .select("items")
+      .eq("id", compraId)
+      .eq("tenant_id", tenantId)
+      .in("status", ["sent", "pending"])
+      .maybeSingle();
+    if (erroCompra) throw erroCompra;
+    if (!compra) return false;
+
+    const { data: recebidos, error: erroRecebidos } = await supabase
+      .from("receiving_items")
+      .select("product_id, received_quantity, receivings!inner(purchase_order_id)")
+      .eq("receivings.purchase_order_id", compraId)
+      .eq("status", "received");
+    if (erroRecebidos) throw erroRecebidos;
+    if (!entregaCompleta(compra.items, recebidos ?? [])) return false;
+
+    const { data: fechadas, error: erroFechar } = await supabase
+      .from("purchase_orders")
+      .update({ status: "received", updated_at: new Date().toISOString() })
+      .eq("id", compraId)
+      .eq("tenant_id", tenantId)
+      .in("status", ["sent", "pending"])
+      .select("id");
+    if (erroFechar) throw erroFechar;
+    return (fechadas ?? []).length > 0;
+  } catch (e) {
+    const motivo = e instanceof Error ? e.message : JSON.stringify(e);
+    console.error(`[receiving-confirm] compra ${compraId} nao foi fechada: ${motivo}`);
+    return false;
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -137,6 +184,12 @@ Deno.serve(async (req) => {
       );
     }
 
+    const compraFechada = await fecharCompra(
+      supabase,
+      receiving.purchase_order_id,
+      receiving.tenant_id,
+    );
+
     // Log de auditoria. `details` NAO e coluna de public.audit_log (as colunas
     // sao old_values/new_values/metadata, ver src/integrations/supabase/types.ts:581-598):
     // o insert falhava sempre e o erro era descartado, entao nenhuma confirmacao
@@ -148,7 +201,11 @@ Deno.serve(async (req) => {
       entity_type: "receiving",
       entity_id: receiving_id,
       user_id: confirmed_by,
-      metadata: { items_confirmed: items.length, new_status: newStatus },
+      metadata: {
+        items_confirmed: items.length,
+        new_status: newStatus,
+        compra_fechada: compraFechada,
+      },
     });
 
     if (erroAuditoria) {
@@ -160,6 +217,7 @@ Deno.serve(async (req) => {
         success: true,
         status: newStatus,
         items_confirmed: items.length,
+        compra_fechada: compraFechada,
         auditoria_registrada: !erroAuditoria,
       }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
