@@ -66,6 +66,7 @@ describe("RotaColetaDialog", () => {
     await waitFor(() => expect(otimizar).toHaveBeenCalledWith(["o2"]));
     expect(await screen.findByTestId("rota-coleta-resultado")).toBeInTheDocument();
     expect(screen.getByText("A-01")).toBeInTheDocument();
+    expect(screen.getByText(/rota\.tempoPrevisto.*"minutos":1/)).toBeInTheDocument();
     expect(screen.getByText("PED-2", { selector: "td" })).toBeInTheDocument();
   });
 });
