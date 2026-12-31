@@ -23,7 +23,11 @@ vi.mock("@/integrations/supabase/client", () => {
   return {
     supabase: {
       from: () => consulta,
-      auth: { getSession: () => Promise.resolve({ data: { session: { user: {} } } }) },
+      auth: {
+        getSession: () => Promise.resolve({ data: { session: { user: {} } } }),
+        // O serviço se inicia sozinho ao ser importado e assina a troca de sessão.
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      },
     },
   };
 });
