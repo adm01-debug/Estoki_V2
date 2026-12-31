@@ -18,6 +18,7 @@ import { PosicaoInfoCard } from "./posicao-detalhes/PosicaoInfoCard";
 import { ProdutoInfoCard } from "./posicao-detalhes/ProdutoInfoCard";
 import { LoteInfoCard } from "./posicao-detalhes/LoteInfoCard";
 import { PosicaoActions } from "./posicao-detalhes/PosicaoActions";
+import { PosicaoEtiquetaQr } from "./posicao-detalhes/PosicaoEtiquetaQr";
 
 interface PosicaoDetalhesDialogProps {
   position: PosicaoEstoque | null;
@@ -165,6 +166,7 @@ export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDial
               </div>
             </div>
 
+            <PosicaoEtiquetaQr position={position} />
             <PosicaoActions position={position} onNavegar={onClose} />
           </div>
         </motion.div>

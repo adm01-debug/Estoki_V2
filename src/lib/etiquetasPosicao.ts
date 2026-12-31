@@ -4,6 +4,9 @@
  * A tela de Posicoes tinha um botao "Etiquetas" que so mostrava um toast. Aqui
  * o PDF e gerado de verdade, uma etiqueta por posicao, com o codigo tambem em
  * CODE128 para o leitor conferir o endereco no putaway.
+ *
+ * Alem do CODE128, a etiqueta leva um QR com o codigo da posicao para o coletor
+ * ler na prateleira (mesmo valor conferido pelo PutawayPage).
  */
 
 export type PosicaoParaEtiqueta = {
@@ -35,6 +38,15 @@ const codigoBarrasDataUrl = async (codigo: string): Promise<string | null> => {
   return canvas.toDataURL("image/png");
 };
 
+const qrDataUrl = async (codigo: string): Promise<string | null> => {
+  try {
+    const QR = (await import("qrcode")).default;
+    return await QR.toDataURL(codigo, { width: 300, margin: 1 });
+  } catch {
+    return null;
+  }
+};
+
 export const gerarEtiquetasPosicao = async (posicoes: PosicaoParaEtiqueta[]): Promise<number> => {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({
@@ -58,12 +70,17 @@ export const gerarEtiquetasPosicao = async (posicoes: PosicaoParaEtiqueta[]): Pr
     doc.text("ESTOKI - POSICAO", 4, 6);
 
     doc.setTextColor(0, 0, 0);
-    doc.setFontSize(28);
-    doc.text(posicao.codigo, LARGURA_MM / 2, 24, { align: "center" });
+    doc.setFontSize(24);
+    doc.text(posicao.codigo, 4, 22);
 
     const barcode = await codigoBarrasDataUrl(posicao.codigo);
     if (barcode) {
-      doc.addImage(barcode, "PNG", 20, 28, 60, 12);
+      doc.addImage(barcode, "PNG", 4, 28, 62, 12);
+    }
+
+    const qr = await qrDataUrl(posicao.codigo);
+    if (qr) {
+      doc.addImage(qr, "PNG", LARGURA_MM - 27, 12, 24, 24);
     }
 
     doc.setFont("helvetica", "normal");
