@@ -1,0 +1,91 @@
+import { test, expect, type Page, type Route } from "@playwright/test";
+import { injectSession, concederPapel } from "./fixtures/auth";
+
+/**
+ * Recado 9975 (coordenacao, 31/12/2026): a devolucao por papel (migration
+ * 20270120000000) ja esta aplicada em producao. Falta provar que, na tela, um
+ * usuario sem papel recebe a recusa COM mensagem clara -- e nao uma tela em
+ * branco nem um "sucesso" falso.
+ *
+ * O teste nao depende do banco: intercepta o PostgREST e devolve exatamente o
+ * corpo de erro que a funcao public.devolucao_exige_papel levanta
+ * (errcode 42501, mensagem da propria migration).
+ */
+
+const TENANT = "00000000-0000-0000-0000-0000000000aa";
+
+const REGISTRO = {
+  id: "11111111-1111-1111-1111-111111111111",
+  tenant_id: TENANT,
+  tipo: "devolucao",
+  status: "em_transito",
+  pedido: "PED-9975",
+  produto: "Caneca personalizada",
+  sku: "CAN-001",
+  quantidade: 2,
+  cliente: "Cliente da prova",
+  fornecedor: null,
+  motivo: "defeito",
+  data_abertura: "2026-12-20T10:00:00.000Z",
+  created_at: "2026-12-20T10:00:00.000Z",
+  updated_at: "2026-12-20T10:00:00.000Z",
+};
+
+const RECUSA = {
+  code: "42501",
+  message:
+    "Sem permissao para mover em devolucao (registrar exige operador, supervisor ou admin; mover exige supervisor ou admin)",
+  details: null,
+  hint: null,
+};
+
+test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao", async ({ page }: { page: Page }) => {
+  const vistos: string[] = [];
+  const chamadas: string[] = [];
+
+  await injectSession(page);
+  await concederPapel(page, "supervisor");
+  // A fixture registrou **/rest/v1/** (devolve []) DEPOIS desta linha: prioridade LIFO.
+
+  await page.route(/\/rest\/v1\/trocas_devolucoes(\?|$)/, async (route: Route) => {
+    const req = route.request();
+    if (req.method() === "GET") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "content-range": "0-0/1" },
+        body: JSON.stringify([REGISTRO]),
+      });
+    }
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
+  });
+
+  await page.route(/\/rest\/v1\/rpc\/mover_status_devolucao/, async (route: Route) => {
+    vistos.push(route.request().postData() ?? "");
+    return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify(RECUSA) });
+  });
+
+  await page.goto("/trocas");
+  await page.waitForLoadState("networkidle");
+
+  // A pagina tem que ter renderizado o registro (nao fica em branco)
+  await expect(page.getByText("PED-9975").first()).toBeVisible({ timeout: 20000 });
+
+  // Abre o card e pede o recebimento -- caminho que chama mover_status_devolucao
+  await page.getByText("PED-9975").first().click();
+  const receber = page.getByRole("button", { name: /receber/i }).first();
+  await expect(receber).toBeVisible({ timeout: 15000 });
+  await receber.click();
+
+  // A recusa chega como mensagem visivel, com o texto da funcao
+  const erro = page.locator("[data-sonner-toast], [role='status'], [role='alert'], li").filter({
+    hasText: /Sem permissao para mover em devolucao/i,
+  });
+  await expect(erro.first()).toBeVisible({ timeout: 15000 });
+
+  expect(vistos.length, "a RPC mover_status_devolucao foi chamada").toBeGreaterThan(0);
+
+  // E o essencial: nada de "sucesso" falso e nada de tela em branco
+  await expect(page.getByText(/Devolu[çc][ãa]o recebida/i)).toHaveCount(0);
+  await expect(page.getByText("PED-9975").first()).toBeVisible();
+});
