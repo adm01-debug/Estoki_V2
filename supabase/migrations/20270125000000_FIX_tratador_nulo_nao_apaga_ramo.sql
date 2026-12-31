@@ -15,11 +15,8 @@
 -- NAO da para checar dentro da expressao: jsonb_build_object avalia TODOS os argumentos e o
 -- planejador antecipa subexpressoes (medido: CASE ... then raise disparava sempre, mesmo com a
 -- condicao falsa). A checagem tem de ser um IF em bloco plpgsql. Por isso esta migration reescreve
--- o corpo inteiro da funcao, preservando todo o resto, e o rollback devolve o corpo anterior byte
--- a byte (lido do banco e guardado antes).
-
-create table if not exists public._corpo_tratador_antes_20270125 as
-select pg_get_functiondef('public.eventos_tratador_do_sistema(uuid)'::regprocedure) as corpo;
+-- o corpo inteiro da funcao, preservando todo o resto. O rollback (supabase/rollbacks/...volta.sql)
+-- devolve o corpo anterior byte a byte, congelado em arquivo.
 
 create or replace function public.exigir_ramo_do_tratador(p_ramo text)
 returns void
