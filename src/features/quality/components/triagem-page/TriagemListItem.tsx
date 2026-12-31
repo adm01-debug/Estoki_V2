@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { getStatus, statusConfig, formatDate } from "../formulario/triagemHelpers";
 import { AceiteDeCompras } from "../AceiteDeCompras";
+import { TriagemProgresso } from "./TriagemProgresso";
 import { RepescarTriagemButton } from "./RepescarTriagemButton";
 
 interface TriagemListItemProps {
@@ -131,6 +132,10 @@ export function TriagemListItem({
                   </div>
                 ))}
               </div>
+              <TriagemProgresso
+                aprovada={item.quantidade_aprovada}
+                recebida={item.quantidade_recebida}
+              />
             </div>
             <div className="space-y-1 sm:text-right">
               <span className="block text-[9px] font-bold tracking-widest text-muted-foreground uppercase">
