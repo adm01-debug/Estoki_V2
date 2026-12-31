@@ -3,6 +3,11 @@
 -- As tabelas e o que estava nelas NAO sao apagados (nenhum dado se perde).
 
 -- Guarda (regra do coordenador): desfazer que tira tabela ou coluna para com erro se ela nao estiver vazia.
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
+BEGIN;
+
+
 DO $guarda$
 DECLARE
   v_com_dado text := '';
@@ -147,3 +152,5 @@ BEGIN
   EXECUTE 'REVOKE INSERT ON TABLE public.setores_tempos FROM authenticated';
 END
 $acesso_volta$;
+
+COMMIT;

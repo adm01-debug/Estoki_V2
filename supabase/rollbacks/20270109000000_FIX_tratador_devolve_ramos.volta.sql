@@ -3,6 +3,11 @@
 -- sem os ramos de ocorrencia.resolvida e pedido.formalizado.
 -- Repetivel: rodar duas vezes seguidas nao quebra nada.
 
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
+BEGIN;
+
+
 create or replace function public.eventos_tratador_do_sistema(p_evento_id uuid)
 returns jsonb
 language plpgsql
@@ -61,3 +66,5 @@ begin
 end;
 $$;
 revoke all on function public.eventos_tratador_do_sistema(uuid) from public, anon, authenticated;
+
+COMMIT;

@@ -8,6 +8,11 @@
 -- recusados ("origem_nao_autorizada").
 --
 -- Idempotente: pode rodar quantas vezes quiser. Ensaiada no pg-descartavel junto da ida.
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
+BEGIN;
+
+
 create or replace function public.eventos_tratador_do_sistema(p_evento_id uuid)
 returns jsonb
 language plpgsql
@@ -65,3 +70,5 @@ begin
   return v_ret;
 end;
 $$;
+
+COMMIT;
