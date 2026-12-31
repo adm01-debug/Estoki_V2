@@ -14,13 +14,19 @@ import { test as base, expect, type Page } from "@playwright/test";
  * supabase-js: `sb-<project-ref>-auth-token`), para que a sessão mock seja
  * encontrada independentemente do projeto Supabase usado no ambiente.
  */
+// Projeto Supabase oficial do Estoki. As VITE_* sao injetadas no dev server pelo Vite,
+// mas nao chegam ao processo do runner: sem o fallback a chave saia vazia, o
+// localStorage.setItem gravava em "" e a tela caia em /auth — o teste media a tela de
+// login e passava. (Mesmo defeito achado no Design, recado 9339 do mural.)
+const SUPABASE_PROJECT_REF_FALLBACK = "ookjbflsnoefnsixrspc";
+
 const SUPABASE_STORAGE_KEY =
-  process.env.LOVABLE_BROWSER_SUPABASE_STORAGE_KEY ??
+  process.env.LOVABLE_BROWSER_SUPABASE_STORAGE_KEY ||
   (() => {
     const url = process.env.VITE_SUPABASE_URL ?? "";
     const hostname = url ? new URL(url).hostname : "";
     const projectRef = hostname.split(".")[0];
-    return projectRef ? `sb-${projectRef}-auth-token` : "";
+    return `sb-${projectRef || SUPABASE_PROJECT_REF_FALLBACK}-auth-token`;
   })();
 
 const MOCK_SESSION = JSON.stringify({
@@ -196,6 +202,18 @@ export async function injectSession(page: Page): Promise<void> {
     },
     [SUPABASE_STORAGE_KEY, sessionJson] as const
   );
+}
+
+/**
+ * Falha se a tela caiu em /auth (ou no formulario de login), que e como um teste
+ * "com login" passa sem testar nada: a sessao falsa foi gravada na chave errada, o
+ * ProtectedRoute mandou para /auth e a assercao do teste acabou medindo a tela de login.
+ * Chamar DEPOIS do goto da rota protegida: injectSession ainda navega para "/", que
+ * redireciona para /auth antes da sessao valer.
+ */
+export async function expectAppAuthenticated(page: Page): Promise<void> {
+  await expect(page).not.toHaveURL(/\/auth/, { timeout: 15_000 });
+  await expect(page.locator("#login-email")).toHaveCount(0);
 }
 
 type AuthFixtures = {

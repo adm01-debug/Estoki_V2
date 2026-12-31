@@ -1,4 +1,4 @@
-import { test, expect, injectSession } from "./fixtures/auth";
+import { test, expect, injectSession, expectAppAuthenticated } from "./fixtures/auth";
 
 test.describe("Fluxo crítico: autenticação", () => {
   test("redireciona rotas protegidas para /auth quando deslogado", async ({ page }) => {
@@ -10,9 +10,12 @@ test.describe("Fluxo crítico: autenticação", () => {
   test("sessão persistida no localStorage mantém acesso após reload", async ({ page }) => {
     await injectSession(page);
     await page.goto("/inventory");
-    await expect(page).toHaveURL(/inventory/);
+    // A URL contendo "inventory" passava mesmo com a tela caída em /auth
+    // (/auth?redirectTo=%2Finventory). A guarda exige a tela do app, não o login.
+    await expectAppAuthenticated(page);
     await page.reload();
     await expect(page).toHaveURL(/inventory/);
+    await expectAppAuthenticated(page);
   });
 
   test("credenciais inválidas exibem mensagem de erro", async ({ page }) => {
