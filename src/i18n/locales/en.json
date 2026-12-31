@@ -1765,5 +1765,30 @@
     "exemploEmpresa": "CNPJ or code",
     "colunaNome": "Name",
     "nomeLabel": "Key name"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Select location...",
+      "search": "Search location...",
+      "empty": "No location found",
+      "zone": "Zone {{zone}}",
+      "status": {
+        "available": "Available",
+        "occupied": "Occupied",
+        "reserved": "Reserved",
+        "blocked": "Blocked"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Editor modes",
+    "edit": "Edit",
+    "preview": "Preview",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bullet list",
+    "orderedList": "Numbered list",
+    "blockquote": "Quote",
+    "formatting": "Formatting"
   }
 }
