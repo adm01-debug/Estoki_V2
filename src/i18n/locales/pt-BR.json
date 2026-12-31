@@ -1315,6 +1315,10 @@
       "vazio": "Nenhum fornecedor cadastrado",
       "vazioDescricao": "Cadastre os fornecedores para poder emitir pedidos de compra.",
       "prazoDias": "{{count}} dia(s)",
+      "prazoReal": "Prazo real",
+      "prazoMedido": "{{dias}} dias, varia {{variacao}}",
+      "comprasMedidas": "{{n}} compra(s) recebida(s)",
+      "semMedicao": "Nenhuma compra recebida",
       "confirmarTitulo": "Excluir este fornecedor?",
       "confirmarDescricao": "Fornecedor com pedido de compra não pode ser excluído.",
       "erroCarregar": "Não foi possível carregar os fornecedores"
