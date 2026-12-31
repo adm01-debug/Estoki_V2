@@ -20,14 +20,29 @@ import { test as base, expect, type Page } from "@playwright/test";
 // login e passava. (Mesmo defeito achado no Design, recado 9339 do mural.)
 const SUPABASE_PROJECT_REF_FALLBACK = "ookjbflsnoefnsixrspc";
 
+// Mesmo motivo da chave abaixo: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` sao lidas
+// pelo Vite no dev server e NAO chegam ao processo do runner. Sem o fallback o app
+// lancava "Missing Supabase environment variables" e, no WebKit/Mobile Safari, o
+// Suspense ficava em "Carregando..." para sempre (tests/e2e/devolucao-sem-papel.spec.ts).
+const SUPABASE_URL_FALLBACK = `https://${SUPABASE_PROJECT_REF_FALLBACK}.supabase.co`;
+const SUPABASE_ANON_KEY_FALLBACK = "e2e-mock-anon-key";
+
 const SUPABASE_STORAGE_KEY =
   process.env.LOVABLE_BROWSER_SUPABASE_STORAGE_KEY ||
   (() => {
-    const url = process.env.VITE_SUPABASE_URL ?? "";
-    const hostname = url ? new URL(url).hostname : "";
+    const url = process.env.VITE_SUPABASE_URL || SUPABASE_URL_FALLBACK;
+    const hostname = new URL(url).hostname;
     const projectRef = hostname.split(".")[0];
     return `sb-${projectRef || SUPABASE_PROJECT_REF_FALLBACK}-auth-token`;
   })();
+
+/** Preenche URL/anon do Supabase quando o runner nao recebeu as VITE_* (ver acima). */
+export function supabaseEnvPadrao(): { url: string; anonKey: string } {
+  return {
+    url: process.env.VITE_SUPABASE_URL || SUPABASE_URL_FALLBACK,
+    anonKey: process.env.VITE_SUPABASE_ANON_KEY || SUPABASE_ANON_KEY_FALLBACK,
+  };
+}
 
 const MOCK_SESSION = JSON.stringify({
   access_token: "e2e-mock-access-token",
