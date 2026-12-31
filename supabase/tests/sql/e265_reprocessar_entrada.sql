@@ -12,6 +12,7 @@ end
 $f$;
 
 -- Limpeza: o teste pode rodar mais de uma vez no mesmo banco.
+delete from public.produtos where sku = 'SKU-E265-AINDA-NAO-EXISTE';
 delete from public.evento_inbox_erros where evento_id in (
   'bbbbbbbb-0000-0000-0000-00000000f001', 'bbbbbbbb-0000-0000-0000-00000000f002',
   'bbbbbbbb-0000-0000-0000-00000000f003');
@@ -21,9 +22,13 @@ delete from public.evento_inbox where evento_id in (
 delete from public.lotes where supply_pedido_compra_id in ('OC-E265-REPROC', 'OC-E265-REPROC2');
 delete from public.produtos where sku = 'SKU-E265-REPROC';
 
+-- Tenant do ensaio: sem ele o produto nasce com tenant_id nulo e a OC nao acha o SKU.
+insert into public.tenants (id, nome, slug)
+values ('e265e265-0000-0000-0000-000000000000', 'Tenant do teste E265', 'teste-e265')
+on conflict (id) do nothing;
+
 insert into public.produtos (sku, nome, tenant_id)
-select 'SKU-E265-REPROC', 'Produto do teste E265', t.id
-  from public.tenants t order by t.created_at nulls last, t.id limit 1;
+select 'SKU-E265-REPROC', 'Produto do teste E265', 'e265e265-0000-0000-0000-000000000000'::uuid;
 
 select ok(1, 'gatilho vale em INSERT e em UPDATE da coluna processado_em',
   exists (
@@ -38,7 +43,7 @@ select ok(1, 'gatilho vale em INSERT e em UPDATE da coluna processado_em',
 -- 2. Primeira tentativa falha (SKU fora do cadastro): erro aberto, sem carimbo.
 select public.eventos_receber(
   'bbbbbbbb-0000-0000-0000-00000000f001', 'compra.emitida', 'promo_supply', now(),
-  '{"supply_pedido_compra_id":"OC-E265-REPROC"}'::jsonb,
+  '{"supply_pedido_compra_id":"OC-E265-REPROC","singu_fornecedor_id":"forn-e265"}'::jsonb,
   '{"numero":"OC-E265-REPROC","previsao_chegada":"2027-02-01",
     "itens":[{"quantidade":3,"sku":"SKU-E265-AINDA-NAO-EXISTE"}]}'::jsonb);
 
@@ -55,8 +60,7 @@ insert into prova_ante select 'antes', tentativas from public.evento_inbox_erros
  where evento_id = 'bbbbbbbb-0000-0000-0000-00000000f001';
 -- Resolve a causa: cadastra o SKU que faltava.
 insert into public.produtos (sku, nome, tenant_id)
-select 'SKU-E265-AINDA-NAO-EXISTE', 'Produto do item da OC', t.id
-  from public.tenants t order by t.created_at nulls last, t.id limit 1;
+select 'SKU-E265-AINDA-NAO-EXISTE', 'Produto do item da OC', 'e265e265-0000-0000-0000-000000000000'::uuid;
 
 select public.eventos_reprocessar_entrada('bbbbbbbb-0000-0000-0000-00000000f001');
 
@@ -88,7 +92,7 @@ select ok(6, 'reprocessar evento ja processado nao duplica lote nem tentativa',
 -- 7. Falha continua falhando depois da correcao (nao vira carimbo em falso).
 select public.eventos_receber(
   'bbbbbbbb-0000-0000-0000-00000000f002', 'compra.emitida', 'promo_supply', now(),
-  '{"supply_pedido_compra_id":"OC-E265-REPROC2"}'::jsonb,
+  '{"supply_pedido_compra_id":"OC-E265-REPROC2","singu_fornecedor_id":"forn-e265"}'::jsonb,
   '{"numero":"OC-E265-REPROC2","previsao_chegada":"2027-02-01",
     "itens":[{"quantidade":1,"sku":"SKU-E265-NAO-CADASTRADO"}]}'::jsonb);
 select public.eventos_reprocessar_entrada('bbbbbbbb-0000-0000-0000-00000000f002');
@@ -102,7 +106,7 @@ select ok(7, 'reprocessar com a causa ainda la: segue sem carimbo e soma tentati
 -- 8. Origem recusada continua recusada (a correcao nao afrouxa a porta).
 select public.eventos_receber(
   'bbbbbbbb-0000-0000-0000-00000000f003', 'compra.emitida', 'outro-sistema', now(),
-  '{}'::jsonb, '{"numero":"OC-X"}'::jsonb);
+  '{"singu_fornecedor_id":"forn-e265"}'::jsonb, '{"numero":"OC-X"}'::jsonb);
 select ok(8, 'origem nao aceita segue recusada',
   (select processado_em is null from public.evento_inbox
     where evento_id = 'bbbbbbbb-0000-0000-0000-00000000f003')
