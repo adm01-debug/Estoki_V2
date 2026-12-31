@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
 
     // supplierId nao tem coluna em lotes: o lote guarda o nome do fornecedor do produto
     // (mesma origem da tela de recebimento, produtos.fornecedor_principal).
-    const { lotNumber, productId, quantity, manufacturingDate, expirationDate } = v.data;
+    const { lotNumber, productId, quantity, manufacturingDate, expirationDate, ehTeste } = v.data;
 
     // O cliente carrega a sessao do chamador, entao a RLS de lotes decide o que pode
     // (insercao apenas para admin/supervisor) e o tenant vem do proprio usuario.
@@ -52,6 +52,8 @@ Deno.serve(async (req) => {
         data_fabricacao: manufacturingDate ?? null,
         data_validade: expirationDate ?? null,
         status: "aguardando",
+        // E314: lote de prova fica marcado e o dashboard ignora o saldo dele.
+        eh_teste: ehTeste === true,
       })
       .select()
       .single();
