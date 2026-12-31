@@ -76,7 +76,7 @@ class FeatureFlagsService {
             .from("feature_flags")
             .select("*")
             .eq("active", true)
-            .order("id")
+            .order("key")
             .range(de, ate) as never
       ).catch((error) => {
         if (import.meta.env.DEV) console.error("Failed to load feature flags:", error);
