@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { lerTodas } from "../_shared/paginar.ts";
 import { AlertStockLowSchema } from "../_shared/schemas.ts";
 
 /**
@@ -72,6 +73,20 @@ Deno.serve(async (req) => {
     ]);
     if (erroProdutos) throw erroProdutos;
 
+    // Um alerta aberto por produto: sem isto, cada rodada repetiria as linhas.
+    // `stock-movement` grava "active"; o default da coluna e "open".
+    const abertos = await lerTodas<{ product_id: string | null }>((de, ate) => {
+      const consulta = supabase
+        .from("stock_alerts")
+        .select("product_id")
+        .eq("type", "stock_low")
+        .in("status", ["open", "active"])
+        .order("id")
+        .range(de, ate);
+      return aut.tenantId ? consulta.eq("tenant_id", aut.tenantId) : consulta;
+    });
+    const jaAlertados = new Set(abertos.map((alerta) => alerta.product_id));
+
     const alertas = ((produtos ?? []) as {
       id: string;
       sku: string;
@@ -86,7 +101,7 @@ Deno.serve(async (req) => {
         const ponto = produto.ponto_pedido ?? 0;
         return { produto, atual, ponto };
       })
-      .filter((item) => item.atual <= item.ponto)
+      .filter((item) => item.atual <= item.ponto && !jaAlertados.has(item.produto.id))
       .map(({ produto, atual, ponto }) => ({
         product_id: produto.id,
         // Sob service_role o default `effective_tenant_id()` e nulo e a coluna e NOT NULL.
