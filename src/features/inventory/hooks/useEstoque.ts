@@ -7,7 +7,7 @@ import { logger } from "@/utils/logger";
 import { mensagemDeErro } from "@/lib/erroPermissao";
 import type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
-import { useTenantAtualId } from "@/contexts/TenantContext";
+import { useTenantAtualId, useFilialAtual } from "@/contexts/TenantContext";
 import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao };
@@ -19,6 +19,8 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
   // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
   // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
+  // E467: a lista de posicoes (e a ocupacao do dashboard) passa a ser a da filial escolhida.
+  const filialAtual = useFilialAtual();
   const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -67,8 +69,8 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
     error,
     refetch,
   } = useQuery<PosicaoEstoque[], Error>({
-    queryKey: ["estoque-posicoes"],
-    queryFn: () => inventoryService.getAll(),
+    queryKey: ["estoque-posicoes", filialAtual ?? "todas"],
+    queryFn: () => inventoryService.getAll(undefined, filialAtual),
     staleTime: 1000 * 60 * 2, // 2 minutes
     gcTime: 1000 * 60 * 10, // 10 minutes
   });
