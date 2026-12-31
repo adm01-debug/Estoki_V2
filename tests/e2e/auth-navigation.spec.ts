@@ -58,12 +58,16 @@ test.describe("Auth and Navigation Flow", () => {
     await injectSession(page);
 
     await page.goto("/inventory");
-    await expect(page).toHaveURL(/.*inventory/);
+    // expectAppAuthenticated (dentro de injectSession é só a semeadura) não roda aqui:
+    // a URL contendo "inventory" passava mesmo com a tela caida em /auth.
+    await expect(page).not.toHaveURL(/\/auth/);
+    await expect(page.locator("#login-email")).toHaveCount(0);
 
     // Refresh page
     await page.reload();
 
     // Should still be on the same page (session persisted)
-    await expect(page).toHaveURL(/.*inventory/);
+    await expect(page).not.toHaveURL(/\/auth/);
+    await expect(page.locator("#login-email")).toHaveCount(0);
   });
 });
