@@ -3,6 +3,11 @@
 -- RECUSA rodar se ja existe presente registrado: apagar as tabelas levaria junto o historico de
 -- quem ja recebeu presente, e esse historico nao se reconstroi. Para tirar a funcao do ar sem
 -- perder nada, use `update public.presentes_catalogo set ativo = false` — nao apague.
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- O BEGIN/COMMIT e o que faz a recusa valer: um RAISE dentro de DO aborta so o bloco, e sem
+-- transacao o psql segue e executa os DROP de baixo "avisando e apagando assim mesmo".
+begin;
+
 do $$
 begin
   if to_regclass('public.pedido_presentes') is not null
@@ -22,3 +27,5 @@ drop function if exists public.escolher_presente_do_pedido(uuid, integer);
 
 drop table if exists public.pedido_presentes;
 drop table if exists public.presentes_catalogo;
+
+commit;

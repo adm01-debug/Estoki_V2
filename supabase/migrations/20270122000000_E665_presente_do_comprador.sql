@@ -432,7 +432,10 @@ create trigger update_pedido_presentes_updated_at
 -- Sem DELETE: presente do catalogo se desativa (`ativo = false`), nunca se apaga — apagar levaria
 -- junto o historico de quem ja recebeu.
 grant select, insert, update on public.presentes_catalogo to authenticated;
-grant select, insert, update on public.pedido_presentes to authenticated;
+-- pedido_presentes: SO LEITURA para authenticated. A escrita passa obrigatoriamente pelas funcoes
+-- (reservar/separar/confirmar/cancelar), que e onde se desconta o saldo e se checa o papel. Com
+-- INSERT/UPDATE direto dava para gravar status 'enviado' na tabela sem baixar nada do estoque.
+grant select on public.pedido_presentes to authenticated;
 grant all on public.presentes_catalogo to service_role;
 grant all on public.pedido_presentes to service_role;
 
@@ -470,7 +473,7 @@ create policy presentes_catalogo_gestao_update on public.presentes_catalogo
     and (has_role(auth.uid(), 'admin'::app_role) or has_role(auth.uid(), 'supervisor'::app_role))
   );
 
--- Reserva: quem atende pedido le; operador registra; so supervisor/admin move status e confirma.
+-- Reserva: quem atende pedido le (operador, supervisor, admin). Escrever, so pelas funcoes abaixo.
 drop policy if exists pedido_presentes_tenant_select on public.pedido_presentes;
 create policy pedido_presentes_tenant_select on public.pedido_presentes
   for select to authenticated
@@ -483,29 +486,12 @@ create policy pedido_presentes_tenant_select on public.pedido_presentes
     )
   );
 
+-- Sem policy de INSERT/UPDATE: a escrita em pedido_presentes so acontece dentro das funcoes
+-- (security definer). Com policy, um operador podia gravar status 'enviado' direto na tabela,
+-- pulando a baixa de saldo e a checagem de papel que mora nas funcoes. Se sobraram policies de
+-- uma aplicacao anterior, derrubar aqui.
 drop policy if exists pedido_presentes_operador_insert on public.pedido_presentes;
-create policy pedido_presentes_operador_insert on public.pedido_presentes
-  for insert to authenticated
-  with check (
-    tenant_id = effective_tenant_id()
-    and (
-      has_role(auth.uid(), 'admin'::app_role)
-      or has_role(auth.uid(), 'supervisor'::app_role)
-      or has_role(auth.uid(), 'operador'::app_role)
-    )
-  );
-
 drop policy if exists pedido_presentes_gestao_update on public.pedido_presentes;
-create policy pedido_presentes_gestao_update on public.pedido_presentes
-  for update to authenticated
-  using (
-    tenant_id = effective_tenant_id()
-    and (has_role(auth.uid(), 'admin'::app_role) or has_role(auth.uid(), 'supervisor'::app_role))
-  )
-  with check (
-    tenant_id = effective_tenant_id()
-    and (has_role(auth.uid(), 'admin'::app_role) or has_role(auth.uid(), 'supervisor'::app_role))
-  );
 
 -- Sem login nao executa nada daqui. No Supabase o visitante recebe EXECUTE em funcao nova pelo
 -- padrao de PUBLIC, entao o revoke precisa ser de PUBLIC e de anon, e tem de vir antes do grant.
