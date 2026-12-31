@@ -104,6 +104,8 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.dashboard_agregados(integer, integer) FROM PUBLIC, anon;
 GRANT ALL ON FUNCTION public.dashboard_agregados(integer, integer) TO authenticated;
+GRANT ALL ON FUNCTION public.dashboard_agregados(integer, integer) TO service_role;
 
 commit;

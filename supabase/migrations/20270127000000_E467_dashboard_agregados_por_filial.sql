@@ -123,5 +123,11 @@ $$;
 -- atende as mesmas chamadas, com o terceiro valor default.
 DROP FUNCTION IF EXISTS public.dashboard_agregados(integer, integer);
 
+-- Funcao nova nasce com EXECUTE para anon (default privileges do baseline, linha 17565).
+-- A original nao tinha: `REVOKE ALL ... FROM PUBLIC` + GRANT so para authenticated e service_role
+-- (baseline, linhas 16030-16032). Fecha o mesmo contrato.
+REVOKE ALL ON FUNCTION public.dashboard_agregados(integer, integer, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.dashboard_agregados(integer, integer, uuid) TO authenticated, service_role;
+
 COMMENT ON FUNCTION public.dashboard_agregados(integer, integer, uuid) IS
   'E467: ocupacao, distribuicao e estoque parado do dashboard, limitados a uma filial quando p_filial e informada.';
