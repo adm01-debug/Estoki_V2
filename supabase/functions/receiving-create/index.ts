@@ -1,35 +1,11 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { corpoValidado, erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
-
-/**
- * O corpo vinha de `await req.json()` com asserção de tipo e só se checava presença:
- * `expected_quantity` aceitava negativo, `supplier_id` aceitava qualquer string e a
- * recusa saía como 400 solto, fora do envelope (que responde 422). `GenericPayloadSchema`
- * e `validateInput` estavam importados e nunca eram chamados.
- */
-const CreateReceivingSchema = z.object({
-  purchase_order_id: z.string().uuid().optional(),
-  supplier_id: z.string().uuid(),
-  warehouse_id: z.string().uuid(),
-  expected_date: z.string().min(1).max(40),
-  items: z
-    .array(
-      z.object({
-        product_id: z.string().uuid(),
-        expected_quantity: z.number().positive(),
-        unit_cost: z.number().nonnegative().optional(),
-        lot_number: z.string().max(80).optional(),
-        expiration_date: z.string().max(40).optional(),
-      }),
-    )
-    .min(1),
-  notes: z.string().max(2000).optional(),
-});
+import { corpoValidado, erroInterno, mensagemDeErro, naoEncontrado } from "../_shared/envelope.ts";
+import { escopoDeTenant } from "../_shared/escopo-tenant.ts";
+import { ReceivingCreateSchema } from "../_shared/schemas.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -45,27 +21,36 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const parsed = await corpoValidado(req, CreateReceivingSchema);
+    const parsed = await corpoValidado(req, ReceivingCreateSchema);
     if (!parsed.ok) return parsed.resposta;
-    const { purchase_order_id, supplier_id, warehouse_id, expected_date, items, notes } =
-      parsed.data;
+    const { purchase_order_id, supplier_id, expected_date, items, notes } = parsed.data;
+
+    // service_role ignora RLS e nao tem tenant de sessao: o recebimento nasce no tenant do
+    // fornecedor, que precisa ser o de quem pede.
+    const escopo = await escopoDeTenant(req);
+    if (escopo instanceof Response) return escopo;
+    let buscaFornecedor = supabase.from("suppliers").select("id, tenant_id").eq("id", supplier_id);
+    if (escopo) buscaFornecedor = buscaFornecedor.eq("tenant_id", escopo);
+    const { data: fornecedor, error: erroFornecedor } = await buscaFornecedor.maybeSingle();
+    if (erroFornecedor) throw erroFornecedor;
+    if (!fornecedor) return naoEncontrado(req, "Fornecedor não encontrado");
+    const tenant_id = fornecedor.tenant_id as string;
 
     // Gerar número do recebimento
     const receiptNumber = `REC-${Date.now()}-${
       Math.random().toString(36).substr(2, 6).toUpperCase()
     }`;
 
-    // Criar recebimento
+    // `receivings` nao tem fornecedor, armazem, previsao nem observacao, e o numero e
+    // `receiving_number`: gravar os nomes antigos falhava em toda chamada. O que nao tem
+    // coluna fica na trilha de auditoria.
     const { data: receiving, error: receivingError } = await supabase
       .from("receivings")
       .insert({
-        receipt_number: receiptNumber,
+        tenant_id,
+        receiving_number: receiptNumber,
         purchase_order_id,
-        supplier_id,
-        warehouse_id,
-        expected_date,
         status: "pending",
-        notes,
         created_at: new Date().toISOString(),
       })
       .select()
@@ -75,11 +60,11 @@ Deno.serve(async (req) => {
 
     // Criar itens do recebimento
     const receivingItems = items.map((item) => ({
+      tenant_id,
       receiving_id: receiving.id,
       product_id: item.product_id,
       expected_quantity: item.expected_quantity,
       received_quantity: 0,
-      unit_cost: item.unit_cost,
       lot_number: item.lot_number,
       expiration_date: item.expiration_date,
       status: "pending",
@@ -90,15 +75,23 @@ Deno.serve(async (req) => {
     if (itemsError) throw itemsError;
 
     // Log de auditoria
-    await supabase.from("audit_log").insert({
+    const { error: erroTrilha } = await supabase.from("audit_log").insert({
+      tenant_id,
       action: "receiving_created",
       entity_type: "receiving",
       entity_id: receiving.id,
-      details: { receipt_number: receiptNumber, items_count: items.length },
+      metadata: {
+        receiving_number: receiptNumber,
+        supplier_id,
+        expected_date,
+        items_count: items.length,
+        notes: notes ?? null,
+      },
     });
+    if (erroTrilha) console.error("[receiving-create] trilha de auditoria nao gravada", erroTrilha);
 
     return new Response(
-      JSON.stringify({ success: true, receiving, receipt_number: receiptNumber }),
+      JSON.stringify({ success: true, receiving, receiving_number: receiptNumber }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
