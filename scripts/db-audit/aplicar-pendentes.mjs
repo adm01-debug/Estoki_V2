@@ -2611,7 +2611,7 @@ const PENDENCIAS = [
   },
   {
     arquivo: "20261223121000_SEC_integration_logs_leitura_so_admin.sql",
-    nome: "integration_logs_leitura_admin",
+    nome: "integration_logs_leitura_so_admin",
     aplicado:
       "(select count(*) from pg_policies where schemaname = 'public' and tablename = 'integration_logs' " +
       "and policyname in ('integration_logs_escrita_do_tenant','integration_logs_update_do_tenant'," +
@@ -3665,7 +3665,8 @@ const LOTES_261227 = [
       "to_regprocedure('public.exigir_ramo_do_tratador(text)') is not null and " +
       "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%v_ret := public.registrar_pedido_formalizado%' and " +
       "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%perform public.exigir_ramo_do_tratador(''pedido formalizado'')%' and " +
-      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%|| public.registrar_ocorrencia_resolvida(%'",
+      "(coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%|| public.registrar_ocorrencia_resolvida(%' or " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%jsonb_typeof(v_ret) <> ''object''%')",
     // A 20270125000000 cria exigir_ramo_do_tratador e deixa o ramo do pedido com a mesma
     // chamada, entao com so ela no banco a prova daria verdadeiro sem esta migration.
     // A diferenca esta no ramo da ocorrencia: a 125 o deixa em v_ret; a 20270201 o
@@ -3738,7 +3739,7 @@ const LOTES_261227 = [
     // Trechos que SO a 131 escreve (o nome da funcao nao serve: outra versao reescreve a mesma funcao,
     // e a 20270120000000_E119 assinava `sincronizar_onda_separacao` sem nenhuma dessas provas).
     aplicado:
-      "coalesce(pg_get_functiondef(to_regprocedure('public.sincronizar_onda_separacao(uuid)')), '') like '%onda nao encontrada%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.sincronizar_onda_separacao(uuid)')), '') like '%Onda nao encontrada%' and " +
       "coalesce(pg_get_functiondef(to_regprocedure('public.log_audit_event(text,text,text,text,jsonb,jsonb,jsonb)')), '') like '%v_tenant%' and " +
       "coalesce(pg_get_functiondef(to_regprocedure('public.collect_challenge_reward(uuid)')), '') like '%d.tenant_id IS NOT DISTINCT FROM v_tenant%'",
     dependencias: [["public.profiles", "to_regclass('public.profiles') is not null"]],
@@ -4039,7 +4040,13 @@ async function main() {
     }
     const sql = fs.readFileSync(path.join(RAIZ, "supabase/migrations", p.arquivo), "utf8");
     // BEGIN/COMMIT explicitos: a migration inteira entra ou nao entra, inclusive as policies.
-    await chamarApi("/database/query", { method: "POST", body: JSON.stringify({ query: `BEGIN;\n${sql}\nCOMMIT;` }) });
+    // O `;` em linha propria fecha o ultimo comando quando o arquivo acaba em `$function$` sem ponto
+    // e virgula (a API junta COMMIT; na mesma linha anterior e o Postgres le `$function$COMMIT`).
+    // Um `;` a mais depois de `;`, de comentario ou de `COMMIT;` proprio nao faz mal.
+    await chamarApi("/database/query", {
+      method: "POST",
+      body: JSON.stringify({ query: `BEGIN;\n${sql}\n;\nCOMMIT;` }),
+    });
     const [versao] = p.arquivo.split("_");
     const registrado = await registrarLedger(versao, p.nome);
     console.log(`aplicado ${p.arquivo}${registrado ? "" : " (ledger nao registrado)"}`);
