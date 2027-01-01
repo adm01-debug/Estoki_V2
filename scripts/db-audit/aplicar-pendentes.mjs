@@ -3392,6 +3392,20 @@ const PENDENCIAS = [
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
     ],
   },
+  {
+    arquivo: "20270126000000_FIX_aviso_de_lote_chega_ao_operador.sql",
+    nome: "FIX_aviso_de_lote_chega_ao_operador",
+    // Prova da aplicacao: a funcao nova notificar_destinatarios_do_lote so existe depois de a migration
+    // rodar, e o corpo do gatilho notificacao_recebimento passa a referencia-la.
+    aplicado:
+      "to_regprocedure('public.notificar_destinatarios_do_lote(uuid,uuid,public.app_role[])') is not null and " +
+      "coalesce(pg_get_functiondef('public.trigger_notificacao_recebimento()'::regprocedure), '') like '%notificar_destinatarios_do_lote%'",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.notificacoes", "to_regclass('public.notificacoes') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+    ],
+  },
 ];
 
 /**
