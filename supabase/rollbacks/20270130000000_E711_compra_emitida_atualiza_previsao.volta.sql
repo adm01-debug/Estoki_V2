@@ -7,6 +7,11 @@
 -- continuam (sao da E265, nao se desfazem aqui).
 DROP FUNCTION IF EXISTS public.atualizar_previsao_chegada(uuid, date, text);
 
+-- O corpo reposto (E265) grava/le lotes.supply_pedido_item_id e lotes.singu_fornecedor_id;
+-- garante as duas colunas em qualquer banco que rode este rollback.
+ALTER TABLE public.lotes ADD COLUMN IF NOT EXISTS supply_pedido_item_id text;
+ALTER TABLE public.lotes ADD COLUMN IF NOT EXISTS singu_fornecedor_id text;
+
 CREATE OR REPLACE FUNCTION public.lote_previsto_de_compra_emitida(p_ids jsonb, p_dados jsonb)
 RETURNS integer
 LANGUAGE plpgsql
@@ -145,5 +150,5 @@ $fn$;
 COMMENT ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) IS
   'PR 3 da corrente compra→triagem: transforma compra.emitida v1 em um lote previsto por item (status aguardando). Item sem champions_item_id (compra de estoque) também vira lote, sem os ids do Champions.';
 
-REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) TO service_role;

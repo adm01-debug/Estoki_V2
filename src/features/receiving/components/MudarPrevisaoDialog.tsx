@@ -33,13 +33,16 @@ export function MudarPrevisaoDialog({ loteId, numeroLote, previsaoAtual, onFecha
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("vaiChegar.mudarPrevisao")}</DialogTitle>
-          <DialogDescription>{t("vaiChegar.mudarPrevisaoDescricao", { lote: numeroLote })}</DialogDescription>
+          <DialogDescription>
+            {t("vaiChegar.mudarPrevisaoDescricao", { lote: numeroLote })}
+          </DialogDescription>
         </DialogHeader>
         <form
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (pronto) mutate({ loteId, previsao, motivo: motivo.trim() }, { onSuccess: onFechar });
+            if (pronto)
+              mutate({ loteId, previsao, motivo: motivo.trim() }, { onSuccess: onFechar });
           }}
         >
           <div className="space-y-1.5">

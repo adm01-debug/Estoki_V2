@@ -30,6 +30,12 @@
 -- Nada muda em `processar_evento_recebido` nem no tratador; a funcao devolve o
 -- mesmo integer de antes (contrato da 20270109000000).
 
+-- A funcao abaixo grava `lotes.supply_pedido_item_id` e le `lotes.singu_fornecedor_id`.
+-- A primeira foi criada pela E265 (20270117000000), que esta fora de producao; a
+-- segunda ja existe. Garante as duas no banco que receber esta migration.
+ALTER TABLE public.lotes ADD COLUMN IF NOT EXISTS supply_pedido_item_id text;
+ALTER TABLE public.lotes ADD COLUMN IF NOT EXISTS singu_fornecedor_id text;
+
 CREATE OR REPLACE FUNCTION public.lote_previsto_de_compra_emitida(p_ids jsonb, p_dados jsonb)
 RETURNS integer
 LANGUAGE plpgsql
@@ -194,8 +200,8 @@ $fn$;
 COMMENT ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) IS
   'PR 3 da corrente compra→triagem: transforma compra.emitida v1 em um lote previsto por item (status aguardando). Item sem champions_item_id (compra de estoque) também vira lote, sem os ids do Champions.';
 
-REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) TO service_role;
 
 -- 2. Mudar a data pela tela (Coordenacao de Logistica) --------------------------------
 CREATE OR REPLACE FUNCTION public.atualizar_previsao_chegada(

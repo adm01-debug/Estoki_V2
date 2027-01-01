@@ -3406,6 +3406,21 @@ const PENDENCIAS = [
       ["public.user_roles", "to_regclass('public.user_roles') is not null"],
     ],
   },
+  {
+    arquivo: "20270129000000_FIX_saida_alimenta_giro_mensal.sql",
+    nome: "FIX_saida_alimenta_giro_mensal",
+    // Prova da aplicacao: o gatilho novo e a funcao que grava a saida no giro so existem depois da migration.
+    aplicado:
+      "exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace " +
+      "where n.nspname = 'public' and c.relname = 'rastreamento_historico' " +
+      "and t.tgname = 'trg_rastreamento_registrar_movimento' and not t.tgisinternal) and " +
+      "to_regprocedure('public.rastreamento_registrar_movimento()') is not null",
+    dependencias: [
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+      ["public.calcular_giro_mensal", "to_regprocedure('public.calcular_giro_mensal(uuid)') is not null"],
+    ],
+  },
 ];
 
 /**
