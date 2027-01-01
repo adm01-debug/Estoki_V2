@@ -181,6 +181,7 @@ export default function Etiquetas() {
       setQrUrl(null);
       return;
     }
+    let ativo = true;
     const gen = async () => {
       const item =
         fonte === "lotes"
@@ -192,9 +193,14 @@ export default function Etiquetas() {
         width: 300,
         margin: 1,
       });
-      setQrUrl(url);
+      if (ativo) setQrUrl(url);
     };
-    gen();
+    gen().catch(() => {
+      /* QR falhou: erro ja tratado na tela */
+    });
+    return () => {
+      ativo = false;
+    };
   }, [previewId, fonte, lotes, entregas]);
 
   const filteredLotes = useMemo(() => {
