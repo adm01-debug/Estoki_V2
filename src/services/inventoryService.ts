@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
+
 import type { PosicaoEstoque } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -9,10 +10,11 @@ type PosicaoInsert = Database["public"]["Tables"]["posicoes_estoque"]["Insert"];
 type PosicaoUpdate = Database["public"]["Tables"]["posicoes_estoque"]["Update"];
 
 export const inventoryService = {
-  async getAll(limit?: number): Promise<PosicaoEstoque[]> {
+  async getAll(limit?: number, filial?: string | null): Promise<PosicaoEstoque[]> {
     // Sem `limit` explicito a lista vinha cortada em 500 posicoes sem nenhum aviso na tela.
-    const consulta = (de: number, ate: number) =>
-      supabase
+    // E467: `filial` recorta a leitura — a RLS nao separa filial para quem e admin.
+    const consulta = (de: number, ate: number) => {
+      const base = supabase
         .from("posicoes_estoque")
         .select(
           `
@@ -31,6 +33,9 @@ export const inventoryService = {
         .order("codigo")
         .order("id")
         .range(de, ate);
+
+      return filial ? base.eq("warehouse_id", filial) : base;
+    };
 
     if (limit !== undefined) {
       const { data, error } = await consulta(0, Math.max(limit - 1, 0));

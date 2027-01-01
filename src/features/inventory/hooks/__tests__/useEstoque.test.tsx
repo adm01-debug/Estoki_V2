@@ -8,6 +8,11 @@ import { useEstoque } from "../useEstoque";
 const getAll = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/inventoryService", () => ({ inventoryService: { getAll } }));
+const filial = vi.hoisted(() => ({ atual: null as string | null }));
+vi.mock("@/contexts/TenantContext", () => ({
+  useFilialAtual: () => filial.atual,
+  useTenantAtualId: () => "tenant-1",
+}));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: vi.fn(), channel: vi.fn(), removeChannel: vi.fn(), removeAllChannels: vi.fn() },
 }));
@@ -32,6 +37,7 @@ function renderEstoque() {
 describe("useEstoque — ocupação por tipo de posição (E-153)", () => {
   beforeEach(() => {
     getAll.mockReset();
+    filial.atual = null;
   });
 
   it("calcula porta-paletes e boxes separadamente", async () => {
@@ -62,5 +68,24 @@ describe("useEstoque — ocupação por tipo de posição (E-153)", () => {
     expect(stats.taxaOcupacaoPortaPalete).toBe(0);
     expect(stats.taxaOcupacaoBox).toBe(0);
     expect(Number.isNaN(stats.taxaOcupacaoPortaPalete)).toBe(false);
+  });
+
+  it("pede ao servico as posicoes da filial escolhida (E467)", async () => {
+    filial.atual = "warehouse-2";
+    getAll.mockResolvedValue([posicao("pp1", "porta_palete", "livre")]);
+
+    const { result } = renderEstoque();
+    await waitFor(() => expect(result.current.getEstatisticas().total).toBe(1));
+
+    expect(getAll).toHaveBeenCalledWith(undefined, "warehouse-2");
+  });
+
+  it("sem filial escolhida pede todas (nenhum recorte)", async () => {
+    getAll.mockResolvedValue([posicao("pp1", "porta_palete", "livre")]);
+
+    const { result } = renderEstoque();
+    await waitFor(() => expect(result.current.getEstatisticas().total).toBe(1));
+
+    expect(getAll).toHaveBeenCalledWith(undefined, null);
   });
 });
