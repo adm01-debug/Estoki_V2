@@ -54,10 +54,10 @@ begin
     -- (orderService.ts:123). As outras cinco guardam registro e ficam com admin/supervisor.
     if t in ('order_items', 'romaneio_itens') then
       execute format(
-        'create policy e150_delete_papel on public.%I for delete using (has_role(auth.uid(), ''admin''::app_role) or has_role(auth.uid(), ''supervisor''::app_role) or has_role(auth.uid(), ''operador''::app_role))', t);
+        'create policy e150_delete_papel on public.%I for delete using (tenant_id = effective_tenant_id() and (has_role(auth.uid(), ''admin''::app_role) or has_role(auth.uid(), ''supervisor''::app_role) or has_role(auth.uid(), ''operador''::app_role)))', t);
     else
       execute format(
-        'create policy e150_delete_admin on public.%I for delete using (has_role(auth.uid(), ''admin''::app_role) or has_role(auth.uid(), ''supervisor''::app_role))', t);
+        'create policy e150_delete_admin on public.%I for delete using (tenant_id = effective_tenant_id() and (has_role(auth.uid(), ''admin''::app_role) or has_role(auth.uid(), ''supervisor''::app_role)))', t);
     end if;
   end loop;
 end $$;
