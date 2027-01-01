@@ -3653,6 +3653,17 @@ const LOTES_261227 = [
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
   {
+    arquivo: "20270130000000_E711_compra_emitida_atualiza_previsao.sql",
+    nome: "E711_compra_emitida_atualiza_previsao",
+    aplicado:
+      "to_regprocedure('public.atualizar_previsao_chegada(uuid,date,text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%AND l.status IN%'",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+    ],
+  },
+  {
     arquivo: "20270118000000_E293_fast_material_disponivel_na_triagem.sql",
     nome: "E293_fast_material_disponivel_na_triagem",
     aplicado: "exists(select 1 from public.evento_destinos where nome='fast')",
