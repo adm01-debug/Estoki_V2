@@ -14,6 +14,10 @@
 -- Rodar como postgres num banco de ensaio (nunca em producao).
 \set ON_ERROR_STOP on
 begin;
+-- O ensaio roda via socket sem claims JWT; auth.uid() le request.jwt.claims::jsonb
+-- e quebra com string vazia. Deixa um JSON valido de sessao como o PostgREST faria.
+select set_config('request.jwt.claims', '{}', false);
+
 do $$
 declare
   v_t1 uuid := gen_random_uuid();
@@ -55,7 +59,7 @@ begin
     (v_onda_t2, 'ONDA-B1', v_t2);
 
   -- 5) sem login
-  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, false);
   begin
     perform public.sincronizar_onda_separacao(v_onda_t1);
     raise exception 'CASO 5 onda: sem login conseguiu sincronizar';
@@ -68,7 +72,7 @@ begin
   end;
 
   -- 1) sem papel nenhum
-  perform set_config('request.jwt.claim.sub', v_nada::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_nada, 'role', 'authenticated')::text, false);
   begin
     perform public.sincronizar_onda_separacao(v_onda_t1);
     raise exception 'CASO 1 onda: sem papel conseguiu sincronizar';
@@ -81,7 +85,7 @@ begin
   end;
 
   -- 2) operador da propria empresa
-  perform set_config('request.jwt.claim.sub', v_op::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_op, 'role', 'authenticated')::text, false);
   v_status := public.sincronizar_onda_separacao(v_onda_t1);
   if v_status is null then raise exception 'CASO 2 onda: operador nao sincronizou'; end if;
   select count(*) into v_n from public.audit_log where user_id = v_op;
@@ -90,7 +94,7 @@ begin
   if v_n = 0 then raise exception 'CASO 2 trilha: operador nao gravou'; end if;
 
   -- 3) operador de OUTRA empresa nao mexe na onda da empresa A
-  perform set_config('request.jwt.claim.sub', v_outro::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_outro, 'role', 'authenticated')::text, false);
   begin
     perform public.sincronizar_onda_separacao(v_onda_t1);
     raise exception 'CASO 3 onda: operador de outra empresa sincronizou onda alheia';
@@ -110,12 +114,12 @@ begin
   end;
 
   -- 4) supervisor e admin
-  perform set_config('request.jwt.claim.sub', v_sup::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_sup, 'role', 'authenticated')::text, false);
   v_status := public.sincronizar_onda_separacao(v_onda_t1);
   if v_status is null then raise exception 'CASO 4 onda: supervisor nao sincronizou'; end if;
   perform public.log_audit_event('conferencia', 'teste');
 
-  perform set_config('request.jwt.claim.sub', v_adm::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, false);
   v_status := public.sincronizar_onda_separacao(v_onda_t2);
   raise exception 'CASO 4 onda: admin da empresa A sincronizou onda da empresa B';
 exception when insufficient_privilege then
@@ -137,7 +141,7 @@ begin
   insert into public.tenant_members (tenant_id, user_id, papel) values (v_t, v_adm, 'admin');
   insert into public.ondas_separacao (id, codigo, tenant_id) values (v_onda, 'ONDA-C1', v_t);
 
-  perform set_config('request.jwt.claim.sub', v_adm::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, false);
   v_status := public.sincronizar_onda_separacao(v_onda);
   if v_status is null then raise exception 'CASO 4b: admin da propria empresa nao sincronizou'; end if;
   perform public.log_audit_event('conferencia', 'teste');
