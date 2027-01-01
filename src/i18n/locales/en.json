@@ -1786,6 +1786,41 @@
     "colunaNome": "Name",
     "nomeLabel": "Key name"
   },
+  "movimentacaoVolume": {
+    "bipar": "Scan",
+    "bipePrimeiro": "Scan the volume code first.",
+    "codigo": "Label code",
+    "codigoPlaceholder": "VOL-XXXXXXXX-001",
+    "destino": "Destination sector",
+    "escolhaSetor": "Choose the sector",
+    "explain": "Read the label code to identify the volume. The destination is only saved with the code.",
+    "falhaBusca": "Could not look up the volume",
+    "falhaHistorico": "Could not load the history",
+    "falhaMover": "Could not move the volume",
+    "falhaSetores": "Could not load the sectors",
+    "heading": "Scan and move the volume",
+    "historico": "Volume history",
+    "metaDescription": "Move a volume between sectors by reading its label: nothing changes hands without a scan.",
+    "mover": "Move volume",
+    "movido": "Volume moved",
+    "naoEncontrado": "No volume with that code",
+    "observacoes": "Notes (optional)",
+    "quantidade": "Quantity",
+    "semHistorico": "This volume has not moved yet.",
+    "setorAtual": "Current sector",
+    "title": "Volume movement",
+    "volume": "Volume"
+  },
+  "presentes": {
+    "carregando": "Loading gifts...",
+    "foto": "photo",
+    "fotoDaSaida": "Proof of delivery photo (required)",
+    "fotoDaSaidaAjuda": "https://... of the photo of the packed gift",
+    "recebidos": "Gifts received",
+    "semPedido": "order",
+    "valorDoPedido": "Order amount (R$)",
+    "vazio": "This buyer has not received a gift yet."
+  },
   "wms": {
     "location": {
       "placeholder": "Select location...",
