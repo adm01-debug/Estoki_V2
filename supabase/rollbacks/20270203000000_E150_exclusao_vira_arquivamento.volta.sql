@@ -10,6 +10,7 @@ begin
   foreach t in array tabelas loop
     if to_regclass('public.' || t) is null then continue; end if;
     execute format('drop policy if exists e150_delete_admin on public.%I', t);
+    execute format('drop policy if exists e150_delete_papel on public.%I', t);
     execute format('drop policy if exists tenant_isolation_select on public.%I', t);
     execute format('drop policy if exists tenant_isolation_insert on public.%I', t);
     execute format('drop policy if exists tenant_isolation_update on public.%I', t);
