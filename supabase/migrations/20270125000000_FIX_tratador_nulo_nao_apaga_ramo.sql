@@ -51,6 +51,9 @@ DECLARE
   ];
   v_ped   text[] := array[
     v_alvo || chr(10) || '           || jsonb_build_object(''pedido'', public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados));',
+    -- Corpo que chega a esta migration depois da 20270121000000 (que troca o embrulho pelo || direto):
+    -- o ramo ja vem sem jsonb_build_object e o v_ret do pedido e o retorno inteiro da chamada.
+    v_alvo || chr(10) || '           || public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados);',
     v_alvo || chr(10) || '           || coalesce(jsonb_build_object(''pedido'', public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados)), ''{}''::jsonb);',
     v_alvo || chr(10) || '           || case when public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados) is null' || chr(10)
            || '                   then public.exigir_ramo_do_tratador(''pedido formalizado'')' || chr(10)
