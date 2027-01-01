@@ -107,19 +107,23 @@ export function useOperationalLive() {
           .select("id", { count: "exact", head: true })
           .gte("data_inicio", inicioDoDia)
           .eq("resultado", "aprovado"),
-        // Lotes por status
+        // Lotes por status. E314: `eh_teste=false` deixa o lote de prova (CONF-*) fora do KPI — a
+        // policy de SELECT de `lotes` nao filtra por isso.
         supabase
           .from("lotes")
           .select("id", { count: "exact", head: true })
-          .eq("status", "aguardando"),
+          .eq("status", "aguardando")
+          .eq("eh_teste", false),
         supabase
           .from("lotes")
           .select("id", { count: "exact", head: true })
-          .eq("status", "conferido"),
+          .eq("status", "conferido")
+          .eq("eh_teste", false),
         supabase
           .from("lotes")
           .select("id", { count: "exact", head: true })
-          .eq("status", "divergencia"),
+          .eq("status", "divergencia")
+          .eq("eh_teste", false),
         // Tarefas por status, na filial atual (sem filial resolvida conta todas, como antes).
         // ATENCAO: so `tarefas` entrou nesta PR. Os contadores de lotes e posicoes_estoque
         // acima continuam somando todas as filiais (etapas seguintes do mesmo cluster).

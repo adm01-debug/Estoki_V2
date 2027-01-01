@@ -66,6 +66,7 @@ Deno.serve(
       const { data: vencendo, error: erroLotes } = await supabase
         .from("lotes")
         .select("id, numero_lote, data_validade, quantidade_atual, produtos(sku, nome)")
+        .eq("eh_teste", false)
         .not("data_validade", "is", null)
         .lte("data_validade", em30dias)
         .gt("quantidade_atual", 0)

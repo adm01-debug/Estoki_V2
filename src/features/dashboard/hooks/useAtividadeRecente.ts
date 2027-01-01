@@ -90,6 +90,7 @@ export function useAtividadeRecente(limit: number = 10) {
         .from("lotes")
         .select("id, numero_lote, updated_at, status")
         .eq("status", "divergencia")
+        .eq("eh_teste", false)
         .order("updated_at", { ascending: false })
         .limit(5);
 
@@ -147,6 +148,7 @@ export function useAtividadeRecente(limit: number = 10) {
         .from("lotes")
         .select("id, numero_lote, updated_at, status, nf_entrada")
         .in("status", ["recebido", "conferido"])
+        .eq("eh_teste", false)
         .order("updated_at", { ascending: false })
         .limit(5);
 

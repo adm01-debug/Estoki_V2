@@ -33,6 +33,7 @@ export function useFEFO(produtoId?: string, estrategia?: EstrategiaConsumo) {
           .from("lotes")
           .select("id, numero_lote, data_validade, data_recebimento, quantidade_atual, produto_id")
           .eq("produto_id", produtoId!)
+          .eq("eh_teste", false)
           .gt("quantidade_atual", 0)
           .order("data_validade", { ascending: true, nullsFirst: false })
           .order("id")

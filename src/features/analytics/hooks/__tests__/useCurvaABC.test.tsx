@@ -174,6 +174,23 @@ describe("useCurvaABC", () => {
     expect(result.current.getEstatisticas().produtosA).toBe(201);
   });
 
+  it("nao soma lote de prova (CONF-*) no estoque nem no valor da curva ABC", async () => {
+    // E314: a policy de SELECT de `lotes` nao filtra `eh_teste`; se o hook somar o lote de prova,
+    // ele infla quantidade_estoque e valor_total e grava classe errada em produtos.curva_abc.
+    banco.produtos = [produto("PESADO", 1, 10), produto("GIRO", 100, 0)];
+    banco.lotes = [
+      { produto_id: "PESADO", quantidade_atual: 100, eh_teste: false },
+      { produto_id: "PESADO", quantidade_atual: 999, eh_teste: true },
+    ];
+
+    const { result } = renderCurvaABC();
+    await waitFor(() => expect(result.current.produtos).toHaveLength(2));
+
+    const pesado = result.current.produtos.find((p) => p.sku === "PESADO")!;
+    expect(pesado.quantidade_estoque).toBe(100);
+    expect(pesado.valor_total).toBe(1000);
+  });
+
   it("grava quem esta com curva_abc NULL no banco e classifica como C", async () => {
     // `categoria` nao coalesce NULL para "C": senao este produto nunca entraria no UPDATE e o
     // toast diria "nenhum produto mudou de classe" com a coluna vazia no banco.

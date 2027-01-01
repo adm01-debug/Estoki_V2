@@ -75,6 +75,7 @@ export async function calcularMetricasPorFornecedor(): Promise<MetricasFornecedo
       .select(
         "id, fornecedor, quantidade_inicial, status, created_at, data_recebimento, previsao_chegada"
       )
+      .eq("eh_teste", false)
       .not("fornecedor", "is", null)
       .order("id")
       .range(de, ate)

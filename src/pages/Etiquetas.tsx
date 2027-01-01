@@ -55,6 +55,7 @@ async function fetchLotesList(): Promise<LoteItem[]> {
     .select(
       "id, numero_lote, produto_id, quantidade_atual, fornecedor, data_recebimento, nf_entrada, produtos(nome, sku)"
     )
+    .eq("eh_teste", false)
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw error;
