@@ -209,11 +209,9 @@ select ok(16, 'usuario sem papel nao muda a data (banco recusa)',
 
 -- 17. Lote ja recebido nao muda de data pela tela.
 select pg_temp.como('e7110000-0000-0000-0000-000000000001', 'e7110000-0000-0000-0000-0000000000a1');
-select 'DEBUG17=' || coalesce((select pg_temp.recusa((select id from public.lotes where supply_pedido_compra_id = 'E711-OC-2' and champions_item_id = 'I21'),
-                         date '2027-02-15', 'ja chegou')), '<NULL>');
 select ok(17, 'lote ja recebido nao muda de data pela tela',
   (select pg_temp.recusa((select id from public.lotes where supply_pedido_compra_id = 'E711-OC-2' and champions_item_id = 'I21'),
-                         date '2027-02-15', 'ja chegou')) like '%j? chegou%');
+                         date '2027-02-15', 'ja chegou')) like '%já chegou%');
 
 -- 18. Compra de estoque (item sem id do Champions, E265) tambem entra na lista com data.
 select public.eventos_receber('e7110000-0000-0000-0000-0000e7110008', 'compra.emitida', 'promo_supply', now(),
@@ -233,10 +231,13 @@ select ok(19, 'reenvio da compra de estoque atualiza a mesma linha (sem duplicar
   (select count(*) = 1 from public.lotes where supply_pedido_compra_id = 'E711-OC-ESTOQUE')
   and (select previsao_chegada = date '2027-04-12' from public.lotes where supply_pedido_compra_id = 'E711-OC-ESTOQUE'));
 
--- 20. Sem permissao de leitura: a RLS esconde o lote do tenant B para quem e do A.
-reset request.jwt.claims;
+-- 20. Outra unidade: a RLS esconde o lote do A para quem esta logado no B.
+-- O psql roda como postgres (superusuario, ignora RLS); aqui a consulta roda
+-- como o papel authenticated, que e o papel do usuario logado no sistema.
+begin;
 select pg_temp.como('e7110000-0000-0000-0000-000000000001', 'e7110000-0000-0000-0000-0000000000b2');
-select ok(20, 'lote do outro tenant nao aparece para o usuario do A',
+set local role authenticated;
+select ok(20, 'lote do outro tenant nao aparece para o usuario do B',
   (select count(*) = 0 from public.lotes where supply_pedido_compra_id = 'E711-OC-ESTOQUE'));
-
+commit;
 reset request.jwt.claims;
