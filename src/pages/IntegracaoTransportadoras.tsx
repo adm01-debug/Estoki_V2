@@ -319,7 +319,6 @@ export default function IntegracaoTransportadoras() {
             ))
           )}
         </TabsContent>
-
       </Tabs>
 
       {/* Tracking Results */}
