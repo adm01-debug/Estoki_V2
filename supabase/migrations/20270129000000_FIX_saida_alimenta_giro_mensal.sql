@@ -69,3 +69,27 @@ CREATE TRIGGER trg_rastreamento_registrar_movimento
 
 -- So o gatilho chama. O padrao do banco da a EXECUTE a anon em toda funcao nova.
 REVOKE ALL ON FUNCTION public.rastreamento_registrar_movimento() FROM PUBLIC, anon, authenticated;
+
+-- Os codigos que o banco grava sao `separacao` e `saida_transporte`; a lista antiga tinha rotulos
+-- em ingles e um `saida` que nunca foi gravado, entao o giro saia sempre vazio. Os rotulos antigos
+-- continuam na lista para nao perder historico importado.
+CREATE OR REPLACE FUNCTION public.calcular_giro_mensal(p_tenant_id uuid DEFAULT public.effective_tenant_id())
+RETURNS TABLE (produto_id uuid, giro integer)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT sm.product_id,
+         sum(sm.quantity)::integer AS giro
+    FROM public.stock_movements sm
+   WHERE sm.tenant_id = p_tenant_id
+     AND sm.product_id IS NOT NULL
+     AND sm.type IN ('separacao', 'saida_transporte',
+                     'saida', 'saída', 'exit', 'out', 'venda', 'consumo', 'perda', 'transferencia_saida')
+     AND sm.created_at >= (now() - interval '30 days')
+   GROUP BY sm.product_id
+$$;
+
+COMMENT ON FUNCTION public.calcular_giro_mensal(uuid) IS
+  'ABC-1: quantidade que saiu de cada produto nos ultimos 30 dias. Alimenta produtos.giro_mensal.';
