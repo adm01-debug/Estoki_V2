@@ -30,6 +30,12 @@
 -- Nada muda em `processar_evento_recebido` nem no tratador; a funcao devolve o
 -- mesmo integer de antes (contrato da 20270109000000).
 
+-- A funcao abaixo grava `lotes.supply_pedido_item_id` e le `lotes.singu_fornecedor_id`.
+-- A primeira foi criada pela E265 (20270117000000), que esta fora de producao; a
+-- segunda ja existe. Garante as duas no banco que receber esta migration.
+ALTER TABLE public.lotes ADD COLUMN IF NOT EXISTS supply_pedido_item_id text;
+ALTER TABLE public.lotes ADD COLUMN IF NOT EXISTS singu_fornecedor_id text;
+
 CREATE OR REPLACE FUNCTION public.lote_previsto_de_compra_emitida(p_ids jsonb, p_dados jsonb)
 RETURNS integer
 LANGUAGE plpgsql
