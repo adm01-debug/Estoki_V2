@@ -80,8 +80,7 @@ test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao"
     win.__rpcMoverStatusChamada = [];
     const original = window.fetch.bind(window);
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url =
-        typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       if (/\/rest\/v1\/rpc\/mover_status_devolucao/.test(url)) {
         win.__rpcMoverStatusChamada!.push(typeof init?.body === "string" ? init.body : "");
         return new Response(JSON.stringify(recusa), {
