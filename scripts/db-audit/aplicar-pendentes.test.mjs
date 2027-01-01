@@ -490,6 +490,9 @@ test("os quatro finais de arquivo entram no Postgres com o envelope do script", 
   const psql = process.env.PSQL_BINARIO || "psql";
   const temPsql = await new Promise((ok) => execFile(psql, ["--version"], (erro) => ok(!erro)));
   if (!temPsql) return t.skip("sem psql local: rode com o descartavel (veja APLICAR-BANCO.md)");
+  // CI sem Postgres (Contratos da automacao local) nao tem servidor: o ensaio real e o 10, que
+  // roda com PGHOST apontando para o descartavel.
+  if (!process.env.PGHOST) return t.skip("sem PGHOST: rode com o descartavel (veja APLICAR-BANCO.md)");
 
   const finais = {
     // A 20270111000000 e a 20270201000000 terminam assim: sem `;` depois do fechamento da funcao.
@@ -524,6 +527,7 @@ test("arquivo com erro de verdade continua falhando e nao deixa nada pela metade
   const psql = process.env.PSQL_BINARIO || "psql";
   const temPsql = await new Promise((ok) => execFile(psql, ["--version"], (erro) => ok(!erro)));
   if (!temPsql) return t.skip("sem psql local: rode com o descartavel (veja APLICAR-BANCO.md)");
+  if (!process.env.PGHOST) return t.skip("sem PGHOST: rode com o descartavel (veja APLICAR-BANCO.md)");
 
   const quebrado =
     `create or replace function public.teste_envelope_meio() returns int language sql as $function$ select 1 $function$;\n` +
