@@ -183,10 +183,7 @@ async function calcularCurvaABC(filial: string | null): Promise<ResultadoCurvaAB
           .eq("lotes.warehouse_id", filial)
       : supabase.from("rastreamento_historico").select("produto_id, quantidade, tipo_evento");
 
-    return consulta
-      .gte("created_at", trintaDiasAtras.toISOString())
-      .order("id")
-      .range(de, ate);
+    return consulta.gte("created_at", trintaDiasAtras.toISOString()).order("id").range(de, ate);
   });
 
   const produtosData = produtosPg.linhas;
