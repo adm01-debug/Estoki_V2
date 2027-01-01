@@ -144,6 +144,7 @@ export default function Etiquetas() {
   });
 
   const lotes = lotesQuery.data ?? [];
+  console.log("DBG_STATE", "dataLen", (lotesQuery.data || []).length, "status", lotesQuery.status, "loading", lotesQuery.isLoading, "err", lotesQuery.error ? "SIM:" + String((lotesQuery.error as any)?.message || lotesQuery.error).slice(0, 100) : "nao", JSON.stringify(lotesQuery.data || []).slice(0, 120));
   const entregas = entregasQuery.data ?? [];
   const loading = lotesQuery.isLoading || entregasQuery.isLoading;
   const erroCarregamento = fonte === "lotes" ? lotesQuery.isError : entregasQuery.isError;
@@ -181,6 +182,7 @@ export default function Etiquetas() {
       setQrUrl(null);
       return;
     }
+    let ativo = true;
     const gen = async () => {
       const item =
         fonte === "lotes"
@@ -192,9 +194,14 @@ export default function Etiquetas() {
         width: 300,
         margin: 1,
       });
-      setQrUrl(url);
+      if (ativo) setQrUrl(url);
     };
-    gen();
+    gen().catch(() => {
+      /* QR falhou: erro ja tratado na tela */
+    });
+    return () => {
+      ativo = false;
+    };
   }, [previewId, fonte, lotes, entregas]);
 
   const filteredLotes = useMemo(() => {
