@@ -29,6 +29,7 @@
 --
 -- Nada muda em `processar_evento_recebido` nem no tratador; a funcao devolve o
 -- mesmo integer de antes (contrato da 20270109000000).
+
 CREATE OR REPLACE FUNCTION public.lote_previsto_de_compra_emitida(p_ids jsonb, p_dados jsonb)
 RETURNS integer
 LANGUAGE plpgsql
@@ -47,6 +48,8 @@ DECLARE
   v_ord        bigint;
   v_item_id    text;
   v_pedido_id  text;
+  v_supply_item text;
+  n_al         integer := 0;
   v_sku        text;
   v_qtd_txt    text;
   v_qtd        integer;
@@ -57,7 +60,6 @@ DECLARE
   v_novo       uuid;
   v_lote       text;
   n            integer := 0;
-  n_al         integer := 0;
 BEGIN
   IF v_oc IS NULL THEN
     RAISE EXCEPTION 'compra.emitida sem ids.supply_pedido_compra_id';
@@ -69,7 +71,6 @@ BEGIN
     RAISE EXCEPTION 'compra.emitida da OC % sem ids.singu_fornecedor_id', v_oc;
   END IF;
 
-  -- Duas entregas da mesma OC ao mesmo tempo não disputam o mesmo lote.
   PERFORM pg_advisory_xact_lock(hashtextextended('compra.emitida:' || v_oc, 0));
 
   v_fornecedor := COALESCE(
@@ -77,8 +78,6 @@ BEGIN
     CASE WHEN jsonb_typeof(v_dados -> 'fornecedor') = 'string' THEN v_dados ->> 'fornecedor' END
   );
 
-  -- Um lote por item (N2). Sem `itens`, o evento inteiro é um item só: os ids vêm
-  -- de `ids` e a quantidade/SKU de `dados`.
   IF jsonb_typeof(v_dados -> 'itens') = 'array' AND jsonb_array_length(v_dados -> 'itens') > 0 THEN
     v_itens := v_dados -> 'itens';
   ELSE
@@ -93,11 +92,12 @@ BEGIN
                           nullif(btrim(v_ids ->> 'champions_item_id'), ''));
     v_pedido_id := COALESCE(nullif(btrim(v_item ->> 'champions_pedido_id'), ''),
                             nullif(btrim(v_ids ->> 'champions_pedido_id'), ''));
-    IF v_item_id IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % sem champions_item_id', v_numero, v_ord;
-    END IF;
-    IF v_pedido_id IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % sem champions_pedido_id', v_numero, v_ord;
+    v_supply_item := COALESCE(nullif(btrim(v_item ->> 'supply_pedido_item_id'), ''),
+                              nullif(btrim(v_ids ->> 'supply_pedido_item_id'), ''));
+
+    -- Item do Champions: o pedido é obrigatório, é ele que liga a peça ao cliente.
+    IF v_item_id IS NOT NULL AND v_pedido_id IS NULL THEN
+      RAISE EXCEPTION 'OC %: item % do Champions % sem champions_pedido_id', v_numero, v_ord, v_item_id;
     END IF;
 
     v_qtd_txt := v_item ->> 'quantidade';
@@ -110,7 +110,12 @@ BEGIN
     v_prev_txt := COALESCE(nullif(btrim(v_item ->> 'previsao_chegada'), ''),
                            nullif(btrim(v_dados ->> 'previsao_chegada'), ''));
     BEGIN
-      v_previsao := (v_prev_txt::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date;
+      -- Data pura (2027-01-10) e dia exato; timestamptz com hora/fuso vira o dia de Sao Paulo.
+      IF v_prev_txt ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN
+        v_previsao := v_prev_txt::date;
+      ELSE
+        v_previsao := (v_prev_txt::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date;
+      END IF;
     EXCEPTION WHEN others THEN
       RAISE EXCEPTION 'OC %: previsao_chegada inválida: %', v_numero, COALESCE(v_prev_txt, '(vazia)');
     END;
@@ -121,7 +126,7 @@ BEGIN
     v_sku := COALESCE(nullif(btrim(v_item ->> 'sku'), ''), nullif(btrim(v_item ->> 'produto_sku'), ''),
                       nullif(btrim(v_item ->> 'codigo'), ''), nullif(btrim(v_item ->> 'produto_codigo'), ''));
     IF v_sku IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % (champions_item_id %) sem SKU do produto', v_numero, v_ord, v_item_id;
+      RAISE EXCEPTION 'OC %: item % (%) sem SKU do produto', v_numero, v_ord, COALESCE(v_item_id, 'sem id do Champions');
     END IF;
     SELECT count(*) INTO v_achados FROM public.produtos p WHERE p.sku = v_sku;
     IF v_achados = 0 THEN
@@ -131,50 +136,52 @@ BEGIN
     END IF;
     SELECT p.id, p.tenant_id INTO v_produto FROM public.produtos p WHERE p.sku = v_sku;
 
-    -- E711: já existe (reenvio da mesma OC). Data, quantidade ou número de OC que
-    -- mudaram no Supply têm de chegar ao lote enquanto ele é previsão; depois de
-    -- recebido, data de compra não mexe mais em lote físico.
+    v_lote := left(format('OC-%s-%s', regexp_replace(v_numero, '^OC-?', '', 'i'), v_ord), 100);
+
+    -- E711: j? existe (reenvio da mesma OC). Data, quantidade ou n?mero de OC que
+    -- mudaram no Supply t?m de chegar ao lote enquanto ele ? previs?o; depois de
+    -- recebido, data de compra n?o mexe mais em lote f?sico.
     IF EXISTS (
       SELECT 1 FROM public.lotes l
        WHERE l.supply_pedido_compra_id = v_oc
-         AND l.champions_item_id = v_item_id
          AND l.produto_id = v_produto.id
+         AND COALESCE(l.champions_item_id, l.supply_pedido_item_id, l.numero_lote)
+             = COALESCE(v_item_id, v_supply_item, v_lote)
     ) THEN
       UPDATE public.lotes l
          SET previsao_chegada  = v_previsao,
              quantidade_pedida = v_qtd,
              pedido_compra     = v_numero,
              fornecedor        = COALESCE(v_fornecedor, l.fornecedor),
-             champions_pedido_id = v_pedido_id,
-             singu_fornecedor_id = v_singu,
+             champions_pedido_id = COALESCE(v_pedido_id, l.champions_pedido_id),
+             singu_fornecedor_id = COALESCE(v_singu, l.singu_fornecedor_id),
              updated_at        = now()
        WHERE l.supply_pedido_compra_id = v_oc
-         AND l.champions_item_id = v_item_id
          AND l.produto_id = v_produto.id
+         AND COALESCE(l.champions_item_id, l.supply_pedido_item_id, l.numero_lote)
+             = COALESCE(v_item_id, v_supply_item, v_lote)
          AND l.status IN ('aguardando', 'em_transito');
-      n_al := n_al + 1;
+      IF FOUND THEN
+        n_al := n_al + 1;
+      END IF;
       CONTINUE;
     END IF;
 
-    -- Nome do lote previsto: OC-<número>-<posição do item>, sem repetir o prefixo
-    -- quando o número do Supply já começa com "OC".
-    v_lote := left(format('OC-%s-%s', regexp_replace(v_numero, '^OC-?', '', 'i'), v_ord), 100);
     v_novo := NULL;
     INSERT INTO public.lotes (
       produto_id, tenant_id, numero_lote, status, quantidade_inicial, quantidade_atual,
       quantidade_pedida, previsao_chegada, pedido_compra, fornecedor,
-      supply_pedido_compra_id, champions_pedido_id, champions_item_id, singu_fornecedor_id
+      supply_pedido_compra_id, champions_pedido_id, champions_item_id,
+      singu_fornecedor_id, supply_pedido_item_id
     ) VALUES (
       v_produto.id, v_produto.tenant_id, v_lote, 'aguardando', 0, 0,
       v_qtd, v_previsao, v_numero, v_fornecedor,
-      v_oc, v_pedido_id, v_item_id, v_singu
+      v_oc, v_pedido_id, v_item_id, v_singu, v_supply_item
     )
     ON CONFLICT DO NOTHING
     RETURNING id INTO v_novo;
 
     IF v_novo IS NULL THEN
-      -- Bateu em outra trava (ex.: número de lote já usado por outro lote do mesmo
-      -- produto): não engolir em silêncio.
       RAISE EXCEPTION 'OC %: lote % do produto % já existe e não é deste item', v_numero, v_lote, v_sku;
     END IF;
     n := n + 1;
@@ -184,16 +191,13 @@ BEGIN
 END
 $fn$;
 
-
 COMMENT ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) IS
-  'PR 3 da corrente compra→triagem + E711: compra.emitida v1 vira lote previsto por item (status aguardando) e o reenvio da mesma OC atualiza a previsao de chegada enquanto o lote nao chegou.';
+  'PR 3 da corrente compra→triagem: transforma compra.emitida v1 em um lote previsto por item (status aguardando). Item sem champions_item_id (compra de estoque) também vira lote, sem os ids do Champions.';
 
-REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) TO authenticated, service_role;
 
 -- 2. Mudar a data pela tela (Coordenacao de Logistica) --------------------------------
--- Devolve {"resultado":"atualizada","de","para"} ou {"resultado":"sem_mudanca"}.
--- O motivo e obrigatorio: quem muda prazo de compra com o fornecedor tem de dizer
--- por que, e o historico guarda o de/para para a auditoria da doca.
 CREATE OR REPLACE FUNCTION public.atualizar_previsao_chegada(
   p_lote_id uuid,
   p_previsao date,

@@ -1,8 +1,10 @@
 -- Volta a E711 ao estado anterior: a funcao do lote previsto deixa de atualizar no
--- reenvio e some a mudanca manual de previsao.
+-- reenvio (volta a pular lote ja existente) e some a mudanca manual de previsao.
 --
--- A versao anterior do corpo fica em 20261221100000_INTEG_lote_previsto_compra_emitida.sql
--- (bloco da funcao lote_previsto_de_compra_emitida).
+-- O corpo reposto e o da versao vigente na main
+-- (20270117000000_E265_compra_sem_champions_e_triagem_por_lote.sql), com comentario e grants.
+-- O indice unico lotes_compra_item_produto_uidx e a coluna lotes.supply_pedido_item_id
+-- continuam (sao da E265, nao se desfazem aqui).
 DROP FUNCTION IF EXISTS public.atualizar_previsao_chegada(uuid, date, text);
 
 CREATE OR REPLACE FUNCTION public.lote_previsto_de_compra_emitida(p_ids jsonb, p_dados jsonb)
@@ -23,6 +25,7 @@ DECLARE
   v_ord        bigint;
   v_item_id    text;
   v_pedido_id  text;
+  v_supply_item text;
   v_sku        text;
   v_qtd_txt    text;
   v_qtd        integer;
@@ -65,11 +68,12 @@ BEGIN
                           nullif(btrim(v_ids ->> 'champions_item_id'), ''));
     v_pedido_id := COALESCE(nullif(btrim(v_item ->> 'champions_pedido_id'), ''),
                             nullif(btrim(v_ids ->> 'champions_pedido_id'), ''));
-    IF v_item_id IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % sem champions_item_id', v_numero, v_ord;
-    END IF;
-    IF v_pedido_id IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % sem champions_pedido_id', v_numero, v_ord;
+    v_supply_item := COALESCE(nullif(btrim(v_item ->> 'supply_pedido_item_id'), ''),
+                              nullif(btrim(v_ids ->> 'supply_pedido_item_id'), ''));
+
+    -- Item do Champions: o pedido é obrigatório, é ele que liga a peça ao cliente.
+    IF v_item_id IS NOT NULL AND v_pedido_id IS NULL THEN
+      RAISE EXCEPTION 'OC %: item % do Champions % sem champions_pedido_id', v_numero, v_ord, v_item_id;
     END IF;
 
     v_qtd_txt := v_item ->> 'quantidade';
@@ -93,7 +97,7 @@ BEGIN
     v_sku := COALESCE(nullif(btrim(v_item ->> 'sku'), ''), nullif(btrim(v_item ->> 'produto_sku'), ''),
                       nullif(btrim(v_item ->> 'codigo'), ''), nullif(btrim(v_item ->> 'produto_codigo'), ''));
     IF v_sku IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % (champions_item_id %) sem SKU do produto', v_numero, v_ord, v_item_id;
+      RAISE EXCEPTION 'OC %: item % (%) sem SKU do produto', v_numero, v_ord, COALESCE(v_item_id, 'sem id do Champions');
     END IF;
     SELECT count(*) INTO v_achados FROM public.produtos p WHERE p.sku = v_sku;
     IF v_achados = 0 THEN
@@ -103,23 +107,27 @@ BEGIN
     END IF;
     SELECT p.id, p.tenant_id INTO v_produto FROM public.produtos p WHERE p.sku = v_sku;
 
+    v_lote := left(format('OC-%s-%s', regexp_replace(v_numero, '^OC-?', '', 'i'), v_ord), 100);
+
+    -- Já existe (reenvio da mesma OC): nada a fazer para este item.
     CONTINUE WHEN EXISTS (
       SELECT 1 FROM public.lotes l
        WHERE l.supply_pedido_compra_id = v_oc
-         AND l.champions_item_id = v_item_id
          AND l.produto_id = v_produto.id
+         AND COALESCE(l.champions_item_id, l.supply_pedido_item_id, l.numero_lote)
+             = COALESCE(v_item_id, v_supply_item, v_lote)
     );
 
-    v_lote := left(format('OC-%s-%s', regexp_replace(v_numero, '^OC-?', '', 'i'), v_ord), 100);
     v_novo := NULL;
     INSERT INTO public.lotes (
       produto_id, tenant_id, numero_lote, status, quantidade_inicial, quantidade_atual,
       quantidade_pedida, previsao_chegada, pedido_compra, fornecedor,
-      supply_pedido_compra_id, champions_pedido_id, champions_item_id, singu_fornecedor_id
+      supply_pedido_compra_id, champions_pedido_id, champions_item_id,
+      singu_fornecedor_id, supply_pedido_item_id
     ) VALUES (
       v_produto.id, v_produto.tenant_id, v_lote, 'aguardando', 0, 0,
       v_qtd, v_previsao, v_numero, v_fornecedor,
-      v_oc, v_pedido_id, v_item_id, v_singu
+      v_oc, v_pedido_id, v_item_id, v_singu, v_supply_item
     )
     ON CONFLICT DO NOTHING
     RETURNING id INTO v_novo;
@@ -134,4 +142,8 @@ BEGIN
 END
 $fn$;
 
-REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM PUBLIC, anon, authenticated;
+COMMENT ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) IS
+  'PR 3 da corrente compra→triagem: transforma compra.emitida v1 em um lote previsto por item (status aguardando). Item sem champions_item_id (compra de estoque) também vira lote, sem os ids do Champions.';
+
+REVOKE ALL ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.lote_previsto_de_compra_emitida(jsonb, jsonb) TO authenticated, service_role;
