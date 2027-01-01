@@ -491,6 +491,7 @@ async function expiryReport(supabase: Cliente, params: Parametros) {
     .select(
       "id, numero_lote, data_validade, quantidade_atual, produto_id, fornecedor, status",
     )
+    .eq("eh_teste", false)
     .not("data_validade", "is", null)
     .gt("quantidade_atual", 0)
     .lte("data_validade", limite.toISOString().slice(0, 10))

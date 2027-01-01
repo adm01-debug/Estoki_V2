@@ -4,6 +4,7 @@ import { Decimal } from "decimal.js";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { loteDeProva } from "@/lib/contagemDoLote";
 
 export type ClassificacaoABC = "A" | "B" | "C";
 
@@ -160,8 +161,14 @@ async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
       .range(de, ate)
   );
 
+  // E314: lote de prova (CONF-*) nao e estoque; somar `quantidade_atual` dele inflava quantidade e
+  // valor_total do produto na curva gravada em produtos.curva_abc.
   const lotesPg = await buscarPaginado((de, ate) =>
-    supabase.from("lotes").select("produto_id, quantidade_atual").order("id").range(de, ate)
+    supabase
+      .from("lotes")
+      .select("produto_id, quantidade_atual, eh_teste")
+      .order("id")
+      .range(de, ate)
   );
 
   const trintaDiasAtras = new Date();
@@ -193,7 +200,7 @@ async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
 
   const quantidadePorProduto: Record<string, number> = {};
   (lotesData || []).forEach((lote) => {
-    if (lote.produto_id) {
+    if (lote.produto_id && !loteDeProva(lote)) {
       quantidadePorProduto[lote.produto_id] =
         (quantidadePorProduto[lote.produto_id] || 0) + (lote.quantidade_atual || 0);
     }

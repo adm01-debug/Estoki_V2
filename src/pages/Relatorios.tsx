@@ -369,7 +369,8 @@ export default function RelatoriosPage() {
           .select("id", { count: "exact", head: true })
           .gt("quantidade_atual", 0)
           .not("data_validade", "is", null)
-          .lte("data_validade", em30dias),
+          .lte("data_validade", em30dias)
+          .eq("eh_teste", false),
       ]);
       if (produtosRes.error) throw produtosRes.error;
       if (fefoRes.error) throw fefoRes.error;
