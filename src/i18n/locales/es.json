@@ -695,6 +695,13 @@
       "pedidos": "Pedidos"
     }
   },
+  "estoqueContagem": {
+    "botao": "Descargar conteo",
+    "vazia": "Las posiciones seleccionadas no tienen producto para contar.",
+    "pronta": "Planilla con {{n}} línea(s) para contar",
+    "proximoPasso": "Corrija las cantidades e importe en Ajustes de Stock.",
+    "erro": "No se pudo generar la planilla."
+  },
   "acessibilidade": {
     "atalhos": {
       "titulo": "Atajos de teclado",
@@ -757,7 +764,16 @@
     "tentarDeNovo": "Intentar de nuevo",
     "virouLote": "La compra se convirtió en lote",
     "aindaNao": "La compra todavía no se convirtió en lote. Revise el motivo.",
-    "erroCompras": "No fue posible verificar si hay compras sin lote."
+    "erroCompras": "No fue posible verificar si hay compras sin lote.",
+    "mudarPrevisao": "Cambiar fecha prevista",
+    "mudarPrevisaoDescricao": "Lote {{lote}}. La fecha informada aqu? vale en la pantalla y en el historial del lote.",
+    "novaData": "Nueva fecha prevista",
+    "motivoPrevisao": "Motivo",
+    "motivoPrevisaoExemplo": "Ej.: el proveedor avis? un retraso de 2 semanas",
+    "salvarPrevisao": "Guardar fecha",
+    "cancelarPrevisao": "Cancelar",
+    "previsaoMudou": "Fecha prevista actualizada",
+    "previsaoIgual": "La fecha prevista ya era esa"
   },
   "chegada": {
     "registrar": "Registrar llegada",
@@ -1465,7 +1481,11 @@
   "triagemConclusao": {
     "tempo": {
       "atencao": "Por encima del tiempo habitual",
-      "atraso": "Muy por encima del tiempo habitual"
+      "atraso": "Muy por encima del tiempo habitual",
+      "zerar": "Reiniciar cronómetro",
+      "confirmarZerar": "Reiniciar cronómetro",
+      "zerarDescricao": "El tiempo medido hasta ahora se descartará y el conteo vuelve a cero.",
+      "zerado": "Tiempo reiniciado"
     },
     "aprovadasDoTotal": "{{aprovada}} de {{recebida}} aprobadas",
     "grupos": {
@@ -1767,6 +1787,41 @@
     "colunaNome": "Nombre",
     "nomeLabel": "Nombre de la clave"
   },
+  "movimentacaoVolume": {
+    "bipar": "Escanear",
+    "bipePrimeiro": "Escanee el código del volumen primero.",
+    "codigo": "Código de la etiqueta",
+    "codigoPlaceholder": "VOL-XXXXXXXX-001",
+    "destino": "Sector de destino",
+    "escolhaSetor": "Elija el sector",
+    "explain": "Lea el código de la etiqueta para identificar el volumen. El destino solo se guarda con el código.",
+    "falhaBusca": "No fue posible consultar el volumen",
+    "falhaHistorico": "No fue posible cargar el historial",
+    "falhaMover": "No fue posible mover el volumen",
+    "falhaSetores": "No fue posible cargar los sectores",
+    "heading": "Escanear y mover el volumen",
+    "historico": "Historial del volumen",
+    "metaDescription": "Mover un volumen entre sectores leyendo la etiqueta: nada cambia de manos sin escanear.",
+    "mover": "Mover volumen",
+    "movido": "Volumen movido",
+    "naoEncontrado": "Ningún volumen con ese código",
+    "observacoes": "Observaciones (opcional)",
+    "quantidade": "Cantidad",
+    "semHistorico": "Este volumen todavía no se ha movido.",
+    "setorAtual": "Sector actual",
+    "title": "Movimiento de volumen",
+    "volume": "Volumen"
+  },
+  "presentes": {
+    "carregando": "Cargando regalos...",
+    "foto": "foto",
+    "fotoDaSaida": "Foto de entrega (obligatoria)",
+    "fotoDaSaidaAjuda": "https://... de la foto del regalo embalado",
+    "recebidos": "Regalos recibidos",
+    "semPedido": "pedido",
+    "valorDoPedido": "Valor del pedido (R$)",
+    "vazio": "Este comprador todavía no ha recibido un regalo."
+  },
   "temposSetor": {
     "title": "Tiempos por sector",
     "metaDescription": "Tiempo objetivo de cada sector del almacén, editable con historial de cambios.",
@@ -1774,5 +1829,30 @@
     "explain": "Recepción 4 h, triaje 8 h, expedición 24 h y detenido 30 días. Todo cambio queda en el historial.",
     "sectors": "Sectores",
     "naoSalvo": "sin guardar"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Seleccionar ubicación...",
+      "search": "Buscar ubicación...",
+      "empty": "No se encontró ninguna ubicación",
+      "zone": "Zona {{zone}}",
+      "status": {
+        "available": "Libre",
+        "occupied": "Ocupada",
+        "reserved": "Reservada",
+        "blocked": "Bloqueada"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Modos del editor",
+    "edit": "Editar",
+    "preview": "Vista previa",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "bulletList": "Lista con viñetas",
+    "orderedList": "Lista numerada",
+    "blockquote": "Cita",
+    "formatting": "Formato"
   }
 }

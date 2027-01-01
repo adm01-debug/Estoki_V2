@@ -3392,6 +3392,35 @@ const PENDENCIAS = [
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
     ],
   },
+  {
+    arquivo: "20270126000000_FIX_aviso_de_lote_chega_ao_operador.sql",
+    nome: "FIX_aviso_de_lote_chega_ao_operador",
+    // Prova da aplicacao: a funcao nova notificar_destinatarios_do_lote so existe depois de a migration
+    // rodar, e o corpo do gatilho notificacao_recebimento passa a referencia-la.
+    aplicado:
+      "to_regprocedure('public.notificar_destinatarios_do_lote(uuid,uuid,public.app_role[])') is not null and " +
+      "coalesce(pg_get_functiondef('public.trigger_notificacao_recebimento()'::regprocedure), '') like '%notificar_destinatarios_do_lote%'",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.notificacoes", "to_regclass('public.notificacoes') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270129000000_FIX_saida_alimenta_giro_mensal.sql",
+    nome: "FIX_saida_alimenta_giro_mensal",
+    // Prova da aplicacao: o gatilho novo e a funcao que grava a saida no giro so existem depois da migration.
+    aplicado:
+      "exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace " +
+      "where n.nspname = 'public' and c.relname = 'rastreamento_historico' " +
+      "and t.tgname = 'trg_rastreamento_registrar_movimento' and not t.tgisinternal) and " +
+      "to_regprocedure('public.rastreamento_registrar_movimento()') is not null",
+    dependencias: [
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+      ["public.calcular_giro_mensal", "to_regprocedure('public.calcular_giro_mensal(uuid)') is not null"],
+    ],
+  },
 ];
 
 /**
@@ -3561,6 +3590,167 @@ const LOTES_261227 = [
       ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
       ["public.ajustar_saldo_posicao", "to_regprocedure('public.ajustar_saldo_posicao(uuid,uuid,integer)') is not null"],
     ],
+  },
+  // --- Cobertura 31/12/2026: 10 migrations do repo que nao tinham entrada em PENDENCIAS.
+  // Sem a entrada, migrationsSemEntrada() lanca erro e o lote inteiro nao e lido nem aplicado.
+  {
+    arquivo: "20270106000000_E400_volume_etiqueta_bipe_e_tempos.sql",
+    nome: "E400_volume_etiqueta_bipe_e_tempos",
+    aplicado:
+      "to_regclass('public.volumes') is not null and " +
+      "to_regclass('public.volume_movimentos') is not null and " +
+      "to_regclass('public.setores_tempos') is not null and " +
+      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='ocorrencias_perda' and column_name='requer_diretor')",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"], ["public.tenants", "to_regclass('public.tenants') is not null"]],
+  },
+  {
+    arquivo: "20270106090000_FIX_xp_tenant_sem_sessao.sql",
+    nome: "FIX_xp_tenant_sem_sessao",
+    aplicado:
+      "to_regprocedure('public.tg_gamificacao_fill_tenant()') is not null and " +
+      "exists(select 1 from pg_trigger where tgname='trg_xp_historico_fill_tenant') and " +
+      "exists(select 1 from pg_trigger where tgname='trg_gamificacao_usuarios_fill_tenant')",
+    dependencias: [["public.tenant_members", "to_regclass('public.tenant_members') is not null"]],
+  },
+  {
+    arquivo: "20270110000000_FIX_tempo_triagem_policy_janela.sql",
+    nome: "FIX_tempo_triagem_policy_janela",
+    aplicado:
+      "exists(select 1 from pg_policy where polname='Triador grava tempo da triagem recem concluida') and " +
+      "to_regprocedure('public.registrar_tempo_triagem(uuid,integer)') is not null",
+    dependencias: [["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"]],
+  },
+  {
+    arquivo: "20270111000000_FIX_sonda_nao_cria_lote.sql",
+    nome: "FIX_sonda_nao_cria_lote",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') " +
+      "like '%sonda recebida%'",
+    dependencias: [["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"]],
+  },
+  {
+    arquivo: "20270112010000_E315_listar_chaves_indicadores_360.sql",
+    nome: "E315_listar_chaves_indicadores_360",
+    aplicado: "to_regprocedure('public.indicadores_360_chaves_listar(uuid)') is not null",
+    dependencias: [["public.indicadores_360_chaves", "to_regclass('public.indicadores_360_chaves') is not null"]],
+  },
+  {
+    arquivo: "20270114000000_E314_lote_de_prova_nao_entra_no_estoque.sql",
+    nome: "E314_lote_de_prova_nao_entra_no_estoque",
+    aplicado:
+      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='lotes' and column_name='eh_teste') and " +
+      "to_regprocedure('public.lotes_marca_prova()') is not null and " +
+      "exists(select 1 from pg_trigger where tgname='lotes_marca_prova')",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
+  },
+  {
+    arquivo: "20270117000000_E265_compra_sem_champions_e_triagem_por_lote.sql",
+    nome: "E265_compra_sem_champions_e_triagem_por_lote",
+    // A prova era "a funcao existe", que responde verdadeiro no banco em que qualquer outra migration
+    // (a 20270130000000, por exemplo) escreveu a funcao. Prova o que a 170 acrescenta: o item do Supply
+    // nao obriga mais o item do Champions e a triagem publica sem os ids do Champions.
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%item % do Champions % sem champions_pedido_id%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%CONTINUE WHEN EXISTS%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.publicar_triagem_ok(uuid)')), '') like '%sem_ids:%'",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
+  },
+  {
+    arquivo: "20270201000000_FIX_eventos_tratador_pedido_null.sql",
+    nome: "FIX_eventos_tratador_pedido_null",
+    // Prova da aplicacao: o ramo do pedido guarda o retorno em v_ret e chama
+    // exigir_ramo_do_tratador quando ele vem nulo (o evento falha e reprocessa),
+    // em vez de sair {"pedido": null} como processado.
+    aplicado:
+      "to_regprocedure('public.exigir_ramo_do_tratador(text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%v_ret := public.registrar_pedido_formalizado%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%perform public.exigir_ramo_do_tratador(''pedido formalizado'')%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%|| public.registrar_ocorrencia_resolvida(%'",
+    // A 20270125000000 cria exigir_ramo_do_tratador e deixa o ramo do pedido com a mesma
+    // chamada, entao com so ela no banco a prova daria verdadeiro sem esta migration.
+    // A diferenca esta no ramo da ocorrencia: a 125 o deixa em v_ret; a 20270201 o
+    // mantem como esta no corpo de producao (|| public.registrar_ocorrencia_resolvida).
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      ["public.exigir_ramo_do_tratador", "to_regprocedure('public.exigir_ramo_do_tratador(text)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270130000000_E711_compra_emitida_atualiza_previsao.sql",
+    nome: "E711_compra_emitida_atualiza_previsao",
+    aplicado:
+      "to_regprocedure('public.atualizar_previsao_chegada(uuid,date,text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%AND l.status IN%'",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270118000000_E293_fast_material_disponivel_na_triagem.sql",
+    nome: "E293_fast_material_disponivel_na_triagem",
+    aplicado: "exists(select 1 from public.evento_destinos where nome='fast')",
+    dependencias: [["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"]],
+  },
+  {
+    arquivo: "20270122000000_E665_presente_do_comprador.sql",
+    nome: "E665_presente_do_comprador",
+    aplicado:
+      "to_regclass('public.presentes_catalogo') is not null and " +
+      "to_regclass('public.pedido_presentes') is not null and " +
+      "to_regprocedure('public.escolher_presente_do_pedido(uuid,integer)') is not null",
+    dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
+  },
+  {
+    arquivo: "20270124000000_FIX_E265_reprocessar_entrada.sql",
+    nome: "FIX_E265_reprocessar_entrada",
+    aplicado:
+      "coalesce((select pg_get_triggerdef(oid) from pg_trigger where tgname='trg_evento_inbox_processar' limit 1), '') like '%UPDATE OF processado_em%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.evento_inbox_ao_receber()')), '') <> ''",
+    dependencias: [["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"]],
+  },
+  {
+    arquivo: "20270103120000_F367_armazens_codigo_por_tenant.sql",
+    nome: "F367_armazens_codigo_por_tenant",
+    aplicado:
+      "exists(select 1 from pg_constraint where conname='armazens_tenant_codigo_key' and conrelid='public.armazens'::regclass) and " +
+      "not exists(select 1 from pg_constraint where conname='armazens_codigo_key' and conrelid='public.armazens'::regclass) and " +
+      "not exists(select 1 from pg_indexes where schemaname='public' and tablename='armazens' and indexname='armazens_pkey_codigo')",
+    dependencias: [["public.armazens", "to_regclass('public.armazens') is not null"]],
+  },
+  {
+    arquivo: "20270105245000_INTEG_ocorrencia_ao_finance_ligada.sql",
+    nome: "integ_ocorrencia_ao_finance_ligada",
+    aplicado: "exists(select 1 from public.evento_destinos where nome='finance_ocorrencias' and ativo)",
+    dependencias: [["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"]],
+  },
+  {
+    arquivo: "20270125000000_FIX_tratador_nulo_nao_apaga_ramo.sql",
+    nome: "FIX_tratador_nulo_nao_apaga_ramo",
+    aplicado:
+      "to_regprocedure('public.exigir_ramo_do_tratador(text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%exigir_ramo_do_tratador%'",
+    dependencias: [["public.eventos_tratador_do_sistema", "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null"]],
+  },
+  {
+    arquivo: "20270131000000_E119_papel_onda_auditoria_e_desafio.sql",
+    nome: "E119_papel_onda_auditoria_e_desafio",
+    // Trechos que SO a 131 escreve (o nome da funcao nao serve: outra versao reescreve a mesma funcao,
+    // e a 20270120000000_E119 assinava `sincronizar_onda_separacao` sem nenhuma dessas provas).
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.sincronizar_onda_separacao(uuid)')), '') like '%onda nao encontrada%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.log_audit_event(text,text,text,text,jsonb,jsonb,jsonb)')), '') like '%v_tenant%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.collect_challenge_reward(uuid)')), '') like '%d.tenant_id IS NOT DISTINCT FROM v_tenant%'",
+    dependencias: [["public.profiles", "to_regclass('public.profiles') is not null"]],
+  },
+  {
+    arquivo: "20270202000000_reafirma_compra_emitida.sql",
+    nome: "reafirma_compra_emitida",
+    // Trechos que SO a 20270130000000 escreve (a 20270117000000 devolve CONTINUE WHEN EXISTS).
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%n_al := n_al + 1%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%AND l.status IN%'",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
 ];
 

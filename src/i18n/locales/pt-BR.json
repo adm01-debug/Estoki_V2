@@ -695,6 +695,13 @@
       "pedidos": "Pedidos"
     }
   },
+  "estoqueContagem": {
+    "botao": "Baixar contagem",
+    "vazia": "As posições selecionadas não têm produto para contar.",
+    "pronta": "Planilha com {{n}} linha(s) para contar",
+    "proximoPasso": "Corrija as quantidades e importe em Ajustes de Estoque.",
+    "erro": "Não foi possível gerar a planilha."
+  },
   "acessibilidade": {
     "atalhos": {
       "titulo": "Atalhos de teclado",
@@ -757,7 +764,16 @@
     "tentarDeNovo": "Tentar de novo",
     "virouLote": "A compra virou lote",
     "aindaNao": "A compra ainda não virou lote. Confira o motivo.",
-    "erroCompras": "Não foi possível conferir se há compra sem lote."
+    "erroCompras": "Não foi possível conferir se há compra sem lote.",
+    "mudarPrevisao": "Mudar data prevista",
+    "mudarPrevisaoDescricao": "Lote {{lote}}. A data informada aqui vale na tela e no hist?rico do lote.",
+    "novaData": "Nova data prevista",
+    "motivoPrevisao": "Motivo",
+    "motivoPrevisaoExemplo": "Ex.: fornecedor avisou atraso de 2 semanas",
+    "salvarPrevisao": "Salvar data",
+    "cancelarPrevisao": "Cancelar",
+    "previsaoMudou": "Data prevista atualizada",
+    "previsaoIgual": "A data prevista j? era essa"
   },
   "chegada": {
     "registrar": "Registrar chegada",
@@ -1465,7 +1481,11 @@
   "triagemConclusao": {
     "tempo": {
       "atencao": "Acima do tempo costumeiro",
-      "atraso": "Muito acima do tempo costumeiro"
+      "atraso": "Muito acima do tempo costumeiro",
+      "zerar": "Zerar cronômetro",
+      "confirmarZerar": "Zerar cronômetro",
+      "zerarDescricao": "O tempo medido até agora será descartado e a contagem recomeça do zero.",
+      "zerado": "Tempo zerado"
     },
     "aprovadasDoTotal": "{{aprovada}} de {{recebida}} aprovadas",
     "grupos": {
@@ -1809,5 +1829,30 @@
     "vazio": "Este comprador ainda nao recebeu presente.",
     "semPedido": "pedido",
     "foto": "foto"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Selecionar localização...",
+      "search": "Buscar localização...",
+      "empty": "Nenhuma localização encontrada",
+      "zone": "Zona {{zone}}",
+      "status": {
+        "available": "Livre",
+        "occupied": "Ocupada",
+        "reserved": "Reservada",
+        "blocked": "Bloqueada"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Modos do editor",
+    "edit": "Editar",
+    "preview": "Pré-visualização",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "bulletList": "Lista com marcadores",
+    "orderedList": "Lista numerada",
+    "blockquote": "Citação",
+    "formatting": "Formatação"
   }
 }

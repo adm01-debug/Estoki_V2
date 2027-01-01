@@ -101,8 +101,27 @@ export default function Etiquetas() {
   // Produtos manda ?sku=<sku> para já chegar com os lotes daquele produto.
   const [searchParams] = useSearchParams();
   const skuInicial = searchParams.get("sku") ?? "";
+  // #225 item 4: "Etiquetar em lote" na tela de tarefas abre ja com os lotes dos produtos
+  // das tarefas selecionadas. Formato: ?tarefas=t1,t2&produtos=p1,p2
+  const tarefasLote = useMemo(
+    () =>
+      (searchParams.get("tarefas") ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [searchParams]
+  );
+  const produtosLote = useMemo(
+    () =>
+      (searchParams.get("produtos") ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [searchParams]
+  );
   const [searchTerm, setSearchTerm] = useState(skuInicial);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [selecaoLoteAberta, setSelecaoLoteAberta] = useState(tarefasLote.length > 0);
   const [tamanho, setTamanho] = useState<TamanhoEtiqueta>("10x15");
   const [volumesPorLote, setVolumesPorLote] = useState(1);
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -162,6 +181,7 @@ export default function Etiquetas() {
       setQrUrl(null);
       return;
     }
+    let ativo = true;
     const gen = async () => {
       const item =
         fonte === "lotes"
@@ -173,9 +193,14 @@ export default function Etiquetas() {
         width: 300,
         margin: 1,
       });
-      setQrUrl(url);
+      if (ativo) setQrUrl(url);
     };
-    gen();
+    gen().catch(() => {
+      /* QR falhou: erro ja tratado na tela */
+    });
+    return () => {
+      ativo = false;
+    };
   }, [previewId, fonte, lotes, entregas]);
 
   const filteredLotes = useMemo(() => {
@@ -201,6 +226,15 @@ export default function Etiquetas() {
     );
   }, [entregas, searchTerm]);
   const currentItems = fonte === "lotes" ? filteredLotes : filteredEntregas;
+
+  // Selecao assistida das tarefas selecionadas: marca so os lotes que pertencem a elas.
+  useEffect(() => {
+    if (!selecaoLoteAberta || tarefasLote.length === 0) return;
+    const ids = new Set(lotes.filter((l) => produtosLote.includes(l.produto_id)).map((l) => l.id));
+    if (ids.size === 0) return; // lotes ainda carregando: tenta de novo quando chegarem
+    setSelectedIds(ids);
+    setSelecaoLoteAberta(false);
+  }, [lotes, produtosLote, tarefasLote.length, selecaoLoteAberta]);
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
@@ -383,6 +417,18 @@ export default function Etiquetas() {
                     : "Selecionar todos"}
                 </Button>
               </div>
+              {tarefasLote.length > 0 && (
+                <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
+                  <p className="font-medium">
+                    Etiquetas em lote — {tarefasLote.length} tarefa(s) selecionada(s)
+                  </p>
+                  <p className="text-muted-foreground">
+                    {selectedIds.size > 0
+                      ? `${selectedIds.size} lote(s) dos produtos das tarefas selecionadas já marcados.`
+                      : "Nenhum lote dos produtos das tarefas selecionadas disponível para etiquetar."}
+                  </p>
+                </div>
+              )}
               <Card>
                 <CardHeader className="px-4 py-3">
                   <CardTitle className="flex items-center justify-between text-sm">

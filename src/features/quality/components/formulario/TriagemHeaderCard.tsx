@@ -11,6 +11,7 @@ import {
   Layers,
   Zap,
   Clock,
+  RotateCcw,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,8 @@ interface TriagemHeaderCardProps {
   isRunning: boolean;
   onPausar: () => void;
   onIniciar: () => void;
+  /** Zera o cronometro quando ele comecou junto com a triagem aberta por engano. */
+  onZerar?: () => void;
   onValidarParcial?: () => void;
   onSalvarRascunho?: () => void;
   taktTime?: string;
@@ -40,6 +43,7 @@ export function TriagemHeaderCard({
   isRunning,
   onPausar,
   onIniciar,
+  onZerar,
   onValidarParcial,
   onSalvarRascunho,
   taktTime = "00:45",
@@ -137,6 +141,17 @@ export function TriagemHeaderCard({
                       onClick={onIniciar}
                     >
                       <PlayCircle className="h-5 w-5" />
+                    </Button>
+                  )}
+                  {onZerar && (
+                    <Button
+                      aria-label={t("triagemConclusao.tempo.zerar")}
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted"
+                      onClick={onZerar}
+                    >
+                      <RotateCcw className="h-5 w-5" />
                     </Button>
                   )}
                 </div>

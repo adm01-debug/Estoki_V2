@@ -695,6 +695,13 @@
       "pedidos": "Orders"
     }
   },
+  "estoqueContagem": {
+    "botao": "Download count",
+    "vazia": "The selected positions have no product to count.",
+    "pronta": "Spreadsheet with {{n}} line(s) to count",
+    "proximoPasso": "Fix the quantities and import it in Stock Adjustments.",
+    "erro": "Could not create the spreadsheet."
+  },
   "acessibilidade": {
     "atalhos": {
       "titulo": "Keyboard shortcuts",
@@ -757,7 +764,16 @@
     "tentarDeNovo": "Try again",
     "virouLote": "The purchase became a lot",
     "aindaNao": "The purchase has not become a lot yet. Check the reason.",
-    "erroCompras": "Could not check for purchases without a lot."
+    "erroCompras": "Could not check for purchases without a lot.",
+    "mudarPrevisao": "Change expected date",
+    "mudarPrevisaoDescricao": "Lot {{lote}}. The date entered here applies on screen and in the lot history.",
+    "novaData": "New expected date",
+    "motivoPrevisao": "Reason",
+    "motivoPrevisaoExemplo": "e.g. supplier reported a 2-week delay",
+    "salvarPrevisao": "Save date",
+    "cancelarPrevisao": "Cancel",
+    "previsaoMudou": "Expected date updated",
+    "previsaoIgual": "The expected date was already that one"
   },
   "chegada": {
     "registrar": "Register arrival",
@@ -1465,7 +1481,11 @@
   "triagemConclusao": {
     "tempo": {
       "atencao": "Over the usual time",
-      "atraso": "Far over the usual time"
+      "atraso": "Far over the usual time",
+      "zerar": "Reset stopwatch",
+      "confirmarZerar": "Reset stopwatch",
+      "zerarDescricao": "The time measured so far will be discarded and the count restarts from zero.",
+      "zerado": "Time reset"
     },
     "aprovadasDoTotal": "{{aprovada}} of {{recebida}} approved",
     "grupos": {
@@ -1774,5 +1794,65 @@
     "exemploEmpresa": "CNPJ or code",
     "colunaNome": "Name",
     "nomeLabel": "Key name"
+  },
+  "movimentacaoVolume": {
+    "bipar": "Scan",
+    "bipePrimeiro": "Scan the volume code first.",
+    "codigo": "Label code",
+    "codigoPlaceholder": "VOL-XXXXXXXX-001",
+    "destino": "Destination sector",
+    "escolhaSetor": "Choose the sector",
+    "explain": "Read the label code to identify the volume. The destination is only saved with the code.",
+    "falhaBusca": "Could not look up the volume",
+    "falhaHistorico": "Could not load the history",
+    "falhaMover": "Could not move the volume",
+    "falhaSetores": "Could not load the sectors",
+    "heading": "Scan and move the volume",
+    "historico": "Volume history",
+    "metaDescription": "Move a volume between sectors by reading its label: nothing changes hands without a scan.",
+    "mover": "Move volume",
+    "movido": "Volume moved",
+    "naoEncontrado": "No volume with that code",
+    "observacoes": "Notes (optional)",
+    "quantidade": "Quantity",
+    "semHistorico": "This volume has not moved yet.",
+    "setorAtual": "Current sector",
+    "title": "Volume movement",
+    "volume": "Volume"
+  },
+  "presentes": {
+    "carregando": "Loading gifts...",
+    "foto": "photo",
+    "fotoDaSaida": "Proof of delivery photo (required)",
+    "fotoDaSaidaAjuda": "https://... of the photo of the packed gift",
+    "recebidos": "Gifts received",
+    "semPedido": "order",
+    "valorDoPedido": "Order amount (R$)",
+    "vazio": "This buyer has not received a gift yet."
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Select location...",
+      "search": "Search location...",
+      "empty": "No location found",
+      "zone": "Zone {{zone}}",
+      "status": {
+        "available": "Available",
+        "occupied": "Occupied",
+        "reserved": "Reserved",
+        "blocked": "Blocked"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Editor modes",
+    "edit": "Edit",
+    "preview": "Preview",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bullet list",
+    "orderedList": "Numbered list",
+    "blockquote": "Quote",
+    "formatting": "Formatting"
   }
 }

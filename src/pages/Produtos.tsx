@@ -35,7 +35,8 @@ import { ProdutosStats } from "@/components/produtos/ProdutosStats";
 import { ProdutoFormDialog } from "@/components/produtos/ProdutoFormDialog";
 import { ProdutoDetailDialog } from "@/components/produtos/ProdutoDetailDialog";
 import type { Produto } from "@/types/product";
-import { ProductGrid } from "@/components/produtos/ProductGrid";
+import { DataTable } from "@/components/data/DataTable";
+import type { Column } from "@/components/data/DataTable";
 import { BulkImportDialog } from "@/components/produtos/BulkImportDialog";
 import { useDebounce } from "@/hooks/useDebounce";
 import { type ProdutoFormData } from "@/components/produtos/produtoSchema";
@@ -133,10 +134,13 @@ export default function ProdutosPage() {
     };
   }, [produtoParam, produtos, productsLoading, isFetching]);
 
-  const abrirDetalhe = (produto: Produto, aba: "detalhes" | "historico" = "detalhes") => {
-    setAbaDetalhe(aba);
-    setSelectedProduto(produto);
-  };
+  const abrirDetalhe = useCallback(
+    (produto: Produto, aba: "detalhes" | "historico" = "detalhes") => {
+      setAbaDetalhe(aba);
+      setSelectedProduto(produto);
+    },
+    []
+  );
 
   const initialData = useMemo<Partial<ProdutoFormData> | undefined>(() => {
     if (!editingProduto) return undefined;
@@ -222,6 +226,35 @@ export default function ProdutosPage() {
     }
   };
 
+  const colunasTabela = useMemo<Column<Produto>[]>(
+    () => [
+      {
+        key: "nome",
+        header: "Nome",
+        sortable: true,
+        render: (p) => <span className="font-medium">{p.nome}</span>,
+      },
+      {
+        key: "sku",
+        header: "SKU",
+        sortable: true,
+        render: (p) => <span className="font-mono text-xs">{p.sku}</span>,
+      },
+      {
+        key: "curva_abc",
+        header: "Curva",
+        sortable: true,
+        render: (p) => getCurvaBadge(p.curva_abc),
+      },
+      {
+        key: "unidade",
+        header: "Unidade",
+        render: (p) => p.unidade ?? "UN",
+      },
+    ],
+    [getCurvaBadge, abrirDetalhe]
+  );
+
   if (productsLoading) {
     return (
       <AppLayout title="Produtos" showBack>
@@ -230,8 +263,10 @@ export default function ProdutosPage() {
     );
   }
 
-  const primeiro = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const ultimo = Math.min(page * PAGE_SIZE, total);
+  // `total` tambem vem indefinido em algumas respostas; sem o numero o recorte imprimia "NaN".
+  const totalListado = Number.isFinite(total) ? total : produtos.length;
+  const primeiro = totalListado === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const ultimo = Math.min(page * PAGE_SIZE, totalListado);
 
   return (
     <>
@@ -376,17 +411,21 @@ export default function ProdutosPage() {
                 }
               />
             ) : (
-              <ProductGrid
-                produtos={produtos}
+              <DataTable<Produto>
+                data={produtos}
+                columns={colunasTabela}
+                searchable
+                pagination
+                pageSize={10}
                 loading={isSearching || isFetching}
-                onSelect={abrirDetalhe}
-                getCurvaBadge={getCurvaBadge}
+                emptyMessage="Nenhum produto encontrado"
+                onRowClick={abrirDetalhe}
               />
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
               <span data-testid="produtos-contagem">
-                {total === 0
+                {totalListado === 0
                   ? "Nenhum produto encontrado"
                   : `Mostrando ${primeiro}–${ultimo} de ${total}`}
               </span>
@@ -402,7 +441,7 @@ export default function ProdutosPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={ultimo >= total}
+                  disabled={ultimo >= totalListado}
                   onClick={() => setPage((atual) => atual + 1)}
                 >
                   Próxima
