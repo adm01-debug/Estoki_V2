@@ -27,10 +27,6 @@
 --     Acima de `lote.data_recebimento`, a data vira atraso na tela e continua
 --     aceita: atraso real e informacao, nao erro.
 --
--- E265 (20270117000000, na main): o lote previsto ja nasce para compra que nao vem de
--- pedido do Champions (sem ids do Champions, identificado por `supply_pedido_item_id`).
--- Esta etapa parte daquela versao do corpo, para nao tirar o que ja foi entregue.
---
 -- Nada muda em `processar_evento_recebido` nem no tratador; a funcao devolve o
 -- mesmo integer de antes (contrato da 20270109000000).
 CREATE OR REPLACE FUNCTION public.lote_previsto_de_compra_emitida(p_ids jsonb, p_dados jsonb)
@@ -50,7 +46,6 @@ DECLARE
   v_item       jsonb;
   v_ord        bigint;
   v_item_id    text;
-  v_supply_item text;
   v_pedido_id  text;
   v_sku        text;
   v_qtd_txt    text;
@@ -98,12 +93,11 @@ BEGIN
                           nullif(btrim(v_ids ->> 'champions_item_id'), ''));
     v_pedido_id := COALESCE(nullif(btrim(v_item ->> 'champions_pedido_id'), ''),
                             nullif(btrim(v_ids ->> 'champions_pedido_id'), ''));
-    v_supply_item := COALESCE(nullif(btrim(v_item ->> 'supply_pedido_item_id'), ''),
-                              nullif(btrim(v_ids ->> 'supply_pedido_item_id'), ''));
-    -- Item do Champions: o pedido e obrigatorio, e ele que liga a peca ao cliente.
-    -- Item sem id do Champions (compra de estoque) e aceito desde a E265.
-    IF v_item_id IS NOT NULL AND v_pedido_id IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % do Champions % sem champions_pedido_id', v_numero, v_ord, v_item_id;
+    IF v_item_id IS NULL THEN
+      RAISE EXCEPTION 'OC %: item % sem champions_item_id', v_numero, v_ord;
+    END IF;
+    IF v_pedido_id IS NULL THEN
+      RAISE EXCEPTION 'OC %: item % sem champions_pedido_id', v_numero, v_ord;
     END IF;
 
     v_qtd_txt := v_item ->> 'quantidade';
@@ -116,14 +110,7 @@ BEGIN
     v_prev_txt := COALESCE(nullif(btrim(v_item ->> 'previsao_chegada'), ''),
                            nullif(btrim(v_dados ->> 'previsao_chegada'), ''));
     BEGIN
-      -- Data pura (YYYY-MM-DD) entra como o dia escrito; carimbo de hora (vem com
-      -- hora ou fuso) vira o dia local de Sao Paulo daquele instante. Converter data
-      -- pura por `timestamptz AT TIME ZONE` devolvia o dia anterior.
-      IF v_prev_txt ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN
-        v_previsao := v_prev_txt::date;
-      ELSE
-        v_previsao := (v_prev_txt::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date;
-      END IF;
+      v_previsao := (v_prev_txt::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date;
     EXCEPTION WHEN others THEN
       RAISE EXCEPTION 'OC %: previsao_chegada inválida: %', v_numero, COALESCE(v_prev_txt, '(vazia)');
     END;
@@ -134,7 +121,7 @@ BEGIN
     v_sku := COALESCE(nullif(btrim(v_item ->> 'sku'), ''), nullif(btrim(v_item ->> 'produto_sku'), ''),
                       nullif(btrim(v_item ->> 'codigo'), ''), nullif(btrim(v_item ->> 'produto_codigo'), ''));
     IF v_sku IS NULL THEN
-      RAISE EXCEPTION 'OC %: item % (%) sem SKU do produto', v_numero, v_ord, COALESCE(v_item_id, 'sem id do Champions');
+      RAISE EXCEPTION 'OC %: item % (champions_item_id %) sem SKU do produto', v_numero, v_ord, v_item_id;
     END IF;
     SELECT count(*) INTO v_achados FROM public.produtos p WHERE p.sku = v_sku;
     IF v_achados = 0 THEN
@@ -147,13 +134,11 @@ BEGIN
     -- E711: já existe (reenvio da mesma OC). Data, quantidade ou número de OC que
     -- mudaram no Supply têm de chegar ao lote enquanto ele é previsão; depois de
     -- recebido, data de compra não mexe mais em lote físico.
-    v_lote := left(format('OC-%s-%s', regexp_replace(v_numero, '^OC-?', '', 'i'), v_ord), 100);
     IF EXISTS (
       SELECT 1 FROM public.lotes l
        WHERE l.supply_pedido_compra_id = v_oc
+         AND l.champions_item_id = v_item_id
          AND l.produto_id = v_produto.id
-         AND COALESCE(l.champions_item_id, l.supply_pedido_item_id, l.numero_lote)
-             = COALESCE(v_item_id, v_supply_item, v_lote)
     ) THEN
       UPDATE public.lotes l
          SET previsao_chegada  = v_previsao,
@@ -164,26 +149,25 @@ BEGIN
              singu_fornecedor_id = v_singu,
              updated_at        = now()
        WHERE l.supply_pedido_compra_id = v_oc
+         AND l.champions_item_id = v_item_id
          AND l.produto_id = v_produto.id
-         AND COALESCE(l.champions_item_id, l.supply_pedido_item_id, l.numero_lote)
-             = COALESCE(v_item_id, v_supply_item, v_lote)
          AND l.status IN ('aguardando', 'em_transito');
       n_al := n_al + 1;
       CONTINUE;
     END IF;
 
-    -- (O nome do lote, OC-<numero>-<posicao>, foi calculado acima: e tambem a chave
-    -- da E265 quando o item nao tem id do Champions nem do Supply.)
+    -- Nome do lote previsto: OC-<número>-<posição do item>, sem repetir o prefixo
+    -- quando o número do Supply já começa com "OC".
+    v_lote := left(format('OC-%s-%s', regexp_replace(v_numero, '^OC-?', '', 'i'), v_ord), 100);
     v_novo := NULL;
     INSERT INTO public.lotes (
       produto_id, tenant_id, numero_lote, status, quantidade_inicial, quantidade_atual,
       quantidade_pedida, previsao_chegada, pedido_compra, fornecedor,
-      supply_pedido_compra_id, champions_pedido_id, champions_item_id,
-      singu_fornecedor_id, supply_pedido_item_id
+      supply_pedido_compra_id, champions_pedido_id, champions_item_id, singu_fornecedor_id
     ) VALUES (
       v_produto.id, v_produto.tenant_id, v_lote, 'aguardando', 0, 0,
       v_qtd, v_previsao, v_numero, v_fornecedor,
-      v_oc, v_pedido_id, v_item_id, v_singu, v_supply_item
+      v_oc, v_pedido_id, v_item_id, v_singu
     )
     ON CONFLICT DO NOTHING
     RETURNING id INTO v_novo;
