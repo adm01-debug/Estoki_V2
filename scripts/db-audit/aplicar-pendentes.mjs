@@ -3653,6 +3653,15 @@ const LOTES_261227 = [
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
   {
+    arquivo: "20270121000000_FIX_eventos_tratador_pedido_null.sql",
+    nome: "FIX_eventos_tratador_pedido_null",
+    // Prova da aplicacao: o ramo do pedido deixa de embrulhar o retorno de registrar_pedido_formalizado.
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') " +
+      "like '%|| public.registrar_pedido_formalizado(%'",
+    dependencias: [["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"]],
+  },
+  {
     arquivo: "20270130000000_E711_compra_emitida_atualiza_previsao.sql",
     nome: "E711_compra_emitida_atualiza_previsao",
     aplicado:
