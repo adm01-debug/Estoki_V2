@@ -9,10 +9,11 @@ const SCRIPT = fileURLToPath(new URL("./aplicar-pendentes.mjs", import.meta.url)
 const OFICIAL = "dono/repo/.github/workflows/migrations-producao.yml@refs/heads/main";
 
 /** Roda o script contra uma API de mentira que recusa tudo: interessa so se ele chegou a chamar o banco. */
-async function rodar(ambiente) {
+async function rodar(ambiente, responder) {
   let chamadas = 0;
   const api = http.createServer((_req, res) => {
     chamadas += 1;
+    if (responder) return responder(res);
     res.writeHead(500).end("{}");
   });
   await new Promise((pronto) => api.listen(0, "127.0.0.1", pronto));
@@ -147,4 +148,51 @@ test("a prova da devolucao responde false sem a funcao no banco, em vez de derru
   );
   // Num banco sem a funcao o resultado e false; o que nao pode existir e erro 42883.
   assert.doesNotMatch(saida.err, /42883/, "estourou 42883: " + saida.err);
+});
+
+/**
+ * A prova da 20270201000000 e o que o aplicador vai consultar em producao. A 125
+ * (20270125000000) deixa o ramo do pedido com a mesma chamada, entao a prova nao
+ * pode ficar verdadeira so com ela: quem distingue as duas e o ramo da ocorrencia,
+ * que no corpo de producao continua com || public.registrar_ocorrencia_resolvida.
+ * A prova roda contra um Postgres: e a mesma consulta que o aplicador manda.
+ */
+test("a 20270201000000 nao parece aplicada so porque a 125 passou", async (t) => {
+  const { execFileSync } = await import("node:child_process");
+  const host = process.env.PGHOST;
+  if (!host) return t.skip("sem PGHOST: rode com o descartavel (veja APLICAR-BANCO.md)");
+
+  let consulta = "";
+  const api = http.createServer((req, res) => {
+    let corpo = "";
+    req.on("data", (c) => (corpo += c));
+    req.on("end", () => {
+      const sql = JSON.parse(corpo).query;
+      if (!sql.includes("'aplicado'")) return res.writeHead(200).end("[]");
+      consulta = sql;
+      const saida = execFileSync(
+        "psql",
+        ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", consulta],
+        { encoding: "utf8", env: process.env },
+      );
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify([{ estado: JSON.parse(saida) }]));
+    });
+  });
+  await new Promise((pronto) => api.listen(0, "127.0.0.1", pronto));
+  const env = {
+    PATH: process.env.PATH,
+    SUPABASE_API_URL: `http://127.0.0.1:${api.address().port}`,
+    SUPABASE_ACCESS_TOKEN: "teste",
+    MODO: "ler",
+    // a migration que ainda nao tem entrada faria o script parar antes de ler o banco
+    ARQUIVO: "20270105250000_INTEG_ocorrencia_resolvida.sql",
+  };
+  await new Promise((fim) => execFile(process.execPath, [SCRIPT], { env }, () => fim()));
+  api.close();
+
+  // a consulta e por nome de pendencia (`<nome>`, <prova>), nao pelo arquivo
+  const prova = consulta.split("'FIX_eventos_tratador_pedido_null', ")[1]?.split(",'")[0] ?? "";
+  assert.match(prova, /registrar_ocorrencia_resolvida/);
+  assert.match(prova, /v_ret := public.registrar_pedido_formalizado/);
 });

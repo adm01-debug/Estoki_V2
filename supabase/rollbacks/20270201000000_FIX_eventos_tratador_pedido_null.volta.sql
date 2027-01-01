@@ -1,5 +1,11 @@
 -- Desfaz 20270201000000_FIX_eventos_tratador_pedido_null.sql e devolve
--- eventos_tratador_do_sistema ao texto que esta em producao em 30/12/2026.
+-- eventos_tratador_do_sistema ao texto que esta em producao em 30/12/2026:
+-- o ramo do pedido volta a embrulhar o retorno em jsonb_build_object('pedido', ...)
+-- e a chamada de exigir_ramo_do_tratador('pedido formalizado') sai do corpo.
+-- A funcao exigir_ramo_do_tratador fica: a 20270125000000 tambem a usa.
+-- Base: corpo lido da producao em 30/12/2026.
+set local lock_timeout = '5s';
+
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -14,6 +20,13 @@ begin
   select * into e from public.evento_inbox where evento_id = p_evento_id;
   if not found then
     raise exception 'evento % não está na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+
+  -- SONDA: aviso com dados.sonda = true nao e pedido de verdade. Responde "sonda recebida" e nao cria lote,
+  -- nao mexe em estoque e nao grava nada. Vale para TODOS os tipos (decisao do dono via coordenacao, 30/12/2026).
+  -- Vem antes de qualquer ramo para que a sonda nunca caia em validacao de payload, origem ou pre-requisito.
+  if coalesce((e.dados ->> 'sonda')::boolean, false) then
+    return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo, 'resultado', 'sonda_recebida');
   end if;
 
   if e.tipo = 'compra.emitida' then

@@ -1,19 +1,16 @@
--- 20270201000000_FIX_eventos_tratador_pedido_null
---
--- Defeito: o pedido formalizado do Champions levava o retorno embrulhado em
+-- O pedido formalizado do Champions deixa de levar o retorno embrulhado em
 -- jsonb_build_object('pedido', ...). O operador || nao propaga NULL: quando
 -- registrar_pedido_formalizado devolvesse NULL, o evento sairia como processado com
--- "pedido": null e o pedido sumiria sem erro (perda silenciosa).
+-- "pedido": null e o pedido sumiria sem erro. Agora o retorno entra em v_ret e, se
+-- vier nulo, exigir_ramo_do_tratador faz o evento falhar e reprocessar.
 --
--- Correcao: o ramo do pedido passa a (1) guardar o retorno em v_ret, (2) chamar
--- exigir_ramo_do_tratador('pedido formalizado') quando v_ret for nulo, fazendo o
--- evento FALHAR e voltar para reprocessar, e (3) devolver o mesmo objeto
--- {"tratador","tipo","pedido": v_ret} de antes. O resto da funcao e o texto que
--- esta em producao (20270125000000 e posterior NAO mexem nestes ramos).
--- O CREATE OR REPLACE abaixo substitui o corpo inteiro; nao depende do formato
--- anterior do ramo. A 20270125000000 (anterior no nome) acrescenta a mesma
--- verificacao IF v_ret IS NULL no mesmo ramo; esta a repete com o mesmo texto, o
--- que e inofensivo.
+-- A 20270125000000 pode ter passado antes e ja ter aplicado este mesmo texto;
+-- CREATE OR REPLACE repete o corpo final, sem depender do formato anterior.
+-- Base: corpo de eventos_tratador_do_sistema lido da producao em 30/12/2026, com o
+-- ramo do pedido corrigido. Idempotente: CREATE OR REPLACE.
+-- Volta: supabase/rollbacks/20270201000000_FIX_eventos_tratador_pedido_null.volta.sql
+set local lock_timeout = '5s';
+
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -28,6 +25,13 @@ begin
   select * into e from public.evento_inbox where evento_id = p_evento_id;
   if not found then
     raise exception 'evento % não está na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+
+  -- SONDA: aviso com dados.sonda = true nao e pedido de verdade. Responde "sonda recebida" e nao cria lote,
+  -- nao mexe em estoque e nao grava nada. Vale para TODOS os tipos (decisao do dono via coordenacao, 30/12/2026).
+  -- Vem antes de qualquer ramo para que a sonda nunca caia em validacao de payload, origem ou pre-requisito.
+  if coalesce((e.dados ->> 'sonda')::boolean, false) then
+    return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo, 'resultado', 'sonda_recebida');
   end if;
 
   if e.tipo = 'compra.emitida' then
