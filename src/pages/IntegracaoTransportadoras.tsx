@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CotarFreteForm } from "@/features/shipping/components/CotarFreteForm";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -255,7 +254,6 @@ export default function IntegracaoTransportadoras() {
         <TabsList>
           <TabsTrigger value="rastrear">Rastrear Código</TabsTrigger>
           <TabsTrigger value="romaneios">Romaneios em Trânsito ({romaneios.length})</TabsTrigger>
-          <TabsTrigger value="cotar">{t("fluxo.cotacaoFrete.aba")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="rastrear" className="mt-4 space-y-4">
@@ -322,9 +320,6 @@ export default function IntegracaoTransportadoras() {
           )}
         </TabsContent>
 
-        <TabsContent value="cotar" className="mt-4">
-          <CotarFreteForm />
-        </TabsContent>
       </Tabs>
 
       {/* Tracking Results */}
