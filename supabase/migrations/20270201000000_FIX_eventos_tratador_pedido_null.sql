@@ -46,8 +46,12 @@ begin
     if coalesce(e.origem, '') not in ('supply', 'promo_supply') then
       raise exception 'ocorrencia.resolvida de origem não aceita: %', coalesce(e.origem, '(vazia)');
     end if;
+    v_ret := public.registrar_ocorrencia_resolvida(e.ids, e.dados);
+    if v_ret is null or jsonb_typeof(v_ret) <> 'object' then
+      perform public.exigir_ramo_do_tratador('ocorrencia resolvida');
+    end if;
     return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo)
-           || public.registrar_ocorrencia_resolvida(e.ids, e.dados);
+           || v_ret;
   end if;
 
   if e.tipo = 'pedido.formalizado' then
