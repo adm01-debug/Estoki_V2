@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 interface SoftDeleteOptions {
   table: string;
@@ -15,11 +16,14 @@ export function useSoftDelete(options: SoftDeleteOptions) {
 
   const softDeleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase.from(table as any) as any)
+      // `.select("id")`: RLS que bloqueia nao da erro no PostgREST, so devolve 0 linhas. Sem esta
+      // checagem a tela dizia "Registro removido!" sem ter removido nada (E415).
+      const resultado = await (supabase.from(table as any) as any)
         .update({ deleted_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
 
-      if (error) throw error;
+      exigirLinhaAfetada(resultado, "remover o registro");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
@@ -34,11 +38,12 @@ export function useSoftDelete(options: SoftDeleteOptions) {
 
   const restoreMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase.from(table as any) as any)
+      const resultado = await (supabase.from(table as any) as any)
         .update({ deleted_at: null })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
 
-      if (error) throw error;
+      exigirLinhaAfetada(resultado, "restaurar o registro");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
