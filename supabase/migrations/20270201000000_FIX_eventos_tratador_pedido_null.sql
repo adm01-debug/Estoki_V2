@@ -1,9 +1,16 @@
 -- O pedido formalizado do Champions deixa de levar o retorno embrulhado em
 -- jsonb_build_object('pedido', ...). O operador || nao propaga NULL: quando
 -- registrar_pedido_formalizado devolvesse NULL, o evento sairia como processado com
--- "pedido": null e o pedido sumiria sem erro. Agora o retorno entra pelo || como nos
--- outros ramos (ocorrencia.resolvida), e NULL estoura em qualquer caminho futuro.
--- Texto do resto da funcao = exatamente o que esta em producao em 30/12/2026.
+-- "pedido": null e o pedido sumiria sem erro. Agora o retorno entra em v_ret e, se
+-- vier nulo, exigir_ramo_do_tratador faz o evento falhar e reprocessar.
+--
+-- A 20270125000000 pode ter passado antes e ja ter aplicado este mesmo texto;
+-- CREATE OR REPLACE repete o corpo final, sem depender do formato anterior.
+-- Base: corpo de eventos_tratador_do_sistema lido da producao em 30/12/2026, com o
+-- ramo do pedido corrigido. Idempotente: CREATE OR REPLACE.
+-- Volta: supabase/rollbacks/20270201000000_FIX_eventos_tratador_pedido_null.volta.sql
+set local lock_timeout = '5s';
+
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -18,6 +25,13 @@ begin
   select * into e from public.evento_inbox where evento_id = p_evento_id;
   if not found then
     raise exception 'evento % não está na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+
+  -- SONDA: aviso com dados.sonda = true nao e pedido de verdade. Responde "sonda recebida" e nao cria lote,
+  -- nao mexe em estoque e nao grava nada. Vale para TODOS os tipos (decisao do dono via coordenacao, 30/12/2026).
+  -- Vem antes de qualquer ramo para que a sonda nunca caia em validacao de payload, origem ou pre-requisito.
+  if coalesce((e.dados ->> 'sonda')::boolean, false) then
+    return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo, 'resultado', 'sonda_recebida');
   end if;
 
   if e.tipo = 'compra.emitida' then
@@ -40,8 +54,12 @@ begin
     if coalesce(e.origem, '') not in ('champions', 'promo_champions') then
       raise exception 'pedido.formalizado de origem não aceita: %', coalesce(e.origem, '(vazia)');
     end if;
+    v_ret := public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados);
+    if v_ret is null or jsonb_typeof(v_ret) <> 'object' then
+      perform public.exigir_ramo_do_tratador('pedido formalizado');
+    end if;
     return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo)
-           || public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados);
+           || jsonb_build_object('pedido', v_ret);
   end if;
 
   if e.tipo = 'kit.rota.teste' then
