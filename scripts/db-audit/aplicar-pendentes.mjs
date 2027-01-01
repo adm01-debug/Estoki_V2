@@ -3669,6 +3669,20 @@ const LOTES_261227 = [
       "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%exigir_ramo_do_tratador%'",
     dependencias: [["public.eventos_tratador_do_sistema", "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null"]],
   },
+  {
+    arquivo: "20270126000000_FIX_aviso_de_lote_chega_ao_operador.sql",
+    nome: "FIX_aviso_de_lote_chega_ao_operador",
+    // A assinatura da funcao nova (public.notificar_destinatarios_do_lote) e a prova da aplicacao:
+    // ela so existe depois de a migration rodar, e o corpo do gatilho a referencia.
+    aplicado:
+      "to_regprocedure('public.notificar_destinatarios_do_lote(uuid,uuid,public.app_role[])') is not null and " +
+      "coalesce(pg_get_functiondef('public.trigger_notificacao_recebimento()'::regprocedure), '') like '%notificar_destinatarios_do_lote%'",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.notificacoes", "to_regclass('public.notificacoes') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+    ],
+  },
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
