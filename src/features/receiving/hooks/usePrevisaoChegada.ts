@@ -17,7 +17,15 @@ export function usePrevisaoChegada() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ loteId, previsao, motivo }: { loteId: string; previsao: string; motivo: string }) => {
+    mutationFn: async ({
+      loteId,
+      previsao,
+      motivo,
+    }: {
+      loteId: string;
+      previsao: string;
+      motivo: string;
+    }) => {
       const { data, error } = await supabase.rpc("atualizar_previsao_chegada", {
         p_lote_id: loteId,
         p_previsao: previsao,
@@ -29,7 +37,10 @@ export function usePrevisaoChegada() {
     onSuccess: (resposta) => {
       queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
       toast({
-        title: resposta?.resultado === "sem_mudanca" ? t("vaiChegar.previsaoIgual") : t("vaiChegar.previsaoMudou"),
+        title:
+          resposta?.resultado === "sem_mudanca"
+            ? t("vaiChegar.previsaoIgual")
+            : t("vaiChegar.previsaoMudou"),
       });
     },
     onError: (erro: Error) => toast({ title: erro.message, variant: "destructive" }),
