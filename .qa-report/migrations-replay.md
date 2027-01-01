@@ -1,7 +1,11 @@
 # Replay das migrations num Postgres descartavel
 
-- Migrations em `supabase/migrations`: **123**
-- Aplicadas sem erro: **123**
-- Abortaram: **0**
+- Migrations em `supabase/migrations`: **129**
+- Aplicadas sem erro: **128**
+- Abortaram: **1**
 
-A pasta reconstroi o schema do zero sem erro.
+## Onde aborta
+
+| Arquivo | Erro |
+| --- | --- |
+| `00000000000000_baseline_public.sql` | relation "products" already exists |
