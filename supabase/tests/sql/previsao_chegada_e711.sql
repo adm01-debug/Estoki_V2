@@ -241,3 +241,13 @@ select ok(20, 'lote do outro tenant nao aparece para o usuario do B',
   (select count(*) = 0 from public.lotes where supply_pedido_compra_id = 'E711-OC-ESTOQUE'));
 commit;
 reset request.jwt.claims;
+
+-- 21. A funcao que cria/atualiza lote previsto e de servico (edge, service_role):
+-- usuario logado comum nao chama, com ou sem papel. Quem muda previsao pela tela
+-- e atualizar_previsao_chegada, que confere sessao, unidade, papel e motivo.
+select ok(21, 'lote_previsto_de_compra_emitida nao e chamavel por authenticated nem anon',
+  has_function_privilege('authenticated', 'public.lote_previsto_de_compra_emitida(jsonb, jsonb)', 'EXECUTE') = false
+  and has_function_privilege('anon', 'public.lote_previsto_de_compra_emitida(jsonb, jsonb)', 'EXECUTE') = false
+  and has_function_privilege('service_role', 'public.lote_previsto_de_compra_emitida(jsonb, jsonb)', 'EXECUTE') = true);
+select ok(22, 'atualizar_previsao_chegada continua chamavel por authenticated (confere dentro)',
+  has_function_privilege('authenticated', 'public.atualizar_previsao_chegada(uuid, date, text)', 'EXECUTE') = true);
