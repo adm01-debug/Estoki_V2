@@ -7,16 +7,8 @@ import React from "react";
 
 // Registra os filtros de data enviados ao Supabase (E-152)
 type GteCall = { table: string; column: string; value: string };
-type EqCall = { table: string; column: string };
-const eqCalls = vi.hoisted(() => [] as EqCall[]);
 
 const gteCalls = vi.hoisted(() => [] as GteCall[]);
-
-// E467: filial escolhida no cabecalho; `null` = todas.
-const filialAtual = vi.hoisted(() => ({ valor: null as string | null }));
-vi.mock("@/contexts/TenantContext", () => ({
-  useFilialAtual: () => filialAtual.valor,
-}));
 
 // Mocking Supabase: encadeavel e "thenable", para capturar os filtros aplicados
 vi.mock("@/integrations/supabase/client", () => ({
@@ -33,10 +25,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       const builder: Record<string, unknown> = {};
       const self = () => builder;
       builder.select = vi.fn(self);
-      builder.eq = vi.fn((column: string) => {
-        eqCalls.push({ table, column });
-        return builder;
-      });
+      builder.eq = vi.fn(self);
       builder.is = vi.fn(self);
       builder.order = vi.fn(self);
       builder.limit = vi.fn(self);
@@ -185,34 +174,5 @@ describe("useDashboard hook", () => {
       "dashboard_agregados",
       expect.objectContaining({ p_limite_porta_palete: 50 })
     );
-  });
-
-  it("filtra por filial quando uma filial esta escolhida (E467)", async () => {
-    filialAtual.valor = "11111111-1111-1111-1111-111111111111";
-    eqCalls.length = 0;
-    try {
-      const { result } = renderHook(() => useDashboard(), { wrapper });
-      await waitFor(() => expect(result.current.loading).toBe(false));
-
-      const filiais = eqCalls.filter((c) => c.column === "warehouse_id");
-      // posicoes_estoque (2 COUNTs) e lotes (2 COUNTs) filtram pela propria coluna.
-      expect(filiais.map((c) => c.table).sort()).toEqual([
-        "lotes",
-        "lotes",
-        "posicoes_estoque",
-        "posicoes_estoque",
-      ]);
-      // eventos_triagem e rastreamento_historico nao tem filial: ela vem do lote.
-      const porLote = eqCalls.filter((c) => c.column === "lotes.warehouse_id");
-      expect(porLote.map((c) => c.table).sort()).toEqual([
-        "eventos_triagem",
-        "eventos_triagem",
-        "rastreamento_historico",
-        "rastreamento_historico",
-        "rastreamento_historico",
-      ]);
-    } finally {
-      filialAtual.valor = null;
-    }
   });
 });

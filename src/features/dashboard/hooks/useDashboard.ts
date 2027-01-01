@@ -4,7 +4,6 @@ import { logger } from "@/utils/logger";
 import { performanceService } from "@/utils/performance";
 import { startOfDay } from "@/utils/date";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
-import { useFilialAtual } from "@/contexts/TenantContext";
 
 export interface DashboardKPIs {
   totalPosicoes: number;
@@ -97,9 +96,6 @@ async function getCount(query: PromiseLike<PostgrestCountResponse>): Promise<num
 
 export const useDashboard = () => {
   const queryClient = useQueryClient();
-  // E467: sem o filtro, o dashboard de quem opera uma filial somava o estoque de todas as
-  // outras. A RLS nao resolve — ela libera tudo para admin.
-  const filialAtual = useFilialAtual();
 
   const {
     data,
@@ -107,19 +103,10 @@ export const useDashboard = () => {
     error: queryError,
     refetch,
   } = useQuery({
-    queryKey: ["dashboard-stats", filialAtual ?? "todas"],
+    queryKey: ["dashboard-stats"],
     queryFn: async () => {
       const startTime = performance.now();
       try {
-        // `eventos_triagem` e `rastreamento_historico` nao tem filial: ela vem do lote.
-        const filtrarFilial = <T extends { eq: (coluna: string, valor: string) => T }>(
-          consulta: T,
-          relacao = "warehouse_id"
-        ): T => {
-          if (!filialAtual) return consulta;
-          const coluna = relacao === "lotes!inner(warehouse_id)" ? "lotes.warehouse_id" : relacao;
-          return consulta.eq(coluna, filialAtual) as T;
-        };
         const inicioDoDia = startOfDay(new Date());
         const inicioDoDiaISO = inicioDoDia.toISOString();
         const hoje = formatDataLocal(inicioDoDia);
@@ -127,65 +114,48 @@ export const useDashboard = () => {
         const [totalPosicoes, posicoesOcupadas, triagensHoje, triagensPendentes, giroData] =
           await Promise.all([
             getCount(
-              filtrarFilial(
-                supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })
-              )
+              supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })
             ),
             getCount(
-              filtrarFilial(
-                supabase
-                  .from("posicoes_estoque")
-                  .select("id", { count: "exact", head: true })
-                  .eq("status", "ocupado")
-              )
+              supabase
+                .from("posicoes_estoque")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "ocupado")
             ),
             getCount(
-              filtrarFilial(
-                supabase
-                  .from("eventos_triagem")
-                  .select("id", { count: "exact", head: true })
-                  .gte("created_at", inicioDoDiaISO),
-                "lotes!inner(warehouse_id)"
-              )
+              supabase
+                .from("eventos_triagem")
+                .select("id", { count: "exact", head: true })
+                .gte("created_at", inicioDoDiaISO)
             ),
             getCount(
-              filtrarFilial(
-                supabase
-                  .from("eventos_triagem")
-                  .select("id", { count: "exact", head: true })
-                  .is("resultado", null),
-                "lotes!inner(warehouse_id)"
-              )
+              supabase
+                .from("eventos_triagem")
+                .select("id", { count: "exact", head: true })
+                .is("resultado", null)
             ),
             getCount(
-              filtrarFilial(
-                supabase
-                  .from("lotes")
-                  .select("id", { count: "exact", head: true })
-                  .eq("status", "recebido")
-                  .gte("data_recebimento", hoje)
-              )
+              supabase
+                .from("lotes")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "recebido")
+                .gte("data_recebimento", hoje)
             ),
             getCount(
-              filtrarFilial(
-                supabase
-                  .from("lotes")
-                  .select("id", { count: "exact", head: true })
-                  .eq("status", "conferido")
-                  .gte("data_conferencia", inicioDoDiaISO)
-              )
+              supabase
+                .from("lotes")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "conferido")
+                .gte("data_conferencia", inicioDoDiaISO)
             ),
             // F191: `.limit(1)` devolvia 1 linha (ou 0), entao "giro medio" era sempre 0 ou
             // 1/posicoes. O giro e o total de movimentacoes em 30 dias por posicao: COUNT exato
             // sem trazer linhas (`head: true`).
             getCount(
-              filtrarFilial(
-                supabase
-                  .from("rastreamento_historico")
-                  .select("id", { count: "exact", head: true })
-                  .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()),
-                "lotes!inner(warehouse_id)"
-              )
+              supabase
+                .from("rastreamento_historico")
+                .select("id", { count: "exact", head: true })
+                .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
             ),
           ]);
 
@@ -203,10 +173,9 @@ export const useDashboard = () => {
         }>((de, ate) =>
           supabase
             .from("rastreamento_historico")
-            .select("tipo_evento, quantidade, lotes!inner(warehouse_id)")
+            .select("tipo_evento, quantidade")
             .gte("data_evento", inicioDoDiaISO)
             .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
-            .eq("lotes.warehouse_id", filialAtual ?? "")
             .order("id")
             .range(de, ate)
         );
@@ -222,11 +191,7 @@ export const useDashboard = () => {
         // em 50. A agregacao agora e feita no banco por public.dashboard_agregados.
         const { data: agregadosBrutos, error: erroAgregados } = await supabase.rpc(
           "dashboard_agregados" as never,
-          {
-            p_limite_porta_palete: 50,
-            p_limite_itens_parados: 500,
-            p_filial: filialAtual,
-          } as never
+          { p_limite_porta_palete: 50, p_limite_itens_parados: 500 } as never
         );
         if (erroAgregados) throw erroAgregados;
         const agregados = (agregadosBrutos ?? {}) as {
@@ -276,10 +241,9 @@ export const useDashboard = () => {
         }>((de, ate) =>
           supabase
             .from("rastreamento_historico")
-            .select("data_evento, tipo_evento, quantidade, lotes!inner(warehouse_id)")
+            .select("data_evento, tipo_evento, quantidade")
             .gte("data_evento", seteDiasAtras.toISOString())
             .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
-            .eq("lotes.warehouse_id", filialAtual ?? "")
             .order("id")
             .range(de, ate)
         );

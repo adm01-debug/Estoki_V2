@@ -3392,6 +3392,35 @@ const PENDENCIAS = [
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
     ],
   },
+  {
+    arquivo: "20270126000000_FIX_aviso_de_lote_chega_ao_operador.sql",
+    nome: "FIX_aviso_de_lote_chega_ao_operador",
+    // Prova da aplicacao: a funcao nova notificar_destinatarios_do_lote so existe depois de a migration
+    // rodar, e o corpo do gatilho notificacao_recebimento passa a referencia-la.
+    aplicado:
+      "to_regprocedure('public.notificar_destinatarios_do_lote(uuid,uuid,public.app_role[])') is not null and " +
+      "coalesce(pg_get_functiondef('public.trigger_notificacao_recebimento()'::regprocedure), '') like '%notificar_destinatarios_do_lote%'",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.notificacoes", "to_regclass('public.notificacoes') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270129000000_FIX_saida_alimenta_giro_mensal.sql",
+    nome: "FIX_saida_alimenta_giro_mensal",
+    // Prova da aplicacao: o gatilho novo e a funcao que grava a saida no giro so existem depois da migration.
+    aplicado:
+      "exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace " +
+      "where n.nspname = 'public' and c.relname = 'rastreamento_historico' " +
+      "and t.tgname = 'trg_rastreamento_registrar_movimento' and not t.tgisinternal) and " +
+      "to_regprocedure('public.rastreamento_registrar_movimento()') is not null",
+    dependencias: [
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+      ["public.calcular_giro_mensal", "to_regprocedure('public.calcular_giro_mensal(uuid)') is not null"],
+    ],
+  },
 ];
 
 /**
@@ -3622,6 +3651,17 @@ const LOTES_261227 = [
       "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') <> '' and " +
       "coalesce(pg_get_functiondef(to_regprocedure('public.publicar_triagem_ok(uuid)')), '') <> ''",
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
+  },
+  {
+    arquivo: "20270130000000_E711_compra_emitida_atualiza_previsao.sql",
+    nome: "E711_compra_emitida_atualiza_previsao",
+    aplicado:
+      "to_regprocedure('public.atualizar_previsao_chegada(uuid,date,text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%AND l.status IN%'",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+    ],
   },
   {
     arquivo: "20270118000000_E293_fast_material_disponivel_na_triagem.sql",
