@@ -55,7 +55,7 @@ begin
       raise exception 'pedido.formalizado de origem não aceita: %', coalesce(e.origem, '(vazia)');
     end if;
     v_ret := public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados);
-    if v_ret is null then
+    if v_ret is null or jsonb_typeof(v_ret) <> 'object' then
       perform public.exigir_ramo_do_tratador('pedido formalizado');
     end if;
     return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo)
