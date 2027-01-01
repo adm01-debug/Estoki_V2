@@ -1,9 +1,11 @@
 -- Volta da 20270120000000_E119_papel_onda_auditoria_e_desafio.
 --
--- Restaura o texto que estava em producao em 31/12/2026. Serve para o caso de a
--- exigencia de papel travar uma rotina legitima que ainda nao foi mapeada.
--- ATENCAO: voltar reabre o buraco — onda alheia volta a ser recalculavel por
--- qualquer pessoa logada e a trilha de auditoria volta a aceitar linha forjada.
+-- Restaura o texto que estava em producao em 31/12/2026, byte a byte.
+-- Serve para o caso de a exigencia de papel travar uma rotina legitima que ainda
+-- nao foi mapeada.
+-- ATENCAO: voltar reabre o buraco — onda de outra empresa volta a ser
+-- recalculavel por qualquer pessoa logada e a trilha de auditoria volta a aceitar
+-- linha forjada.
 
 CREATE OR REPLACE FUNCTION public.sincronizar_onda_separacao(p_onda_id uuid)
  RETURNS text
@@ -70,7 +72,6 @@ BEGIN
     RETURN v_status::TEXT;
 END;
 $function$;
-
 CREATE OR REPLACE FUNCTION public.log_audit_event(
   p_action text,
   p_entity_type text,
@@ -94,7 +95,7 @@ BEGIN
   v_user_id := auth.uid();
 
   IF v_user_id IS NULL THEN
-    RAISE EXCEPTION 'Usuario autenticado obrigatorio';
+    RAISE EXCEPTION 'Usuário autenticado obrigatório';
   END IF;
 
   SELECT u.email, pr.nome
@@ -125,8 +126,7 @@ BEGIN
     p_old_values,
     p_new_values,
     p_metadata
-  ) RETURNING id
-  INTO v_log_id;
+  ) RETURNING id INTO v_log_id;
 
   RETURN v_log_id;
 END;
@@ -147,7 +147,7 @@ BEGIN
     v_user_id := auth.uid();
 
     IF v_user_id IS NULL THEN
-        RAISE EXCEPTION 'Usuario autenticado obrigatorio';
+        RAISE EXCEPTION 'Usuário autenticado obrigatório';
     END IF;
 
     SELECT d.xp_recompensa, du.concluido, du.xp_coletado
@@ -158,15 +158,15 @@ BEGIN
     FOR UPDATE OF du;
 
     IF NOT FOUND THEN
-        RETURN jsonb_build_object('success', false, 'error', 'Desafio nao encontrado ou nao vinculado ao usuario.');
+        RETURN jsonb_build_object('success', false, 'error', 'Desafio não encontrado ou não vinculado ao usuário.');
     END IF;
 
     IF NOT v_concluido THEN
-        RETURN jsonb_build_object('success', false, 'error', 'Desafio ainda nao concluido.');
+        RETURN jsonb_build_object('success', false, 'error', 'Desafio ainda não concluído.');
     END IF;
 
     IF v_xp_coletado THEN
-        RETURN jsonb_build_object('success', false, 'error', 'Recompensa ja coletada.');
+        RETURN jsonb_build_object('success', false, 'error', 'Recompensa já coletada.');
     END IF;
 
     UPDATE public.desafios_usuarios
