@@ -3646,10 +3646,13 @@ const LOTES_261227 = [
   {
     arquivo: "20270117000000_E265_compra_sem_champions_e_triagem_por_lote.sql",
     nome: "E265_compra_sem_champions_e_triagem_por_lote",
+    // A prova era "a funcao existe", que responde verdadeiro no banco em que qualquer outra migration
+    // (a 20270130000000, por exemplo) escreveu a funcao. Prova o que a 170 acrescenta: o item do Supply
+    // nao obriga mais o item do Champions e a triagem publica sem os ids do Champions.
     aplicado:
-      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='lotes' and column_name='supply_pedido_item_id') and " +
-      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') <> '' and " +
-      "coalesce(pg_get_functiondef(to_regprocedure('public.publicar_triagem_ok(uuid)')), '') <> ''",
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%item % do Champions % sem champions_pedido_id%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%CONTINUE WHEN EXISTS%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.publicar_triagem_ok(uuid)')), '') like '%sem_ids:%'",
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
   {
@@ -3708,6 +3711,26 @@ const LOTES_261227 = [
       "to_regprocedure('public.exigir_ramo_do_tratador(text)') is not null and " +
       "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%exigir_ramo_do_tratador%'",
     dependencias: [["public.eventos_tratador_do_sistema", "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null"]],
+  },
+  {
+    arquivo: "20270131000000_E119_papel_onda_auditoria_e_desafio.sql",
+    nome: "E119_papel_onda_auditoria_e_desafio",
+    // Trechos que SO a 131 escreve (o nome da funcao nao serve: outra versao reescreve a mesma funcao,
+    // e a 20270120000000_E119 assinava `sincronizar_onda_separacao` sem nenhuma dessas provas).
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.sincronizar_onda_separacao(uuid)')), '') like '%onda nao encontrada%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.log_audit_event(text,text,text,text,jsonb,jsonb,jsonb)')), '') like '%v_tenant%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.collect_challenge_reward(uuid)')), '') like '%d.tenant_id IS NOT DISTINCT FROM v_tenant%'",
+    dependencias: [["public.profiles", "to_regclass('public.profiles') is not null"]],
+  },
+  {
+    arquivo: "20270202000000_reafirma_compra_emitida.sql",
+    nome: "reafirma_compra_emitida",
+    // Trechos que SO a 20270130000000 escreve (a 20270117000000 devolve CONTINUE WHEN EXISTS).
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%n_al := n_al + 1%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%AND l.status IN%'",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
 ];
 
