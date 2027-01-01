@@ -1,4 +1,7 @@
 {
-  "total": 36,
-  "falhas": []
+  "total": 131,
+  "falhas": [
+    "00000000000000_baseline_public.sql",
+    "20270125000000_FIX_tratador_nulo_nao_apaga_ramo.sql"
+  ]
 }
