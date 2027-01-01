@@ -26,12 +26,17 @@ vi.mock("@/integrations/supabase/client", () => {
     new Proxy({} as any, {
       get(_alvo, prop) {
         if (prop === "then") {
-          return (onFulfilled: (r: unknown) => unknown) => Promise.resolve(responder(registro)).then(onFulfilled);
+          return (onFulfilled: (r: unknown) => unknown) =>
+            Promise.resolve(responder(registro)).then(onFulfilled);
         }
         return (...args: unknown[]) => {
           if (prop === "eq") {
             registro.filtros.push({ coluna: String(args[0]), valor: args[1] });
-            estado.registros.push({ tabela: registro.tabela, coluna: String(args[0]), valor: args[1] });
+            estado.registros.push({
+              tabela: registro.tabela,
+              coluna: String(args[0]),
+              valor: args[1],
+            });
           }
           return encadeado(registro);
         };
@@ -70,20 +75,30 @@ vi.mock("@/services/distribuicaoTarefasService", async (orig) => {
   };
 });
 
-vi.mock("@/contexts/TenantContext", () => ({ useFilialAtual: () => estado.filial, useTenantAtualId: () => "tenant-1" }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "op-1" }, hasRole: () => true }) }));
+vi.mock("@/contexts/TenantContext", () => ({
+  useFilialAtual: () => estado.filial,
+  useTenantAtualId: () => "tenant-1",
+}));
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: { id: "op-1" }, hasRole: () => true }),
+}));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ hasRole: () => true }) }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 vi.mock("@/lib/realtime", () => ({ filtroRealtimePorTenant: () => ({}) }));
-vi.mock("@/features/analytics/hooks/useRealtimeKPIs", () => ({ useRealtimeKPIs: () => "conectado" }));
+vi.mock("@/features/analytics/hooks/useRealtimeKPIs", () => ({
+  useRealtimeKPIs: () => "conectado",
+}));
 
 import { usePicking } from "@/features/picking/hooks/usePicking";
 import { useDistribuicaoTarefas } from "@/hooks/useDistribuicaoTarefas";
 import { useOperationalLive } from "@/features/analytics/hooks/useOperationalLive";
 
 const wrapper = ({ children }: { children: ReactNode }) =>
-  QueryClientProvider({ client: new QueryClient({ defaultOptions: { queries: { retry: false } } }), children });
+  QueryClientProvider({
+    client: new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+    children,
+  });
 
 const eqs = (tabela: string, coluna: string) =>
   estado.registros.filter((r) => r.tabela === tabela && r.coluna === coluna).map((r) => r.valor);
@@ -149,13 +164,19 @@ describe("E467 ponto 4 — monitor operacional (useOperationalLive): tarefas por
     estado.dados = {
       eventos_picking: [],
       eventos_triagem: [],
-      lotes: [{ id: "l-a", status: "aguardando", warehouse_id: "A" }, { id: "l-b", status: "aguardando", warehouse_id: "B" }],
+      lotes: [
+        { id: "l-a", status: "aguardando", warehouse_id: "A" },
+        { id: "l-b", status: "aguardando", warehouse_id: "B" },
+      ],
       tarefas: [
         { id: "t-a", status: "pendente", warehouse_id: "A" },
         { id: "t-a2", status: "pendente", warehouse_id: "A" },
         { id: "t-b", status: "pendente", warehouse_id: "B" },
       ],
-      posicoes_estoque: [{ id: "p-a", status: "ocupado", warehouse_id: "A" }, { id: "p-b", status: "ocupado", warehouse_id: "B" }],
+      posicoes_estoque: [
+        { id: "p-a", status: "ocupado", warehouse_id: "A" },
+        { id: "p-b", status: "ocupado", warehouse_id: "B" },
+      ],
       alertas_historico: [],
     };
   });

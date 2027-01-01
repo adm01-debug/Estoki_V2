@@ -18,15 +18,33 @@ const estado = vi.hoisted(() => ({
   registros: [] as Record<string, unknown>[],
   dados: {
     tarefas: [
-      { id: "t-a", warehouse_id: "A", status: "pendente", tipo: "armazenagem", prioridade: "normal", created_at: "2026-12-01T10:00:00Z" },
-      { id: "t-b", warehouse_id: "B", status: "pendente", tipo: "armazenagem", prioridade: "normal", created_at: "2026-12-01T11:00:00Z" },
+      {
+        id: "t-a",
+        warehouse_id: "A",
+        status: "pendente",
+        tipo: "armazenagem",
+        prioridade: "normal",
+        created_at: "2026-12-01T10:00:00Z",
+      },
+      {
+        id: "t-b",
+        warehouse_id: "B",
+        status: "pendente",
+        tipo: "armazenagem",
+        prioridade: "normal",
+        created_at: "2026-12-01T11:00:00Z",
+      },
     ] as Record<string, unknown>[],
   },
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
   const cliente = () => {
-    const registro = { tabela: "", filtros: [] as { coluna: string; valor: unknown }[], faixa: [0, 499] as [number, number] };
+    const registro = {
+      tabela: "",
+      filtros: [] as { coluna: string; valor: unknown }[],
+      faixa: [0, 499] as [number, number],
+    };
     return registro;
   };
   const responder = (r: ReturnType<typeof cliente>) => {
@@ -38,12 +56,18 @@ vi.mock("@/integrations/supabase/client", () => {
     new Proxy({} as any, {
       get(_alvo, prop) {
         if (prop === "then") {
-          return (onFulfilled: (r: unknown) => unknown) => Promise.resolve(responder(registro)).then(onFulfilled);
+          return (onFulfilled: (r: unknown) => unknown) =>
+            Promise.resolve(responder(registro)).then(onFulfilled);
         }
         return (...args: unknown[]) => {
           if (prop === "eq") {
             registro.filtros.push({ coluna: String(args[0]), valor: args[1] });
-            estado.registros.push({ tabela: registro.tabela, metodo: "eq", coluna: args[0], valor: args[1] });
+            estado.registros.push({
+              tabela: registro.tabela,
+              metodo: "eq",
+              coluna: args[0],
+              valor: args[1],
+            });
           }
           if (prop === "range") {
             registro.faixa = [Number(args[0]), Number(args[1])];
@@ -74,12 +98,13 @@ import { useNotificationOperations } from "@/hooks/useNotificationOperations";
 
 function montar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: ReactNode }) =>
-    QueryClientProvider({ client, children });
+  return ({ children }: { children: ReactNode }) => QueryClientProvider({ client, children });
 }
 
 function filtrosPorTabela(tabela: string) {
-  return estado.registros.filter((r) => r.tabela === tabela && r.metodo === "eq" && r.coluna === "warehouse_id").map((r) => r.valor);
+  return estado.registros
+    .filter((r) => r.tabela === tabela && r.metodo === "eq" && r.coluna === "warehouse_id")
+    .map((r) => r.valor);
 }
 
 describe("E467 ponto 4 — filial em tarefas (Tela Tarefas /useTarefas)", () => {
@@ -121,8 +146,22 @@ describe("E467 ponto 4 — filial em armazenagem (Tela Putaway /usePutaway)", ()
     estado.registros = [];
     estado.filial = null;
     estado.dados.tarefas = [
-      { id: "t-a", warehouse_id: "A", status: "pendente", tipo: "armazenagem", prioridade: "normal", created_at: "2026-12-01T10:00:00Z" },
-      { id: "t-b", warehouse_id: "B", status: "pendente", tipo: "armazenagem", prioridade: "normal", created_at: "2026-12-01T11:00:00Z" },
+      {
+        id: "t-a",
+        warehouse_id: "A",
+        status: "pendente",
+        tipo: "armazenagem",
+        prioridade: "normal",
+        created_at: "2026-12-01T10:00:00Z",
+      },
+      {
+        id: "t-b",
+        warehouse_id: "B",
+        status: "pendente",
+        tipo: "armazenagem",
+        prioridade: "normal",
+        created_at: "2026-12-01T11:00:00Z",
+      },
     ];
   });
 
@@ -151,7 +190,9 @@ describe("E467 ponto 4 — filial nas notificacoes operacionais (useNotification
 
   it("com filial A a fila de tarefas e filtrada por warehouse_id=A", async () => {
     estado.filial = "A";
-    const { result } = renderHook(() => useNotificationOperations({ id: "u-1" }, "operador"), { wrapper: montar() });
+    const { result } = renderHook(() => useNotificationOperations({ id: "u-1" }, "operador"), {
+      wrapper: montar(),
+    });
     await act(async () => {
       await result.current.fetchNotifications();
     });
@@ -160,7 +201,9 @@ describe("E467 ponto 4 — filial nas notificacoes operacionais (useNotification
 
   it("com filial B a fila de tarefas e filtrada por warehouse_id=B", async () => {
     estado.filial = "B";
-    const { result } = renderHook(() => useNotificationOperations({ id: "u-1" }, "operador"), { wrapper: montar() });
+    const { result } = renderHook(() => useNotificationOperations({ id: "u-1" }, "operador"), {
+      wrapper: montar(),
+    });
     await act(async () => {
       await result.current.fetchNotifications();
     });
@@ -170,7 +213,9 @@ describe("E467 ponto 4 — filial nas notificacoes operacionais (useNotification
   it("sem filial resolved a fila de tarefas nao recebe filtro de warehouse_id", async () => {
     estado.filial = null;
     estado.registros = [];
-    const { result } = renderHook(() => useNotificationOperations({ id: "u-1" }, "operador"), { wrapper: montar() });
+    const { result } = renderHook(() => useNotificationOperations({ id: "u-1" }, "operador"), {
+      wrapper: montar(),
+    });
     await act(async () => {
       await result.current.fetchNotifications();
     });
