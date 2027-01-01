@@ -97,8 +97,11 @@ export default function TrocasDevolucoes() {
     resolucao?: string,
     recebimento?: RecebimentoTroca
   ) => {
-    await atualizarStatus(id, newStatus, resolucao, recebimento);
+    // Devolve o resultado: o dialogo de recebimento so pode fechar/soltar o
+    // botao depois que a RPC responder (antes fechava no mesmo tick do clique).
+    const ok = await atualizarStatus(id, newStatus, resolucao, recebimento);
     setRegistroSelecionado(null);
+    return ok;
   };
 
   const handleExportExcel = () => {

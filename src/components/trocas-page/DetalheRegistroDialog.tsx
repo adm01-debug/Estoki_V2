@@ -32,7 +32,7 @@ interface DetalheRegistroDialogProps {
     newStatus: StatusRegistro,
     resolucao?: string,
     recebimento?: RecebimentoTroca
-  ) => void;
+  ) => void | Promise<unknown>;
   // F148: gerarCredito existia no hook sem nenhum consumidor — o credito nunca era emitido.
   onGerarCredito?: (id: string, valor: number) => Promise<boolean>;
 }
@@ -52,6 +52,9 @@ export function DetalheRegistroDialog({
   // substituto tem que sair do saldo. Sem estes campos o recebimento voltava a
   // ser so troca de status, que era exatamente o bug.
   const [recebimentoAberto, setRecebimentoAberto] = useState(false);
+  // Evita disparar a mesma mudanca de status duas vezes (toque repetido no
+  // celular enquanto a primeira ainda esta no ar).
+  const [salvandoStatus, setSalvandoStatus] = useState(false);
   const [posicoes, setPosicoes] = useState<{ id: string; codigo: string }[]>([]);
   const [produtos, setProdutos] = useState<{ id: string; nome: string; sku: string }[]>([]);
   const [posicaoRetorno, setPosicaoRetorno] = useState("");
@@ -95,7 +98,7 @@ export function DetalheRegistroDialog({
     setRecebimentoAberto(true);
   };
 
-  const confirmarRecebimento = () => {
+  const confirmarRecebimento = async () => {
     const precisaSubstituto = registro.tipo === "troca";
     if (precisaSubstituto && !substitutoId) {
       toast.error(t("trocas.substitutoObrigatorio"));
@@ -106,12 +109,21 @@ export function DetalheRegistroDialog({
       toast.error(t("trocas.quantidadeInvalida"));
       return;
     }
-    onStatusChange(registro.id, "recebido", undefined, {
-      posicao_retorno_id: posicaoRetorno || null,
-      substituir_produto_id: precisaSubstituto ? substitutoId : null,
-      substituir_quantidade: precisaSubstituto ? qtd : null,
-    });
-    setRecebimentoAberto(false);
+    if (salvandoStatus) return;
+    setSalvandoStatus(true);
+    try {
+      // A ordem "fecha o dialogo por ultimo" importa: setRecebimentoAberto(false)
+      // no mesmo tick desmonta este pedaco da arvore e a gravacao nunca sai do
+      // navegador (o toast de erro nem chega a ser enfileirado).
+      await onStatusChange(registro.id, "recebido", undefined, {
+        posicao_retorno_id: posicaoRetorno || null,
+        substituir_produto_id: precisaSubstituto ? substitutoId : null,
+        substituir_quantidade: precisaSubstituto ? qtd : null,
+      });
+      setRecebimentoAberto(false);
+    } finally {
+      setSalvandoStatus(false);
+    }
   };
 
   const valorSugeridoCredito = registro.valor_total ?? registro.valor_unitario ?? 0;
@@ -385,7 +397,10 @@ export function DetalheRegistroDialog({
               <Button variant="outline" onClick={() => setRecebimentoAberto(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button onClick={confirmarRecebimento}>{t("common.confirm")}</Button>
+              <Button onClick={confirmarRecebimento} disabled={salvandoStatus}>
+                {salvandoStatus ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {t("common.confirm")}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
