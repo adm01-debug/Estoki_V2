@@ -23,6 +23,7 @@ export function useLIFO(produtoId?: string) {
           produto:produtos(nome, sku)
         `
           )
+          .eq("eh_teste", false)
           .gt("quantidade_atual", 0)
           .order("data_recebimento", { ascending: false })
           .order("id")

@@ -49,6 +49,7 @@ Deno.serve(async (req) => {
     let consultaLotes = supabase
       .from("lotes")
       .select("id, produto_id, numero_lote, data_validade, quantidade_atual")
+      .eq("eh_teste", false)
       .lte("data_validade", thresholdDate.toISOString().slice(0, 10));
     // service_role ignora RLS: sessao de usuario so alerta lotes do proprio tenant.
     if (aut.tenantId) consultaLotes = consultaLotes.eq("tenant_id", aut.tenantId);

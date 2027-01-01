@@ -320,7 +320,8 @@ export default function LotesPage() {
           </motion.div>
 
           {/* Charts */}
-          {lotes.length > 0 && <LotesCharts lotes={lotes} />}
+          {/* E314: lote de prova nao entra nos graficos de estoque */}
+          {lotes.length > 0 && <LotesCharts lotes={lotes.filter((l) => l.eh_teste !== true)} />}
 
           {/* Search & Filter */}
           <div className="flex gap-2">
