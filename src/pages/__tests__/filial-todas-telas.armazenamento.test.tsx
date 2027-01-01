@@ -78,7 +78,7 @@ describe("E467 ponto 4 — tela Armazenamento (fila de tarefas de armazenagem)",
 
   it("com filial A a fila consultada leva warehouse_id=A e mostra so SKU-A", async () => {
     estado.filial = "A";
-    render(<MemoryRouter><ArmazenamentoPage /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/armazenamento?produtoId=p-1&sku=SKU-X"]}><ArmazenamentoPage /></MemoryRouter>);
     await waitFor(() => expect(eqsFilial()).toContain("A"));
     await waitFor(() => expect(screen.getByText("Fila de Armazenagem (1)")).toBeInTheDocument());
     expect(screen.getByText("SKU-A")).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("E467 ponto 4 — tela Armazenamento (fila de tarefas de armazenagem)",
   it("com filial B a fila consultada leva warehouse_id=B e mostra so SKU-B", async () => {
     estado.filial = "B";
     estado.registros = [];
-    render(<MemoryRouter><ArmazenamentoPage /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/armazenamento?produtoId=p-1&sku=SKU-X"]}><ArmazenamentoPage /></MemoryRouter>);
     await waitFor(() => expect(eqsFilial()).toContain("B"));
     await waitFor(() => expect(screen.getByText("Fila de Armazenagem (1)")).toBeInTheDocument());
     expect(screen.getByText("SKU-B")).toBeInTheDocument();
