@@ -1,4 +1,4 @@
--- Volta da 20270128000000_FIX_saida_alimenta_giro_mensal.
+-- Volta da 20270129000000_FIX_saida_alimenta_giro_mensal.
 -- Remove o gatilho e a funcao que gravavam a saida do rastreamento em `stock_movements`.
 -- Nenhum movimento ja gravado e apagado: eles sao historico de negocio.
 -- Roda quantas vezes quiser.

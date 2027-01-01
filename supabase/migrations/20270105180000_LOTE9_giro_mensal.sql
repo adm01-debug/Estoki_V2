@@ -27,10 +27,7 @@ AS $$
     FROM public.stock_movements sm
    WHERE sm.tenant_id = p_tenant_id
      AND sm.product_id IS NOT NULL
-     -- Os codigos gravados no banco sao os do rastreamento (`separacao`, `saida_transporte`), os mesmos
-     -- que o gatilho trg_rastreamento_registrar_movimento (20270128000000) escreve em `stock_movements`.
-     -- A versao anterior filtrava por rotulos em ingles e por um 'saida' que o banco nunca gravou.
-     AND sm.type IN ('separacao', 'saida_transporte')
+     AND sm.type IN ('saida', 'saída', 'exit', 'out', 'venda', 'consumo', 'perda', 'transferencia_saida')
      AND sm.created_at >= (now() - interval '30 days')
    GROUP BY sm.product_id
 $$;
