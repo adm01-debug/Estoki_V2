@@ -2929,6 +2929,7 @@ export type Database = {
           data_fabricacao: string | null
           data_recebimento: string
           data_validade: string | null
+          eh_teste: boolean
           fornecedor: string | null
           id: string
           nf_entrada: string | null
@@ -2960,6 +2961,7 @@ export type Database = {
           data_fabricacao?: string | null
           data_recebimento?: string
           data_validade?: string | null
+          eh_teste?: boolean
           fornecedor?: string | null
           id?: string
           nf_entrada?: string | null
@@ -2990,6 +2992,7 @@ export type Database = {
           data_fabricacao?: string | null
           data_recebimento?: string
           data_validade?: string | null
+          eh_teste?: boolean
           fornecedor?: string | null
           id?: string
           nf_entrada?: string | null

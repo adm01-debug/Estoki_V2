@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
   counts: [] as number[],
   countIndex: 0,
   failAt: -1,
-  selectCalls: [] as Array<{ table: string; head: boolean }>,
+  selectCalls: [] as Array<{ table: string; head: boolean; filtros: Record<string, unknown> }>,
 }));
 
 vi.mock("../useRealtimeKPIs", () => ({
@@ -24,14 +24,18 @@ vi.mock("@/integrations/supabase/client", () => {
 
     builder.select = vi.fn((_cols: string, opts?: { head?: boolean }) => {
       isCount = opts?.head === true;
-      state.selectCalls.push({ table, head: isCount });
+      state.selectCalls.push({ table, head: isCount, filtros: {} });
       if (isCount) {
         countPosition = state.countIndex;
         state.countIndex += 1;
       }
       return builder;
     });
-    builder.eq = vi.fn(self);
+    const registro = () => state.selectCalls[state.selectCalls.length - 1];
+    builder.eq = vi.fn((coluna: string, valor: unknown) => {
+      registro().filtros[coluna] = valor;
+      return builder;
+    });
     builder.is = vi.fn(self);
     builder.not = vi.fn(self);
     builder.gte = vi.fn(self);
@@ -104,6 +108,20 @@ describe("useOperationalLive — contagens no servidor (E-155)", () => {
     const listas = state.selectCalls.filter((c) => !c.head);
     expect(contagens).toHaveLength(16);
     expect(listas).toHaveLength(2);
+  });
+
+  it("exclui lote de prova (eh_teste=false) das tres contagens de lotes", async () => {
+    // E314: a RLS de `lotes` nao filtra `eh_teste`; o KPI de lotes precisa pedir o filtro no banco.
+    const { result } = renderLive();
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+
+    const contagensLotes = state.selectCalls.filter(
+      (c) => c.head && c.table === "lotes"
+    );
+    expect(contagensLotes).toHaveLength(3);
+    for (const c of contagensLotes) {
+      expect(c.filtros.eh_teste).toBe(false);
+    }
   });
 
   it("propaga o erro do banco em vez de mostrar zeros", async () => {

@@ -88,6 +88,7 @@ export default function AssistenteIA() {
       supabase
         .from("lotes")
         .select("numero_lote, produto_id, quantidade_atual, data_validade, status")
+        .eq("eh_teste", false)
         .limit(50),
       supabase.from("posicoes_estoque").select("codigo, status, zona, tipo").limit(100),
     ]);

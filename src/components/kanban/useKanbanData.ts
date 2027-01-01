@@ -34,6 +34,8 @@ export function useKanbanData() {
           .select(
             "id, numero_lote, status, quantidade_atual, quantidade_inicial, quantidade_conferida, fornecedor, nf_entrada, data_recebimento, data_validade, updated_at, produto_id, produtos(nome, sku)"
           )
+          // E314: lote da prova diaria nao e trabalho de armazem; no quadro ele virava card fantasma.
+          .eq("eh_teste", false)
           .order("updated_at", { ascending: false })
           .order("id")
           .range(de, ate)
