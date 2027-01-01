@@ -3753,6 +3753,22 @@ const LOTES_261227 = [
       "coalesce(pg_get_functiondef(to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)')), '') like '%AND l.status IN%'",
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
+  {
+    arquivo: "20270203000000_E150_exclusao_vira_arquivamento.sql",
+    nome: "E150_exclusao_vira_arquivamento",
+    // Trechos que SO a E150 escreve: as marcas de arquivamento e o gatilho de auditoria.
+    aplicado:
+      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='clientes' and column_name='arquivado_em') and " +
+      "exists(select 1 from information_schema.columns where table_schema='public' and table_name='suppliers' and column_name='arquivado_em') and " +
+      "to_regprocedure('public.e150_registrar_exclusao()') is not null and " +
+      "exists(select 1 from pg_trigger where tgname='e150_audit_delete')",
+    dependencias: [
+      ["public.clientes", "to_regclass('public.clientes') is not null"],
+      ["public.suppliers", "to_regclass('public.suppliers') is not null"],
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+      ["public.categorias", "to_regclass('public.categorias') is not null"],
+    ],
+  },
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
