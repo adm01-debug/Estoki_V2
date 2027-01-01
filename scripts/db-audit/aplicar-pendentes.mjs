@@ -3753,7 +3753,7 @@ const LOTES_261227 = [
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
   {
-    arquivo: "20270113000000_E150_exclusao_vira_arquivamento.sql",
+    arquivo: "20270203000000_E150_exclusao_vira_arquivamento.sql",
     nome: "E150_exclusao_vira_arquivamento",
     // Trechos que SO a E150 escreve: as marcas de arquivamento e o gatilho de auditoria.
     aplicado:
