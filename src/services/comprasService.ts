@@ -68,6 +68,7 @@ export async function listarFornecedores(): Promise<Fornecedor[]> {
     supabase
       .from("suppliers")
       .select("id, name, email, lead_time_days")
+      .is("arquivado_em", null)
       .order("name")
       .order("id")
       .range(de, ate)
@@ -100,9 +101,15 @@ export async function salvarFornecedor(dados: DadosFornecedor): Promise<void> {
   if (error) throw error;
 }
 
+// E150: excluir virou arquivar. Apagar de vez levava junto o historico de compras do
+// fornecedor; a coluna arquivado_em tira da lista sem perder o registro.
 export async function excluirFornecedor(id: string): Promise<void> {
-  const resultado = await supabase.from("suppliers").delete().eq("id", id).select("id");
-  exigirLinhaAfetada(resultado, "excluir o fornecedor");
+  const resultado = await supabase
+    .from("suppliers")
+    .update({ arquivado_em: new Date().toISOString() })
+    .eq("id", id)
+    .select("id");
+  exigirLinhaAfetada(resultado, "arquivar o fornecedor");
 }
 
 export async function listarPedidos(): Promise<PedidoCompra[]> {
