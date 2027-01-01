@@ -1,9 +1,19 @@
--- O pedido formalizado do Champions deixa de levar o retorno embrulhado em
+-- 20270201000000_FIX_eventos_tratador_pedido_null
+--
+-- Defeito: o pedido formalizado do Champions levava o retorno embrulhado em
 -- jsonb_build_object('pedido', ...). O operador || nao propaga NULL: quando
 -- registrar_pedido_formalizado devolvesse NULL, o evento sairia como processado com
--- "pedido": null e o pedido sumiria sem erro. Agora o retorno entra pelo || como nos
--- outros ramos (ocorrencia.resolvida), e NULL estoura em qualquer caminho futuro.
--- Texto do resto da funcao = exatamente o que esta em producao em 30/12/2026.
+-- "pedido": null e o pedido sumiria sem erro (perda silenciosa).
+--
+-- Correcao: o ramo do pedido passa a (1) guardar o retorno em v_ret, (2) chamar
+-- exigir_ramo_do_tratador('pedido formalizado') quando v_ret for nulo, fazendo o
+-- evento FALHAR e voltar para reprocessar, e (3) devolver o mesmo objeto
+-- {"tratador","tipo","pedido": v_ret} de antes. O resto da funcao e o texto que
+-- esta em producao (20270125000000 e posterior NAO mexem nestes ramos).
+-- O CREATE OR REPLACE abaixo substitui o corpo inteiro; nao depende do formato
+-- anterior do ramo. A 20270125000000 (anterior no nome) acrescenta a mesma
+-- verificacao IF v_ret IS NULL no mesmo ramo; esta a repete com o mesmo texto, o
+-- que e inofensivo.
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -40,8 +50,12 @@ begin
     if coalesce(e.origem, '') not in ('champions', 'promo_champions') then
       raise exception 'pedido.formalizado de origem não aceita: %', coalesce(e.origem, '(vazia)');
     end if;
+    v_ret := public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados);
+    if v_ret is null then
+      perform public.exigir_ramo_do_tratador('pedido formalizado');
+    end if;
     return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo)
-           || public.registrar_pedido_formalizado(e.evento_id, coalesce(e.ocorrido_em, e.recebido_em), e.ids, e.dados);
+           || jsonb_build_object('pedido', v_ret);
   end if;
 
   if e.tipo = 'kit.rota.teste' then

@@ -1,4 +1,4 @@
--- Desfaz 20270121000000_FIX_eventos_tratador_pedido_null.sql e devolve
+-- Desfaz 20270201000000_FIX_eventos_tratador_pedido_null.sql e devolve
 -- eventos_tratador_do_sistema ao texto que esta em producao em 30/12/2026.
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb

@@ -3653,12 +3653,15 @@ const LOTES_261227 = [
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
   {
-    arquivo: "20270121000000_FIX_eventos_tratador_pedido_null.sql",
+    arquivo: "20270201000000_FIX_eventos_tratador_pedido_null.sql",
     nome: "FIX_eventos_tratador_pedido_null",
-    // Prova da aplicacao: o ramo do pedido deixa de embrulhar o retorno de registrar_pedido_formalizado.
+    // Prova da aplicacao: o ramo do pedido guarda o retorno em v_ret e chama
+    // exigir_ramo_do_tratador quando ele vem nulo (o evento falha e reprocessa),
+    // em vez de sair {"pedido": null} como processado.
     aplicado:
-      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') " +
-      "like '%|| public.registrar_pedido_formalizado(%'",
+      "to_regprocedure('public.exigir_ramo_do_tratador(text)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%v_ret := public.registrar_pedido_formalizado%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.eventos_tratador_do_sistema(uuid)')), '') like '%perform public.exigir_ramo_do_tratador(''pedido formalizado'')%'",
     dependencias: [["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"]],
   },
   {
