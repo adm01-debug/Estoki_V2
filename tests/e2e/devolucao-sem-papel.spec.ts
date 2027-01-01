@@ -95,15 +95,25 @@ test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao"
   await expect(confirmar).toBeVisible({ timeout: 10000 });
   await confirmar.click();
 
-  // A recusa chega como mensagem visivel (sem [object Object]): o hook traduz o 42501
+  // A recusa chega como mensagem visivel (sem [object Object]): o hook traduz o 42501.
+  // Esperar a RPC (e nao o toast) e o que fecha a corrida do Mobile Safari/webkit:
+  // o toque no "Confirmar" so AGENDA o fetch. Antes, `vistos.length` era conferido
+  // logo apos os 5s do toast; quando o webkit mobile atrasava o envio, o toast
+  // aparecia por ja estar na tela e a RPC chegava depois do assert -- falha sem
+  // defeito no codigo (main vermelha em 9162833, execucao 53054615995).
+  await expect
+    .poll(() => vistos.length, {
+      message: "a RPC mover_status_devolucao foi chamada",
+      timeout: 15000,
+    })
+    .toBeGreaterThan(0);
+
   const erro = page.locator("[data-sonner-toast], [role='status'], [role='alert'], li").filter({
     hasText: /nao tem permissao para mover em devolucao/i,
   });
   await expect(erro.first()).toBeVisible({ timeout: 5000 });
   await expect(erro.first()).not.toContainText("[object Object]");
   console.log("[DBG-TOAST]", (await erro.first().innerText()).replace(/\s+/g, " ").trim());
-
-  expect(vistos.length, "a RPC mover_status_devolucao foi chamada").toBeGreaterThan(0);
 
   // E o essencial: nada de "sucesso" falso e nada de tela em branco
   await expect(page.getByText(/Devolu[çc][ãa]o recebida/i)).toHaveCount(0);
