@@ -546,6 +546,9 @@ const NOTIFICACOES_DONO_E_POR_TENANT =
 // 20261127 escondia a 20261126194000 (refresh das matviews do dashboard), criada fora de ordem.
 const CORTE_COBERTURA = "20261126";
 
+const LOTES_EH_TESTE =
+  "exists(select 1 from information_schema.columns where table_schema='public' and table_name='lotes' and column_name='eh_teste')";
+
 const PENDENCIAS = [
   {
     arquivo: "20261123080000_WMS_system_settings.sql",
@@ -3768,6 +3771,22 @@ const LOTES_261227 = [
       ["public.produtos", "to_regclass('public.produtos') is not null"],
       ["public.categorias", "to_regclass('public.categorias') is not null"],
     ],
+  },
+  {
+    arquivo: "20270204000000_E314_indicadores_360_sem_lote_de_prova.sql",
+    nome: "E314_indicadores_360_sem_lote_de_prova",
+    // So a E314 filtra o lote de prova nos indicadores.
+    aplicado:
+      "exists(select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'indicadores_360_estoki' and p.prosrc like '%eh_teste%')",
+    dependencias: [["lotes.eh_teste", LOTES_EH_TESTE]],
+  },
+  {
+    arquivo: "20270204010000_E314_movimento_sem_lote_de_prova.sql",
+    nome: "E314_movimento_sem_lote_de_prova",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.rastreamento_registrar_movimento()')), '') like '%eh_teste%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid,uuid)')), '') like '%eh_teste%'",
+    dependencias: [["lotes.eh_teste", LOTES_EH_TESTE]],
   },
 ];
 
