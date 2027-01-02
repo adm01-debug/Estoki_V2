@@ -33,4 +33,16 @@ describe("U-036 - destino pos-login", () => {
     expect(caminhoInterno(null)).toBeNull();
     expect(caminhoInterno(undefined)).toBeNull();
   });
+
+  it("a propria tela de entrada nao vira destino (sem laco)", () => {
+    for (const rota of ["/auth", "/auth/login", "/auth?redirectTo=%2Fx", "/2fa"]) {
+      expect(caminhoInterno(rota)).toBeNull();
+    }
+    expect(caminhoInterno("/authorizacoes")).toBe("/authorizacoes");
+  });
+
+  it("devolve endereco com parametros e ancora exatamente como pedido", () => {
+    const pedido = "/pedidos/abc?aba=itens#linha-2";
+    expect(destinoPosLogin(`?redirectTo=${encodeURIComponent(pedido)}`)).toBe(pedido);
+  });
 });

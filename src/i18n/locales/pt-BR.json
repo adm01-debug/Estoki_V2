@@ -1845,5 +1845,18 @@
     "orderedList": "Lista numerada",
     "blockquote": "Citação",
     "formatting": "Formatação"
+  },
+  "semDado": {
+    "semDado": "Sem dado",
+    "erro": "Erro ao carregar",
+    "buscaFalhou": "Não foi possível buscar agora. Tente de novo.",
+    "semAlertas": "Nenhum alerta nos indicadores atuais.",
+    "rankingAcuracidade": "Sem dado de acuracidade por operador.",
+    "estatisticas": "Estatísticas Operacionais",
+    "triagensHoje": "Triagens Hoje",
+    "acuracidadeMedia": "Acuracidade Média",
+    "tempoSessao": "Tempo de Sessão",
+    "scoreAcuracidade": "Score de Acuracidade",
+    "nivel": "Nível {{nivel}}"
   }
 }

@@ -64,6 +64,7 @@ import { useTranslation } from "react-i18next";
 import { TriagemStatsCards } from "../components/formulario/TriagemStatsCards";
 import { getStatus, statusConfig, formatDate } from "../components/formulario/triagemHelpers";
 import { TriagemListItem } from "../components/triagem-page/TriagemListItem";
+import { MeuDesempenhoCard } from "../components/triagem-page/MeuDesempenhoCard";
 import { QuickScanner } from "../components/triagem-page/QuickScanner";
 import { filtroDeTravados } from "../services/triagemIndicadores";
 import { ordemFila } from "../services/triagemConclusao";
@@ -556,34 +557,7 @@ export default function TriagemPage() {
 
             {/* Advanced Quality HUD */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-              <motion.div
-                whileHover={{ y: -4 }}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/40 bg-background p-4 shadow-xs transition-all hover:shadow-md"
-              >
-                <div className="absolute top-0 right-0 p-2 opacity-10 transition-opacity group-hover:opacity-20">
-                  <Trophy className="h-12 w-12 text-primary" />
-                </div>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-                    <TrendingUp className="h-5 w-5 text-primary" />
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="border-primary/20 bg-primary/5 text-[9px] font-bold text-primary uppercase"
-                  >
-                    <Star className="mr-1 h-3 w-3 fill-warning text-warning" /> Nível 14
-                  </Badge>
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
-                    Score de Acuracidade
-                  </p>
-                  <p className="text-2xl font-black text-foreground">99.8%</p>
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-                    <div className="h-full bg-primary" style={{ width: "99.8%" }} />
-                  </div>
-                </div>
-              </motion.div>
+              <MeuDesempenhoCard />
 
               <motion.div
                 whileHover={{ y: -4 }}
@@ -650,7 +624,7 @@ export default function TriagemPage() {
                   <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                     Lotes Platinum (30d)
                   </p>
-                  <p className="text-2xl font-black text-foreground">Ativo</p>
+                  <p className="text-2xl font-black text-foreground">{t("semDado.semDado")}</p>
                 </div>
               </motion.div>
             </div>
@@ -681,60 +655,7 @@ export default function TriagemPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                {[
-                  {
-                    name: "Ana Silva",
-                    accuracy: "99.9%",
-                    items: 1240,
-                    rank: 1,
-                    color: "text-warning",
-                  },
-                  {
-                    name: "Carlos Oliveira",
-                    accuracy: "99.5%",
-                    items: 980,
-                    rank: 2,
-                    color: "text-muted-foreground",
-                  },
-                  {
-                    name: "Juliana Mendes",
-                    accuracy: "99.2%",
-                    items: 850,
-                    rank: 3,
-                    color: "text-primary",
-                  },
-                ].map((op, idx) => (
-                  <div
-                    key={idx}
-                    className="flex cursor-default items-center gap-4 rounded-2xl border border-border/40 bg-background/50 p-4 transition-all hover:scale-[1.02] hover:border-primary/40"
-                  >
-                    <div
-                      className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-full text-lg font-black",
-                        op.color
-                      )}
-                    >
-                      {op.rank}º
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-black">{op.name}</p>
-                      <div className="mt-1 flex items-center gap-2">
-                        <Badge variant="outline" className="h-4 px-1 text-[9px] font-black">
-                          {op.accuracy}
-                        </Badge>
-                        <span className="text-[10px] text-muted-foreground">{op.items} itens</span>
-                      </div>
-                    </div>
-                    <Star
-                      className={cn(
-                        "h-4 w-4",
-                        op.rank === 1 ? "fill-warning text-warning" : "text-muted-foreground"
-                      )}
-                    />
-                  </div>
-                ))}
-              </div>
+              <p className="text-sm text-muted-foreground">{t("semDado.rankingAcuracidade")}</p>
             </motion.div>
           )}
 

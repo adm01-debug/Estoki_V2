@@ -18,11 +18,18 @@ const linhas: Record<string, unknown[]> = {
   posicoes_estoque: [{ id: "pos-9", codigo: "A-09-01", zona: "A" }],
 };
 
+const falhaEm = vi.hoisted(() => ({ tabela: "" }));
+
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (tabela: string) => ({
       select: () => ({
-        ilike: () => ({ limit: async () => ({ data: linhas[tabela] ?? [], error: null }) }),
+        ilike: () => ({
+          limit: async () =>
+            tabela === falhaEm.tabela
+              ? { data: null, error: { message: "falha" } }
+              : { data: linhas[tabela] ?? [], error: null },
+        }),
       }),
     }),
   },
@@ -30,6 +37,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 beforeEach(() => {
   navigateMock.mockReset();
+  falhaEm.tabela = "";
   localStorage.clear();
   globalThis.ResizeObserver ??= class {
     observe() {}
@@ -71,5 +79,26 @@ describe("GlobalSearchDialog", () => {
 
     await userEvent.click(opcoes.find((o) => o.textContent?.includes("A-09-01"))!);
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith("/posicoes?posicao=pos-9"));
+  });
+
+  it("leva o pedido encontrado para o proprio pedido", async () => {
+    linhas.orders = [{ id: "ped-9", codigo: "PED-TESTE", cliente_nome: "Cliente A" }];
+    abrir();
+    fireEvent.change(screen.getByPlaceholderText("O que você está procurando?"), {
+      target: { value: "PED-ção #1" },
+    });
+    await screen.findByText("Resultados do Banco (4)");
+    fireEvent.click(screen.getByText("Pedido"));
+    expect(navigateMock).toHaveBeenCalledWith("/pedidos/ped-9");
+    expect(navigateMock).toHaveBeenCalledTimes(1);
+    delete linhas.orders;
+  });
+
+  it("falha na consulta mostra erro, nao 'nenhum resultado'", async () => {
+    falhaEm.tabela = "orders";
+    abrir();
+    await buscar("cane");
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("Nenhum resultado encontrado.")).toBeNull();
   });
 });
