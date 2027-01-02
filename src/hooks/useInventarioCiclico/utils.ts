@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types";
 
 export const mapCiclo = (data: any): Ciclo => ({
@@ -92,7 +93,7 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
     }>((de, ate) =>
       supabase
         .from("inventario_contagens")
-        .select("status, recontagem_necessaria")
+        .select("status, recontagem_necessaria, lote:lotes(eh_teste)")
         .eq("ciclo_id", cicloId)
         .order("id")
         .range(de, ate)
@@ -100,8 +101,12 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
 
     const total = Math.max(ciclo?.total_posicoes ?? 0, contagens.length);
     const contados = contagens.filter((c) => c.status !== "pendente").length;
-    const divergentes = contagens.filter((c) => c.recontagem_necessaria).length;
-    const acuracidade = contados > 0 ? ((contados - divergentes) / contados) * 100 : 0;
+    // E314: lote de prova conta no progresso (e fila de trabalho), nunca em divergencia/acuracidade.
+    const reais = semLoteDeProva(contagens);
+    const avaliadas = reais.filter((c) => c.status !== "pendente").length;
+    const divergentes = reais.filter((c) => c.recontagem_necessaria).length;
+    // So contagem de prova: `null` (sem avaliacao), para o ciclo nao entrar na media como 0%.
+    const acuracidade = avaliadas > 0 ? ((avaliadas - divergentes) / avaliadas) * 100 : null;
 
     const resultado = await supabase
       .from("inventario_ciclos")
@@ -109,7 +114,7 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
         total_posicoes: total,
         posicoes_contadas: contados,
         divergencias_encontradas: divergentes,
-        acuracidade: Math.round(acuracidade * 100) / 100,
+        acuracidade: acuracidade === null ? null : Math.round(acuracidade * 100) / 100,
       })
       .eq("id", cicloId)
       .select("id");
