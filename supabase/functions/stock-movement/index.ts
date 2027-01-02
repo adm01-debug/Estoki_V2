@@ -315,8 +315,11 @@ Deno.serve(
         let query = supabase
           .from("rastreamento_historico")
           .select(
-            "id, produto_id, posicao_id, lote_id, tipo_evento, quantidade, descricao, operador_id, created_at, produtos(nome, sku), lotes(numero_lote)",
+            "id, produto_id, posicao_id, lote_id, tipo_evento, quantidade, descricao, operador_id, created_at, produtos(nome, sku), lotes(numero_lote), prova:lotes()",
           )
+          // E314: anti-join — movimentacao de lote de prova fora do historico.
+          .eq("prova.eh_teste", true)
+          .is("prova", null)
           .order("created_at", { ascending: false })
           .limit(limit);
         if (typeof data.product_id === "string") query = query.eq("produto_id", data.product_id);

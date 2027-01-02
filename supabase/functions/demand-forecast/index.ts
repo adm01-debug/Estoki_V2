@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
 
     let query = supabase
       .from("rastreamento_historico")
-      .select("produto_id, quantidade, created_at, tipo_evento")
+      .select("produto_id, quantidade, created_at, tipo_evento, lote:lotes(eh_teste)")
       .gte("created_at", from.toISOString())
       .lte("created_at", to.toISOString())
       .in("tipo_evento", ["saida_transporte", "entrega", "separacao"])
@@ -64,7 +64,8 @@ Deno.serve(async (req) => {
     const perProduct = new Map<string, Array<{ data: string; quantidade: number }>>();
     for (const e of events ?? []) {
       const pid = e.produto_id;
-      if (!pid) continue;
+      // E314: movimentacao de lote de prova nao entra na previsao.
+      if (!pid || (e.lote as { eh_teste?: boolean } | null)?.eh_teste) continue;
       const arr = perProduct.get(pid) ?? [];
       arr.push({ data: e.created_at as string, quantidade: Number(e.quantidade) || 0 });
       perProduct.set(pid, arr);

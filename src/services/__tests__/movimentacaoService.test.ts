@@ -14,6 +14,7 @@ function chain(overrides: Record<string, any> = {}) {
   const base: any = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
+    is: vi.fn().mockReturnThis(),
     gte: vi.fn().mockReturnThis(),
     lte: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
@@ -48,6 +49,9 @@ describe("movimentacaoService", () => {
     });
     (supabase.from as any).mockReturnValue(mock);
     const out = await movimentacaoService.getAll({ page: 2, pageSize: 10 });
+    // E314: o total e a lista saem sem o lote de prova (anti-join na propria consulta).
+    expect(mock.eq).toHaveBeenCalledWith("prova.eh_teste", true);
+    expect(mock.is).toHaveBeenCalledWith("prova", null);
     expect(out.total).toBe(42);
     expect(out.data[0]).toMatchObject({
       id: "m1",
