@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Search,
   Package,
@@ -55,7 +56,7 @@ const rotaDoResultado = (result: SearchResult) => {
   if (result.type === "produto") return `${base}?produto=${id}`;
   if (result.type === "posicao") return `${base}?posicao=${id}`;
   if (result.type === "lote") return `${base}?verLote=${id}`;
-  return base;
+  return `${base}/${id}`;
 };
 
 interface GlobalSearchDialogProps {
@@ -67,6 +68,8 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [falhou, setFalhou] = useState(false);
+  const { t } = useTranslation();
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   // Load recent searches
   useEffect(() => {
@@ -95,16 +98,18 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
   useEffect(() => {
     if (!debouncedQuery || debouncedQuery.length < 2) {
       setResults([]);
+      setFalhou(false);
       return;
     }
 
     const search = async () => {
       setLoading(true);
+      setFalhou(false);
       const searchTerm = `%${debouncedQuery}%`;
       const allResults: SearchResult[] = [];
 
       try {
-        const [produtos, lotes, posicoes] = await Promise.all([
+        const [produtos, lotes, posicoes, pedidos] = await Promise.all([
           supabase.from("produtos").select("id, sku, nome").ilike("nome", searchTerm).limit(3),
           supabase
             .from("lotes")
@@ -116,7 +121,18 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
             .select("id, codigo, zona")
             .ilike("codigo", searchTerm)
             .limit(3),
+          supabase
+            .from("orders")
+            .select("id, codigo, cliente_nome")
+            .ilike("codigo", searchTerm)
+            .limit(3),
         ]);
+        // O cliente do banco nao lanca: sem olhar `error`, falha virava "nenhum resultado".
+        setFalhou([produtos, lotes, posicoes, pedidos].some((r) => r.error));
+
+        pedidos.data?.forEach((p) =>
+          allResults.push({ id: p.id, type: "pedido", title: p.codigo, subtitle: p.cliente_nome })
+        );
 
         produtos.data?.forEach((p) =>
           allResults.push({ id: p.id, type: "produto", title: p.nome, subtitle: `SKU: ${p.sku}` })
@@ -140,7 +156,8 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
 
         setResults(allResults);
       } catch {
-        // silently fail
+        setResults([]);
+        setFalhou(true);
       } finally {
         setLoading(false);
       }
@@ -187,7 +204,12 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
             </div>
           </div>
         )}
-        <CommandEmpty>{!loading && "Nenhum resultado encontrado."}</CommandEmpty>
+        <CommandEmpty>{!loading && !falhou && "Nenhum resultado encontrado."}</CommandEmpty>
+        {falhou && !loading && (
+          <div role="alert" className="px-4 py-3 text-xs text-destructive">
+            {t("semDado.buscaFalhou")}
+          </div>
+        )}
 
         {/* O minimo de 2 caracteres era silencioso (`:85`): com 1 letra a lista zerava sem dizer por que. */}
         {query.length === 1 && (

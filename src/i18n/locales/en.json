@@ -1845,5 +1845,20 @@
     "orderedList": "Numbered list",
     "blockquote": "Quote",
     "formatting": "Formatting"
+  },
+  "semDado": {
+    "hubAviso": "There is no unit registry or synchronization between units yet.",
+    "unidades": "No units registered.",
+    "semDado": "No data",
+    "erro": "Failed to load",
+    "buscaFalhou": "Search is unavailable right now. Try again.",
+    "semAlertas": "No alerts for the current indicators.",
+    "rankingAcuracidade": "No accuracy data per operator.",
+    "estatisticas": "Operational Statistics",
+    "triagensHoje": "Triages Today",
+    "acuracidadeMedia": "Average Accuracy",
+    "tempoSessao": "Session Time",
+    "scoreAcuracidade": "Accuracy Score",
+    "nivel": "Level {{nivel}}"
   }
 }

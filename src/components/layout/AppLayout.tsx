@@ -153,7 +153,7 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
   if (loading) return <AuthLoading />;
   if (!user) {
     // U-036: guarda o destino para o login devolver o usuário à tela pedida.
-    const destino = encodeURIComponent(`${location.pathname}${location.search}`);
+    const destino = encodeURIComponent(`${location.pathname}${location.search}${location.hash}`);
     return <Navigate to={`/auth?redirectTo=${destino}`} replace />;
   }
 

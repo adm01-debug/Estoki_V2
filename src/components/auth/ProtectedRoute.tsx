@@ -54,7 +54,9 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (!user) {
     // U-036: preserva o destino para o login devolver o usuário à tela pedida.
-    const destino = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
+    const destino = encodeURIComponent(
+      `${window.location.pathname}${window.location.search}${window.location.hash}`
+    );
     return <Navigate to={`/auth?redirectTo=${destino}`} replace />;
   }
 
@@ -63,7 +65,9 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     return (
       <Navigate
         to="/2fa"
-        state={{ returnTo: `${window.location.pathname}${window.location.search}` }}
+        state={{
+          returnTo: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+        }}
         replace
       />
     );

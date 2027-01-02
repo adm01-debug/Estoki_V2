@@ -1,15 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Sparkles,
-  TrendingUp,
-  TrendingDown,
-  AlertCircle,
-  Zap,
-  ShieldCheck,
-  Target,
-  BarChart3,
-} from "lucide-react";
+import { Sparkles, TrendingUp, TrendingDown, AlertCircle, Target, BarChart3 } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { DashboardKPIs } from "@/features/dashboard/hooks/useDashboard";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/utils/haptics";
@@ -20,6 +12,7 @@ interface DynamicAIInsightsProps {
 
 export const DynamicAIInsights = ({ kpis }: DynamicAIInsightsProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { t } = useTranslation();
 
   const insights = useMemo(() => {
     const { taxaOcupacao, giroMedio, triagensPendentes, itensParados30dias } = kpis;
@@ -69,43 +62,32 @@ export const DynamicAIInsights = ({ kpis }: DynamicAIInsightsProps) => {
       });
     }
 
-    // Default positive insights
-    list.push({
-      id: "fluxo-otimizado",
-      title: "Fluxo Otimizado",
-      message:
-        "As operações estão operando em ritmo de excelência. O Lead Time médio está 12% melhor que no mês passado.",
-      icon: <ShieldCheck className="h-6 w-6 text-success" />,
-      color: "border-success/30 bg-success/5",
-      badge: "Performance",
-    });
-
-    list.push({
-      id: "proativo-ia",
-      title: "Predição Proativa",
-      message:
-        "A IA prevê um aumento de 15% nas entradas para a próxima semana. Prepare as áreas de recebimento.",
-      icon: <Zap className="h-6 w-6 text-indigo-500" />,
-      color: "border-indigo-500/30 bg-indigo-500/5",
-      badge: "AI Prediction",
-    });
-
     return list;
   }, [kpis]);
 
   useEffect(() => {
+    if (insights.length < 2) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % insights.length);
     }, 8000);
     return () => clearInterval(timer);
   }, [insights.length]);
 
-  const insight = insights[currentIndex];
+  // O indice pode sobrar quando os indicadores mudam e a lista encolhe.
+  const insight = insights[currentIndex % insights.length];
 
   const handleNext = () => {
     haptics.light();
     setCurrentIndex((prev) => (prev + 1) % insights.length);
   };
+
+  if (!insight) {
+    return (
+      <div className="rounded-3xl border border-border/40 p-5 text-xs font-medium text-muted-foreground">
+        {t("semDado.semAlertas")}
+      </div>
+    );
+  }
 
   return (
     <div className="group relative">

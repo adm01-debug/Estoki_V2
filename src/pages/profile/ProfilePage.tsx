@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { senhaAtendeRegras } from "@/components/auth/passwordRules";
+import { EstatisticasOperacionais } from "./EstatisticasOperacionais";
 
 type ActiveSession = {
   device: string;
@@ -534,35 +535,7 @@ export default function ProfilePage() {
 
             {/* Sidebar do Perfil */}
             <div className="space-y-6">
-              <Card className="glass-card overflow-hidden border-border/30 shadow-lg">
-                <CardHeader className="border-b border-border/20 bg-muted/20">
-                  <CardTitle className="text-base font-black tracking-tight">
-                    Estatísticas Operacionais
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 p-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
-                        Triagens Hoje
-                      </span>
-                      <span className="font-black text-primary">12</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
-                        Acuracidade Média
-                      </span>
-                      <span className="font-black text-success">98.5%</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
-                        Tempo de Sessão
-                      </span>
-                      <span className="font-black text-foreground">2h 45m</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <EstatisticasOperacionais />
 
               <Card className="glass-card overflow-hidden border-border/30 shadow-lg">
                 <CardContent className="p-6">
