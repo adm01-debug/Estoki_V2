@@ -100,10 +100,13 @@ begin
 
   -- ---- 2. P06.F3.I05 valor imobilizado dentro de casa ----
   -- Foto do momento, nao do mes: o que esta no armazem hoje.
-  select count(distinct e.produto_id), coalesce(sum(e.quantidade), 0), coalesce(sum(e.quantidade * coalesce(p.preco_custo, 0)), 0)
-    into v_qtd, v_num, v_valor
+  -- Em 31/12/2026 este banco nao tem custo de produto em tabela nenhuma: public.produtos nao
+  -- tem coluna de custo e public.reorder_suggestions.preco_unitario esta vazio nas 10 linhas.
+  -- Nao ha de onde tirar o valor (o item nao pode ser inventado), entao o indicador vai so em
+  -- UNIDADES. Quando o custo existir no banco, troque a unidade e ligue o valor.
+  select count(distinct e.produto_id), coalesce(sum(e.quantidade), 0)
+    into v_qtd, v_num
     from public.estoque_posicao e
-    left join public.produtos p on p.id = e.produto_id
    where coalesce(e.quantidade, 0) > 0;
 
   if v_qtd > 0 then
@@ -111,8 +114,8 @@ begin
       'codigo', 'P06.F3.I05',
       'recorte', jsonb_build_object('empresa', v_empresa, 'setor', null, 'pessoa', null, 'cliente', null, 'ramo', null, 'produto', null),
       'periodo', jsonb_build_object('tipo', 'agora', 'inicio', v_hoje, 'fim', v_hoje),
-      'valor', round(v_valor, 2),
-      'unidade', 'BRL',
+      'valor', round(v_num, 2),
+      'unidade', 'UN',
       'n_amostra', v_qtd,
       'referencia_abrir', '/estoque?filtro=valor-imobilizado'
     );
@@ -214,10 +217,12 @@ begin
      and o.created_at >= now() - c_janela_contagem;
 
   if v_qtd > 0 then
-    select coalesce(sum(abs(m.quantidade) * coalesce(p.preco_custo, 0)), 0)
+    -- Denominador: so as saidas com CUSTO conhecido. Sem custo o prejuizo vira porcentagem de
+    -- dinheiro contra zero, que mente. Sem nenhuma saida com custo, o item nao vai (v_num = 0).
+    select coalesce(sum(abs(m.quantidade) * r.preco_unitario), 0)
       into v_num
       from public.stock_movements m
-      left join public.produtos p on p.id = m.produto_id
+      join public.reorder_suggestions r on r.product_id = m.produto_id and r.preco_unitario is not null
      where m.created_at >= now() - c_janela_contagem
        and coalesce(m.quantidade, 0) < 0;
 
