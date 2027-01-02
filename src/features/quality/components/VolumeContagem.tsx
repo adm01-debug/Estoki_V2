@@ -34,7 +34,7 @@ interface VolumeContagemProps {
   onVolumeChange: (volumeId: number, qtdContada: number) => void;
   onVolumeConfirm: (volumeId: number) => void;
   onReportMissing?: (volumeId: number) => void;
-  totalEsperado: number;
+  totalEsperado: number | null;
   className?: string;
   onVolumeIntegrityChange?: (volumeId: number, integridade: "ok" | "avaiado" | "critico") => void;
   onVolumeHandoff?: (volumeId: number) => void;
@@ -57,7 +57,7 @@ export function VolumeContagem({
   const volumesConferidos = volumes.filter((v) => v.conferido).length;
   const handoffsConfirmados = volumes.filter((v) => v.handoffConfirmado).length;
   const totalContado = volumes.reduce((acc, v) => acc + (v.qtdContada || 0), 0);
-  const totalDiferenca = totalContado - totalEsperado;
+  const totalDiferenca = totalEsperado === null ? null : totalContado - totalEsperado;
   const todosConferidos = volumesConferidos === volumes.length;
   const volumesFaltantes = volumes.filter(
     (v) => v.qtdContada === 0 || v.integridade === "critico"
@@ -358,7 +358,9 @@ export function VolumeContagem({
             <div className="mb-1 text-[10px] font-black text-muted-foreground uppercase">
               Esperado
             </div>
-            <div className="text-xl font-black text-foreground">{totalEsperado}</div>
+            <div className="text-xl font-black text-foreground">
+              {totalEsperado ?? "não informado"}
+            </div>
           </div>
           <div className="rounded-2xl border border-border/20 bg-muted/30 p-3">
             <div className="mb-1 text-[10px] font-black text-muted-foreground uppercase">
@@ -369,11 +371,13 @@ export function VolumeContagem({
           <div
             className={cn(
               "rounded-2xl border p-3",
-              totalDiferenca === 0
-                ? "border-success/20 bg-success/10"
-                : totalDiferenca > 0
-                  ? "border-warning/20 bg-warning/10"
-                  : "border-destructive/20 bg-destructive/10"
+              totalDiferenca === null
+                ? "border-border/20 bg-muted/30"
+                : totalDiferenca === 0
+                  ? "border-success/20 bg-success/10"
+                  : totalDiferenca > 0
+                    ? "border-warning/20 bg-warning/10"
+                    : "border-destructive/20 bg-destructive/10"
             )}
           >
             <div className="mb-1 text-[10px] font-black text-muted-foreground uppercase">
@@ -382,15 +386,17 @@ export function VolumeContagem({
             <div
               className={cn(
                 "text-xl font-black",
-                totalDiferenca === 0
-                  ? "text-success"
-                  : totalDiferenca > 0
-                    ? "text-warning"
-                    : "text-destructive"
+                totalDiferenca === null
+                  ? "text-muted-foreground"
+                  : totalDiferenca === 0
+                    ? "text-success"
+                    : totalDiferenca > 0
+                      ? "text-warning"
+                      : "text-destructive"
               )}
             >
-              {totalDiferenca > 0 ? "+" : ""}
-              {totalDiferenca}
+              {totalDiferenca !== null && totalDiferenca > 0 ? "+" : ""}
+              {totalDiferenca ?? "—"}
             </div>
           </div>
         </div>

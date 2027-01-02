@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface ResultadoInspecaoCardProps {
-  quantidadeTotal: number;
+  quantidadeTotal: number | null;
   quantidadeAprovada: number;
   setQuantidadeAprovada: (val: number) => void;
   /** RB-100: soma dos grupos de reprovacao (somente leitura aqui). */
@@ -31,7 +31,7 @@ export function ResultadoInspecaoCard({
 }: ResultadoInspecaoCardProps) {
   const { t } = useTranslation();
   const totalInformado = quantidadeAprovada + quantidadeReprovada;
-  const discrepancia = totalInformado - quantidadeTotal;
+  const discrepancia = quantidadeTotal === null ? 0 : totalInformado - quantidadeTotal;
 
   return (
     <Card className="overflow-hidden border-primary/20 shadow-lg">
@@ -147,7 +147,7 @@ export function ResultadoInspecaoCard({
         <div className="flex items-center justify-between rounded-xl border border-dashed border-border/40 bg-muted/30 p-4">
           <span className="text-xs font-bold text-muted-foreground">Total Processado:</span>
           <span className="text-lg font-black">
-            {totalInformado} / {quantidadeTotal}
+            {quantidadeTotal === null ? totalInformado : `${totalInformado} / ${quantidadeTotal}`}
           </span>
         </div>
       </CardContent>

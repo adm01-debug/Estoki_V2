@@ -38,6 +38,7 @@ export const qualityService = {
         *,
         lotes (
           quantidade_inicial,
+          volumes_conferencia,
           numero_lote,
           produtos (nome, sku)
         )
@@ -62,6 +63,7 @@ export const qualityService = {
         *,
         lotes (
           quantidade_inicial,
+          volumes_conferencia,
           numero_lote,
           produtos (nome, sku)
         )

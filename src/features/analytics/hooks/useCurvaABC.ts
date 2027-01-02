@@ -19,7 +19,7 @@ export interface ProdutoABC {
   valor_unitario: number;
   valor_total: number;
   giro_mensal: number;
-  dias_cobertura: number;
+  dias_cobertura: number | null;
 
   // Classificação
   classificacao_valor: ClassificacaoABC;
@@ -135,9 +135,10 @@ export function classificarPorGiroAcumulado(produtos: ProdutoABC[]): ProdutoABC[
       p.posicao_recomendada = "Bloco / Box";
     }
 
-    if (classe === "A" && p.dias_cobertura < 7) {
+    // Sem giro não há cobertura calculada, e não se sugere reposição.
+    if (classe === "A" && p.dias_cobertura !== null && p.dias_cobertura < 7) {
       p.acao_sugerida = "Reposição urgente";
-    } else if (classe === "A" && p.dias_cobertura < 15) {
+    } else if (classe === "A" && p.dias_cobertura !== null && p.dias_cobertura < 15) {
       p.acao_sugerida = "Reposição programada";
     } else if (classe === "C" && p.quantidade_estoque > 0) {
       p.acao_sugerida = "Revisar necessidade de reposição";
@@ -214,7 +215,7 @@ async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
     const valorUnitario = Number(p.peso_unitario) || 0;
     const valorTotal = quantidadeEstoque * valorUnitario;
     const giroMensal = girosPorProduto[p.id] || p.giro_mensal || 0;
-    const diasCobertura = giroMensal > 0 ? Math.round((quantidadeEstoque / giroMensal) * 30) : 999;
+    const diasCobertura = giroMensal > 0 ? Math.round((quantidadeEstoque / giroMensal) * 30) : null;
 
     return {
       id: p.id,

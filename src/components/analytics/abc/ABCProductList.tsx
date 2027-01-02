@@ -121,7 +121,7 @@ export function ABCProductList({ produtos }: ABCProductListProps) {
                       </span>
                       <span className="flex items-center">
                         <Target className="mr-1 h-3.5 w-3.5" />
-                        {p.dias_cobertura} dias
+                        {p.dias_cobertura === null ? "Sem dado" : `${p.dias_cobertura} dias`}
                       </span>
                     </div>
                   </div>
