@@ -115,9 +115,7 @@ describe("useOperationalLive — contagens no servidor (E-155)", () => {
     const { result } = renderLive();
     await waitFor(() => expect(result.current.data).not.toBeNull());
 
-    const contagensLotes = state.selectCalls.filter(
-      (c) => c.head && c.table === "lotes"
-    );
+    const contagensLotes = state.selectCalls.filter((c) => c.head && c.table === "lotes");
     expect(contagensLotes).toHaveLength(3);
     for (const c of contagensLotes) {
       expect(c.filtros.eh_teste).toBe(false);

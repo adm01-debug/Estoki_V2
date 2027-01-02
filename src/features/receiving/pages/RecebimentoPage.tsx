@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { loteDeProva } from "@/lib/contagemDoLote";
 import { cn } from "@/lib/utils";
 import { RecebimentoCharts } from "@/components/charts/WMSModuleCharts";
 import { SEO } from "@/components/common/SEO";
@@ -116,6 +117,8 @@ export default function RecebimentoPage() {
   const { recebimentos, isLoading, error } = useRecebimentos({ enableRealtime: true });
 
   const items = recebimentos || [];
+  // E314: o lote de prova segue na lista, mas nao conta em totais, graficos e previsao.
+  const reais = useMemo(() => (recebimentos || []).filter((r) => !loteDeProva(r)), [recebimentos]);
 
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   const [statusFilter, setStatusFilter] = useState<string>(searchParams.get("status") || "todos");
@@ -195,7 +198,7 @@ export default function RecebimentoPage() {
 
   const contagens = useMemo(() => {
     const counts = {
-      todos: items.length,
+      todos: reais.length,
       aguardando: 0,
       em_transito: 0,
       recebido: 0,
@@ -205,16 +208,16 @@ export default function RecebimentoPage() {
       quarentena: 0,
     };
 
-    (items as any[]).forEach((r) => {
+    (reais as any[]).forEach((r) => {
       if (r.status in counts) {
         (counts as any)[r.status]++;
       }
     });
 
     return counts;
-  }, [items]);
+  }, [reais]);
 
-  const totalPrevisto = useMemo(() => chegadasPrevistas(items).total, [items]);
+  const totalPrevisto = useMemo(() => chegadasPrevistas(reais).total, [reais]);
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return null;
@@ -292,7 +295,7 @@ export default function RecebimentoPage() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.4 }}
             >
-              <RecebimentoCharts items={items} />
+              <RecebimentoCharts items={reais} />
             </motion.div>
           )}
 

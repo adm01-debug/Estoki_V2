@@ -41,6 +41,7 @@ async function fetchValidades(ids: string[]): Promise<Record<string, string>> {
         .select("produto_id, data_validade")
         .in("produto_id", ids)
         .gt("quantidade_atual", 0)
+        .eq("eh_teste", false)
         .not("data_validade", "is", null)
         .order("data_validade")
         .order("id")

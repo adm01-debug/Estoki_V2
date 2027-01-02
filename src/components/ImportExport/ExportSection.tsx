@@ -36,7 +36,8 @@ async function lerTodasAsLinhas(
     if (error) throw error;
 
     const lote = (data ?? []) as Record<string, unknown>[];
-    linhas.push(...lote);
+    // E314: lote de prova nao sai na planilha; linha sem a marca passa.
+    linhas.push(...lote.filter((l) => l.eh_teste !== true));
 
     if (lote.length < TAMANHO_PAGINA_EXPORT) break;
     if (linhas.length >= LIMITE_MAXIMO_EXPORT) {
