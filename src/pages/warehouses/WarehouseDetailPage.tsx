@@ -86,7 +86,8 @@ export default function WarehouseDetailPage() {
         supabase
           .from("lotes")
           .select("id", { count: "exact", head: true })
-          .filter("warehouse_id", "eq", armazemId),
+          .filter("warehouse_id", "eq", armazemId)
+          .eq("eh_teste", false),
         supabase
           .from("orders")
           .select("id, codigo, status")

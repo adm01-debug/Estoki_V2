@@ -9,12 +9,12 @@ Total: **120** (acima de 300 linhas: **32**)
 | src/features/quality/pages/TriagemPage.tsx | 892 |
 | src/features/quality/pages/DashboardTriador.tsx | 753 |
 | src/features/inventory/pages/EstoquePage.tsx | 717 |
-| src/features/receiving/pages/RecebimentoPage.tsx | 660 |
+| src/features/receiving/pages/RecebimentoPage.tsx | 663 |
 | src/features/picking/pages/PickingPage.tsx | 629 |
 | src/features/analytics/pages/DemandForecastPage.tsx | 599 |
 | src/features/analytics/pages/KPIsPage.tsx | 478 |
-| src/features/analytics/pages/RealtimeDashboardPage.tsx | 464 |
-| src/components/trocas-page/DetalheRegistroDialog.tsx | 437 |
+| src/features/analytics/pages/RealtimeDashboardPage.tsx | 465 |
+| src/components/trocas-page/DetalheRegistroDialog.tsx | 452 |
 | src/features/receiving/components/ImportarNFDialog.tsx | 421 |
 | src/components/charts/TriagemCharts.tsx | 419 |
 | src/features/inventory/components/EstoqueMapaTab.tsx | 406 |
@@ -85,8 +85,8 @@ Total: **120** (acima de 300 linhas: **32**)
 | src/features/inventory/components/NovoLoteDialog.tsx | 201 |
 | src/components/common/SavedFiltersManager.tsx | 194 |
 | src/components/security/GeoBlockingManager.tsx | 194 |
+| src/features/dashboard/pages/DashboardPage.tsx | 193 |
 | src/components/security/ActiveSessions.tsx | 191 |
-| src/features/dashboard/pages/DashboardPage.tsx | 191 |
 | src/features/quality/components/triagem-page/TriagemListItem.tsx | 191 |
 | src/components/relatorios/RelatorioFilters.tsx | 190 |
 | src/components/inventario/InventarioConfigTab.tsx | 188 |

@@ -66,14 +66,31 @@ test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao"
     });
   });
 
-  await page.route(/\/rest\/v1\/rpc\/mover_status_devolucao/, async (route: Route) => {
-    vistos.push(route.request().postData() ?? "");
-    return route.fulfill({
-      status: 403,
-      contentType: "application/json",
-      body: JSON.stringify(RECUSA),
-    });
-  });
+  // No WebKit (inclusive o perfil Mobile Safari) a interceptacao de rede do
+  // Playwright morre em troca de documento e o POST escapa para o Supabase
+  // real (401). A RPC e respondida dentro da pagina, no window.fetch: nasce
+  // com cada documento e nao depende do processo do navegador.
+  await page.addInitScript((recusa) => {
+    const win = window as unknown as {
+      __rpcMoverStatusChamada?: string[];
+      __fetchRpcInstalado?: boolean;
+    };
+    if (win.__fetchRpcInstalado) return;
+    win.__fetchRpcInstalado = true;
+    win.__rpcMoverStatusChamada = [];
+    const original = window.fetch.bind(window);
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (/\/rest\/v1\/rpc\/mover_status_devolucao/.test(url)) {
+        win.__rpcMoverStatusChamada!.push(typeof init?.body === "string" ? init.body : "");
+        return new Response(JSON.stringify(recusa), {
+          status: 403,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return original(input as RequestInfo, init);
+    };
+  }, RECUSA);
 
   await page.goto("/trocas");
   await page.waitForLoadState("networkidle");
@@ -103,7 +120,11 @@ test("usuario sem papel ve a recusa com mensagem clara ao receber uma devolucao"
   await expect(erro.first()).not.toContainText("[object Object]");
   console.log("[DBG-TOAST]", (await erro.first().innerText()).replace(/\s+/g, " ").trim());
 
-  expect(vistos.length, "a RPC mover_status_devolucao foi chamada").toBeGreaterThan(0);
+  const chamadas = await page.evaluate(
+    () =>
+      (window as unknown as { __rpcMoverStatusChamada?: string[] }).__rpcMoverStatusChamada ?? []
+  );
+  expect(chamadas.length, "a RPC mover_status_devolucao foi chamada").toBeGreaterThan(0);
 
   // E o essencial: nada de "sucesso" falso e nada de tela em branco
   await expect(page.getByText(/Devolu[çc][ãa]o recebida/i)).toHaveCount(0);

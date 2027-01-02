@@ -491,6 +491,7 @@ async function expiryReport(supabase: Cliente, params: Parametros) {
     .select(
       "id, numero_lote, data_validade, quantidade_atual, produto_id, fornecedor, status",
     )
+    .eq("eh_teste", false)
     .not("data_validade", "is", null)
     .gt("quantidade_atual", 0)
     .lte("data_validade", limite.toISOString().slice(0, 10))
@@ -713,7 +714,7 @@ async function inventoryAccuracy(supabase: Cliente, params: Parametros) {
   void params;
   const { data, error } = await supabase
     .from("inventario_contagens")
-    .select("*")
+    .select("*, lote:lotes(eh_teste)")
     // Contagem gerada ao iniciar o ciclo e ainda nao feita nao e acerto nem divergencia.
     .not("quantidade_contada", "is", null)
     .order("created_at", { ascending: false })
@@ -723,7 +724,10 @@ async function inventoryAccuracy(supabase: Cliente, params: Parametros) {
     throw new ErroPublico("Falha ao ler contagens: " + error.message, 502, "DEPENDENCY_ERROR");
   }
 
-  const contagens = (data ?? []) as Record<string, unknown>[];
+  // E314: contagem de lote de prova fica fora do relatorio; contagem sem lote segue contando.
+  const contagens = ((data ?? []) as Record<string, unknown>[]).filter(
+    (c) => !(c.lote as { eh_teste?: boolean } | null)?.eh_teste,
+  );
   const divergentes = contagens.filter((c) => {
     const esperado = Number(c.quantidade_sistema);
     const contado = Number(c.quantidade_contada);

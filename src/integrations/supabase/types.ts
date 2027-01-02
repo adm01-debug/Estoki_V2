@@ -903,6 +903,7 @@ export type Database = {
       }
       clientes: {
         Row: {
+          arquivado_em: string | null
           ativo: boolean
           cep: string | null
           cidade: string | null
@@ -919,6 +920,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          arquivado_em?: string | null
           ativo?: boolean
           cep?: string | null
           cidade?: string | null
@@ -934,6 +936,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          arquivado_em?: string | null
           ativo?: boolean
           cep?: string | null
           cidade?: string | null
@@ -2926,6 +2929,7 @@ export type Database = {
           data_fabricacao: string | null
           data_recebimento: string
           data_validade: string | null
+          eh_teste: boolean
           fornecedor: string | null
           id: string
           nf_entrada: string | null
@@ -2957,6 +2961,7 @@ export type Database = {
           data_fabricacao?: string | null
           data_recebimento?: string
           data_validade?: string | null
+          eh_teste?: boolean
           fornecedor?: string | null
           id?: string
           nf_entrada?: string | null
@@ -2987,6 +2992,7 @@ export type Database = {
           data_fabricacao?: string | null
           data_recebimento?: string
           data_validade?: string | null
+          eh_teste?: boolean
           fornecedor?: string | null
           id?: string
           nf_entrada?: string | null
@@ -5806,6 +5812,7 @@ export type Database = {
       }
       suppliers: {
         Row: {
+          arquivado_em: string | null
           created_at: string
           email: string | null
           id: string
@@ -5816,6 +5823,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          arquivado_em?: string | null
           created_at?: string
           email?: string | null
           id?: string
@@ -5825,6 +5833,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          arquivado_em?: string | null
           created_at?: string
           email?: string | null
           id?: string

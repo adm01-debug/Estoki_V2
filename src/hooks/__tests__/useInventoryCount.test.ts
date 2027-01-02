@@ -107,7 +107,7 @@ describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () 
     const porMetodo = (metodo: string) => chamadas.find((c) => c.metodo === metodo)?.args;
     expect(porMetodo("from")).toEqual(["inventario_contagens"]);
     expect(porMetodo("select")).toEqual([
-      "quantidade_sistema, quantidade_contada, produto:produtos(sku)",
+      "quantidade_sistema, quantidade_contada, produto:produtos(sku), lote:lotes(eh_teste)",
     ]);
     expect(porMetodo("not")).toEqual(["quantidade_contada", "is", null]);
     expect(porMetodo("order")).toEqual(["data_contagem", { ascending: false }]);
@@ -168,5 +168,27 @@ describe("useInventoryCount — ultima atualizacao real", () => {
 
     expect(result.current.dataUpdatedAt).toBeInstanceOf(Date);
     expect(result.current.dataUpdatedAt!.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+});
+
+describe("contagem de lote de prova (E314)", () => {
+  it("fica fora da contagem e da acuracidade; lote real e contagem sem lote seguem", async () => {
+    resposta.atual = {
+      data: [
+        { ...linha("SKU-1", 10, 10), lote: { eh_teste: false } },
+        { ...linha("SKU-1", 100, 1), lote: { eh_teste: true } },
+        { ...linha("SKU-2", 3, 3), lote: null },
+      ],
+      error: null,
+    };
+    const { result } = renderInventoryCount();
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+    expect(result.current.items[0]).toEqual({
+      sku: "SKU-1",
+      expected: 10,
+      counted: 10,
+      variance: 0,
+    });
   });
 });

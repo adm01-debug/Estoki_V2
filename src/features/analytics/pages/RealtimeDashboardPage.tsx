@@ -57,6 +57,7 @@ async function fetchRealtimeKPIs(filialId: string | null): Promise<RealtimeKPI> 
       supabase
         .from("lotes")
         .select("id", { count: "exact", head: true })
+        .eq("eh_teste", false)
         .in("status", ["recebido", "conferido"]),
       supabase
         .from("eventos_triagem")

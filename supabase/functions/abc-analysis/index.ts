@@ -59,6 +59,7 @@ Deno.serve(async (req) => {
       .from("lotes")
       .select("produto_id, quantidade_atual, produto:produtos(id, nome, sku)")
       .eq("tenant_id", tenantId)
+      .eq("eh_teste", false)
       .gt("quantidade_atual", 0)
       .limit(20000)) as {
         data: unknown[] | null;

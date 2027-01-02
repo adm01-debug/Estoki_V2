@@ -8,6 +8,7 @@ vi.mock("@/integrations/supabase/client", () => {
       mocks.select(...a);
       return consulta;
     },
+    eq: () => consulta,
     gte: () => consulta,
     not: () => consulta,
     order: () => consulta,

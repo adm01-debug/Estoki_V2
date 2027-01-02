@@ -15,10 +15,10 @@ Total: **77**
 | src/components/security/SecurityOverview.tsx | 70 |
 | src/features/analytics/hooks/useKPIsOperacionais/index.ts | 36 |
 | src/features/analytics/hooks/useKPIsOperacionais/index.ts | 59 |
-| src/features/analytics/pages/RealtimeDashboardPage.tsx | 99 |
+| src/features/analytics/pages/RealtimeDashboardPage.tsx | 100 |
 | src/features/quality/pages/DashboardTriador.tsx | 153 |
 | src/features/shipping/services/shippingService.ts | 592 |
-| src/hooks/useBulkActions.ts | 133 |
+| src/hooks/useBulkActions.ts | 149 |
 | src/hooks/useCRUD.ts | 64 |
 | src/hooks/useCRUD.ts | 103 |
 | src/hooks/useConquistas.ts | 123 |
@@ -69,7 +69,7 @@ Total: **77**
 | src/services/auditService.ts | 65 |
 | src/services/barcodeService.ts | 39 |
 | src/services/batchService.ts | 70 |
-| src/services/fornecedorScoreService.ts | 169 |
+| src/services/fornecedorScoreService.ts | 170 |
 | src/services/gamificacaoService.ts | 67 |
 | src/services/gamificacaoService.ts | 87 |
 | src/services/gamificacaoService.ts | 131 |

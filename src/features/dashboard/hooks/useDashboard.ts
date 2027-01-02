@@ -140,6 +140,7 @@ export const useDashboard = () => {
                 .select("id", { count: "exact", head: true })
                 .eq("status", "recebido")
                 .gte("data_recebimento", hoje)
+                .eq("eh_teste", false)
             ),
             getCount(
               supabase
@@ -147,6 +148,7 @@ export const useDashboard = () => {
                 .select("id", { count: "exact", head: true })
                 .eq("status", "conferido")
                 .gte("data_conferencia", inicioDoDiaISO)
+                .eq("eh_teste", false)
             ),
             // F191: `.limit(1)` devolvia 1 linha (ou 0), entao "giro medio" era sempre 0 ou
             // 1/posicoes. O giro e o total de movimentacoes em 30 dias por posicao: COUNT exato
