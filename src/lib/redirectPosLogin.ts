@@ -26,5 +26,7 @@ export function caminhoInterno(valor: string | null | undefined): string | null 
   if (valor.startsWith("//")) return null;
   // `/\host` e tratado como `//host` por navegador que normaliza a barra invertida.
   if (valor.startsWith("/\\")) return null;
+  // Voltar para a propria tela de entrada faria laco.
+  if (/^\/(auth|2fa)([/?#]|$)/i.test(valor)) return null;
   return valor;
 }

@@ -68,12 +68,20 @@ const LoginPage = () => {
     setGoogleLoading(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        // Volta por /auth, que confere o segundo fator e respeita o `redirectTo`.
+        redirect_uri: `${window.location.origin}/auth${window.location.search}`,
       });
       if (result.error)
         toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
       if (result.redirected) return;
-      navigate("/", { replace: true });
+      if (await exigeSegundoFator()) {
+        navigate("/2fa", {
+          replace: true,
+          state: { returnTo: destinoPosLogin(window.location.search) },
+        });
+        return;
+      }
+      navigate(destinoPosLogin(window.location.search), { replace: true });
     } catch {
       toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
     } finally {

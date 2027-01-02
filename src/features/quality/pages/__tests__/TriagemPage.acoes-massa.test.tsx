@@ -36,6 +36,10 @@ const TRIAGENS = [
   },
 ];
 
+vi.mock("@/hooks/useMeuDesempenho", () => ({
+  useMeuNivel: () => ({ data: null, isError: false }),
+}));
+
 vi.mock("../../hooks/useTriagens", () => ({
   useTriagens: () => ({
     triagens: TRIAGENS,

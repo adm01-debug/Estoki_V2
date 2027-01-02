@@ -1845,5 +1845,20 @@
     "orderedList": "Lista numerada",
     "blockquote": "Cita",
     "formatting": "Formato"
+  },
+  "semDado": {
+    "hubAviso": "Todavía no hay registro de unidades ni sincronización entre ellas.",
+    "unidades": "Ninguna unidad registrada.",
+    "semDado": "Sin datos",
+    "erro": "Error al cargar",
+    "buscaFalhou": "No fue posible buscar ahora. Inténtelo de nuevo.",
+    "semAlertas": "Ninguna alerta en los indicadores actuales.",
+    "rankingAcuracidade": "Sin datos de exactitud por operador.",
+    "estatisticas": "Estadísticas Operativas",
+    "triagensHoje": "Clasificaciones de Hoy",
+    "acuracidadeMedia": "Exactitud Media",
+    "tempoSessao": "Tiempo de Sesión",
+    "scoreAcuracidade": "Puntuación de Exactitud",
+    "nivel": "Nivel {{nivel}}"
   }
 }

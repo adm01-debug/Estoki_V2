@@ -159,5 +159,34 @@ describe("ProtectedRoute", () => {
       const destinoEsperado = encodeURIComponent("/relatorios?mes=11");
       expect(screen.getByText(`LOGIN_STUB:?redirectTo=${destinoEsperado}`)).toBeTruthy();
     });
+
+    it("o redirectTo guarda tambem a ancora", () => {
+      Object.assign(authMock, { user: null, role: null, loading: false });
+      window.history.pushState({}, "", "/relatorios?mes=11#resumo");
+
+      function AuthStub() {
+        const location = useLocation();
+        return <div>LOGIN_STUB:{location.search}</div>;
+      }
+
+      render(
+        <MemoryRouter initialEntries={["/relatorios?mes=11#resumo"]}>
+          <Routes>
+            <Route path="/auth" element={<AuthStub />} />
+            <Route
+              path="/relatorios"
+              element={
+                <ProtectedRoute>
+                  <div>CONTEUDO_PROTEGIDO</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      const destinoEsperado = encodeURIComponent("/relatorios?mes=11#resumo");
+      expect(screen.getByText(`LOGIN_STUB:?redirectTo=${destinoEsperado}`)).toBeTruthy();
+    });
   });
 });
