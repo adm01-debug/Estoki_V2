@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -155,12 +156,12 @@ export const productService = {
       (de, ate) =>
         supabase
           .from("rastreamento_historico")
-          .select("*")
+          .select("*, lote:lotes(eh_teste)")
           .eq("produto_id", produtoId)
           .order("data_evento", { ascending: false })
           .order("id")
           .range(de, ate) as never
     );
-    return linhas;
+    return semLoteDeProva(linhas);
   },
 };

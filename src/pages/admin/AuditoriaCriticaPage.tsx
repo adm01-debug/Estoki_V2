@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { useMemo, useState } from "react";
 import { useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -256,11 +257,11 @@ function StockChangesTab({ search }: { search: string }) {
     queryKey: ["auditoria-critica", "stock"],
     staleTime: 30_000,
     queryFn: async () => {
-      const [ajustes, movs] = await Promise.all([
+      const [ajustes, movs, prova] = await Promise.all([
         supabase
           .from("ajustes_estoque")
           .select(
-            "id, produto_id, lote_id, quantidade_anterior, quantidade_nova, diferenca, motivo, status, operador_id, aprovado_por, created_at"
+            "id, produto_id, lote_id, quantidade_anterior, quantidade_nova, diferenca, motivo, status, operador_id, aprovado_por, created_at, lote:lotes(eh_teste)"
           )
           .order("created_at", { ascending: false })
           .limit(200),
@@ -269,10 +270,17 @@ function StockChangesTab({ search }: { search: string }) {
           .select("id, product_id, type, quantity, from_location, to_location, user_id, created_at")
           .order("created_at", { ascending: false })
           .limit(200),
+        supabase.from("lotes").select("id").eq("eh_teste", true),
       ]);
+      if (prova.error) throw prova.error;
+      // E314: ajuste e movimentacao de lote de prova ficam fora do relatorio (nada e apagado).
+      const origensDeProva = new Set((prova.data ?? []).map((l) => `lotes.ajuste/${l.id}`));
       if (ajustes.error) throw ajustes.error;
       if (movs.error) throw movs.error;
-      return { ajustes: ajustes.data ?? [], movs: movs.data ?? [] };
+      return {
+        ajustes: semLoteDeProva(ajustes.data ?? []),
+        movs: (movs.data ?? []).filter((m) => !origensDeProva.has(m.from_location ?? "")),
+      };
     },
   });
 

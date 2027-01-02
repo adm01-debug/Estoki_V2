@@ -68,10 +68,13 @@ export const movimentacaoService = {
         *,
         produtos (nome),
         lotes (numero_lote),
-        profiles:operador_id (nome)
+        profiles:operador_id (nome),
+        prova:lotes()
       `,
       { count: "planned" }
     );
+    // E314: anti-join — movimentacao de lote de prova fora da lista e do total.
+    query = query.eq("prova.eh_teste", true).is("prova", null);
 
     if (dataInicio) query = query.gte("created_at", new Date(dataInicio).toISOString());
     if (dataFim) query = query.lte("created_at", new Date(dataFim).toISOString());
@@ -168,7 +171,7 @@ export const movimentacaoService = {
         `
         *,
         produtos (nome),
-        lotes (numero_lote),
+        lotes (numero_lote, eh_teste),
         profiles:operador_id (nome)
       `
       )
@@ -181,20 +184,22 @@ export const movimentacaoService = {
       throw error;
     }
 
-    return (data || []).map((mov) => ({
-      id: mov.id,
-      tipo: mov.tipo_evento as TipoMovimentacao,
-      produto_id: mov.produto_id || undefined,
-      produto_nome: mov.produtos?.nome || undefined,
-      lote_id: mov.lote_id || undefined,
-      lote_numero: mov.lotes?.numero_lote || undefined,
-      quantidade: mov.quantidade || 0,
-      localizacao: mov.localizacao || undefined,
-      descricao: mov.descricao,
-      operador_id: mov.operador_id || undefined,
-      operador_nome: mov.profiles?.nome || undefined,
-      created_at: mov.created_at,
-    })) as Movimentacao[];
+    return (data || [])
+      .filter((m) => !m.lotes?.eh_teste)
+      .map((mov) => ({
+        id: mov.id,
+        tipo: mov.tipo_evento as TipoMovimentacao,
+        produto_id: mov.produto_id || undefined,
+        produto_nome: mov.produtos?.nome || undefined,
+        lote_id: mov.lote_id || undefined,
+        lote_numero: mov.lotes?.numero_lote || undefined,
+        quantidade: mov.quantidade || 0,
+        localizacao: mov.localizacao || undefined,
+        descricao: mov.descricao,
+        operador_id: mov.operador_id || undefined,
+        operador_nome: mov.profiles?.nome || undefined,
+        created_at: mov.created_at,
+      })) as Movimentacao[];
   },
 
   async getByLote(loteId: string) {

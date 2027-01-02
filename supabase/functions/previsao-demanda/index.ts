@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     // Buscar histórico de movimentações por produto
     const { data: movimentacoes, error: movError } = await supabase
       .from("rastreamento_historico")
-      .select("produto_id, quantidade, data_evento, tipo_evento")
+      .select("produto_id, quantidade, data_evento, tipo_evento, lote:lotes(eh_teste)")
       .gte("data_evento", dataInicio.toISOString())
       .in("tipo_evento", ["saida_transporte", "entrega", "separacao"]);
 
@@ -86,7 +86,10 @@ Deno.serve(async (req) => {
     // Calcular métricas por produto
     const metricas: Record<string, { saidas: number[]; total: number }> = {};
 
-    for (const mov of movimentacoes || []) {
+    // E314: movimentacao de lote de prova nao entra na previsao.
+    for (const mov of (movimentacoes || []).filter(
+      (m) => !(m.lote as { eh_teste?: boolean } | null)?.eh_teste,
+    )) {
       if (!mov.produto_id) continue;
       if (!metricas[mov.produto_id]) {
         metricas[mov.produto_id] = { saidas: [], total: 0 };
