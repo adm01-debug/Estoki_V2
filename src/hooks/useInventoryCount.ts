@@ -14,6 +14,7 @@ export interface ContagemPorSku {
   quantidade_sistema: number | null;
   quantidade_contada: number | null;
   produto: { sku: string | null } | null;
+  lote?: { eh_teste: boolean } | null;
 }
 
 /**
@@ -49,7 +50,7 @@ async function fetchContagens(): Promise<CountItem[]> {
   const { linhas } = await buscarPaginado((de, ate) =>
     supabase
       .from("inventario_contagens")
-      .select("quantidade_sistema, quantidade_contada, produto:produtos(sku)")
+      .select("quantidade_sistema, quantidade_contada, produto:produtos(sku), lote:lotes(eh_teste)")
       .not("quantidade_contada", "is", null)
       .gte("data_contagem", desde)
       .order("data_contagem", { ascending: false })
@@ -57,7 +58,8 @@ async function fetchContagens(): Promise<CountItem[]> {
       .range(de, ate)
   );
 
-  return agregarContagensPorSku(linhas);
+  // E314: contagem de lote de prova fica fora da acuracidade; contagem sem lote segue contando.
+  return agregarContagensPorSku(linhas.filter((l) => !l.lote?.eh_teste));
 }
 
 export function useInventoryCount() {

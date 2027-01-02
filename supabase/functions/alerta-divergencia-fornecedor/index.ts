@@ -56,6 +56,8 @@ Deno.serve(async (req) => {
       .select("*")
       .gte("created_at", dataLimite.toISOString())
       .not("fornecedor", "is", null)
+      // E314: lote de prova (CONF-*) nao gera alerta nem entra no indice do fornecedor.
+      .eq("eh_teste", false)
       // Lote orfao nao tem a quem alertar: alerta/notificacao gravados com service_role
       // nasceriam com tenant_id nulo e ficariam invisiveis (RLS `tenant_isolation`).
       .not("tenant_id", "is", null);

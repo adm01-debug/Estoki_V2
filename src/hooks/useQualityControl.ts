@@ -33,7 +33,7 @@ export function useQualityControl() {
           .select(
             `
           *,
-          lote:lotes(numero_lote, produto:produtos(nome))
+          lote:lotes(numero_lote, eh_teste, produto:produtos(nome))
         `
           )
           .order("created_at", { ascending: false })

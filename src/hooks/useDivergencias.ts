@@ -87,6 +87,8 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
               // `*` e nao a lista: `quantidade_conferida` so existe depois da 20270105100000, e coluna
               // pedida que nao existe derruba a consulta inteira.
               .select("*, produtos (nome)")
+              // E314: lote de prova nao entra nas metricas de divergencia por fornecedor.
+              .eq("eh_teste", false)
               .gte("data_recebimento", dataInicio)
               .not("quantidade_pedida", "is", null)
               .order("id")
