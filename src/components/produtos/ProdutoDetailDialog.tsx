@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import {
   Dialog,
   DialogContent,
@@ -75,7 +76,7 @@ export function ProdutoDetailDialog({
       const { linhas, truncado } = await buscarPaginado<Record<string, any>>((de, ate) =>
         supabase
           .from("rastreamento_historico")
-          .select("*")
+          .select("*, lote:lotes(eh_teste)")
           .eq("produto_id", produto.id)
           .order("data_evento", { ascending: false })
           .order("id")
@@ -85,7 +86,7 @@ export function ProdutoDetailDialog({
         logger.warn("Historico do produto truncado no teto de paginacao", {
           produtoId: produto.id,
         });
-      return linhas;
+      return semLoteDeProva(linhas);
     },
     enabled: !!produto?.id,
   });

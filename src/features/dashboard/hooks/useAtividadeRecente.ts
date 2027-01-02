@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
@@ -42,13 +43,13 @@ export function useAtividadeRecente(limit: number = 10) {
       // 1. Buscar eventos de rastreamento recentes
       const { data: rastreamento, error: rastError } = await supabase
         .from("rastreamento_historico")
-        .select("id, tipo_evento, descricao, created_at, quantidade")
+        .select("id, tipo_evento, descricao, created_at, quantidade, lote:lotes(eh_teste)")
         .order("created_at", { ascending: false })
         .limit(limit);
 
       if (rastError) logger.error("Erro ao buscar rastreamento recente", rastError);
 
-      (rastreamento || []).forEach((r) => {
+      semLoteDeProva(rastreamento || []).forEach((r) => {
         let type: AtividadeRecente["type"] = "movimentacao";
         let status: AtividadeRecente["status"] = "default";
 

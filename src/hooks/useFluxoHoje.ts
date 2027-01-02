@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -68,16 +69,16 @@ export function useFluxoHoje() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("rastreamento_historico")
-        .select("tipo_evento, created_at")
+        .select("tipo_evento, created_at, lote:lotes(eh_teste)")
         .gte("created_at", inicioDeHoje())
         .order("created_at", { ascending: false })
         .limit(LIMITE_EVENTOS_HOJE);
       if (error) throw error;
-      const eventos = (data ?? []) as EventoHoje[];
+      const eventos = semLoteDeProva(data ?? []) as EventoHoje[];
       return {
         etapas: resumirFluxo(eventos),
         total: eventos.length,
-        truncado: eventos.length >= LIMITE_EVENTOS_HOJE,
+        truncado: (data ?? []).length >= LIMITE_EVENTOS_HOJE,
       };
     },
     staleTime: 1000 * 60,

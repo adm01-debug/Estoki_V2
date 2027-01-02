@@ -237,11 +237,15 @@ async function stockMovementHistory(supabase: Cliente, params: Parametros) {
     throw new ErroPublico("Falha ao ler movimentações: " + error.message, 502, "DEPENDENCY_ERROR");
   }
 
+  const deProva = await origensDeProva(supabase);
   const movimentos = ((data ?? []) as {
+    from_location: string | null;
     type: string | null;
     quantity: number | null;
     produto: { sku: string; nome: string } | null;
-  }[]).map(({ produto, ...mov }) => ({ sku: produto?.sku, nome: produto?.nome, ...mov }));
+  }[])
+    .filter((m) => !deProva.has(m.from_location ?? ""))
+    .map(({ produto, ...mov }) => ({ sku: produto?.sku, nome: produto?.nome, ...mov }));
   const porTipo: Record<string, { movimentos: number; quantidade: number }> = {};
   for (const mov of movimentos) {
     const tipo = mov.type ?? "desconhecido";
@@ -417,10 +421,18 @@ async function locationUtilization(supabase: Cliente, params: Parametros) {
 }
 
 /** Curva ABC pela quantidade movimentada de saída (sem preço no catálogo). */
+/** E314: ajuste de saldo de lote grava `from_location = lotes.ajuste/<id do lote>` em `stock_movements`. */
+async function origensDeProva(supabase: Cliente): Promise<Set<string>> {
+  const lotes = await lerTodas<{ id: string }>((de, ate) =>
+    supabase.from("lotes").select("id").eq("eh_teste", true).order("id").range(de, ate)
+  );
+  return new Set(lotes.map((l) => `lotes.ajuste/${l.id}`));
+}
+
 async function productABCAnalysis(supabase: Cliente, params: Parametros) {
   let query = supabase
     .from("stock_movements")
-    .select("product_id, quantity, type, created_at")
+    .select("product_id, quantity, type, created_at, from_location")
     .eq("type", "out")
     .limit(50000);
 
@@ -433,9 +445,16 @@ async function productABCAnalysis(supabase: Cliente, params: Parametros) {
     throw new ErroPublico("Falha ao ler movimentações: " + error.message, 502, "DEPENDENCY_ERROR");
   }
 
+  const deProva = await origensDeProva(supabase);
   const porProduto = new Map<string, number>();
-  for (const mov of (data ?? []) as { product_id: string | null; quantity: number | null }[]) {
-    if (!mov.product_id) continue;
+  for (
+    const mov of (data ?? []) as {
+      product_id: string | null;
+      quantity: number | null;
+      from_location: string | null;
+    }[]
+  ) {
+    if (!mov.product_id || deProva.has(mov.from_location ?? "")) continue;
     porProduto.set(mov.product_id, (porProduto.get(mov.product_id) ?? 0) + (mov.quantity ?? 0));
   }
 
@@ -589,14 +608,15 @@ async function kpiDashboard(supabase: Cliente, params: Parametros) {
       inicioDoDia,
     ),
     supabase.from("produtos").select("id", { count: "exact", head: true }).gt("estoque_minimo", 0),
-    lerTodas<{ type: string | null }>((de, ate) =>
-      supabase.from("stock_movements").select("type").gte("created_at", inicioDoMes)
+    lerTodas<{ type: string | null; from_location: string | null }>((de, ate) =>
+      supabase.from("stock_movements").select("type, from_location").gte("created_at", inicioDoMes)
         .order("id").range(de, ate)
     ),
   ]);
 
   const porTipo: Record<string, number> = {};
-  for (const mov of movimentos) {
+  const deProva = await origensDeProva(supabase);
+  for (const mov of movimentos.filter((m) => !deProva.has(m.from_location ?? ""))) {
     const tipo = mov.type ?? "desconhecido";
     porTipo[tipo] = (porTipo[tipo] ?? 0) + 1;
   }

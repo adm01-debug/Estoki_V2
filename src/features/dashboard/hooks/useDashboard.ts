@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
@@ -111,7 +112,9 @@ export const useDashboard = () => {
         const inicioDoDiaISO = inicioDoDia.toISOString();
         const hoje = formatDataLocal(inicioDoDia);
 
-        const [totalPosicoes, posicoesOcupadas, triagensHoje, triagensPendentes, giroData] =
+        // As duas contagens de `lotes` (recebidos e conferidos hoje) ainda nao tem cartao na tela;
+        // as posicoes vazias impedem que elas ocupem o lugar das movimentacoes no giro.
+        const [totalPosicoes, posicoesOcupadas, triagensHoje, triagensPendentes, , , giroData] =
           await Promise.all([
             getCount(
               supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })
@@ -156,7 +159,10 @@ export const useDashboard = () => {
             getCount(
               supabase
                 .from("rastreamento_historico")
-                .select("id", { count: "exact", head: true })
+                // E314: anti-join — conta tudo menos o que e de lote de prova (sem lote conta).
+                .select("id, prova:lotes()", { count: "exact", head: true })
+                .eq("prova.eh_teste", true)
+                .is("prova", null)
                 .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
             ),
           ]);
@@ -175,16 +181,16 @@ export const useDashboard = () => {
         }>((de, ate) =>
           supabase
             .from("rastreamento_historico")
-            .select("tipo_evento, quantidade")
+            .select("tipo_evento, quantidade, lote:lotes(eh_teste)")
             .gte("data_evento", inicioDoDiaISO)
             .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
             .order("id")
             .range(de, ate)
         );
-        const entradasHojeCalc = eventosHoje
+        const entradasHojeCalc = semLoteDeProva(eventosHoje)
           .filter((e) => (TIPOS_ENTRADA as readonly string[]).includes(e.tipo_evento))
           .reduce((acc, e) => acc + (e.quantidade ?? 0), 0);
-        const saidasHojeCalc = eventosHoje
+        const saidasHojeCalc = semLoteDeProva(eventosHoje)
           .filter((e) => (TIPOS_SAIDA as readonly string[]).includes(e.tipo_evento))
           .reduce((acc, e) => acc + (e.quantidade ?? 0), 0);
 
@@ -243,7 +249,7 @@ export const useDashboard = () => {
         }>((de, ate) =>
           supabase
             .from("rastreamento_historico")
-            .select("data_evento, tipo_evento, quantidade")
+            .select("data_evento, tipo_evento, quantidade, lote:lotes(eh_teste)")
             .gte("data_evento", seteDiasAtras.toISOString())
             .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
             .order("id")
@@ -256,7 +262,7 @@ export const useDashboard = () => {
           d.setDate(d.getDate() - i);
           const dataStr = formatDataLocal(d);
           const diaLabel = d.toLocaleDateString("pt-BR", { weekday: "short" });
-          const doDia = (eventosRastreamento ?? []).filter(
+          const doDia = semLoteDeProva(eventosRastreamento ?? []).filter(
             (evento) => formatDataLocal(new Date(evento.data_evento)) === dataStr
           );
           const soma = (tipos: readonly string[]) =>

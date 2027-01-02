@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 
@@ -47,14 +48,14 @@ export const relatorioService = {
       (de, ate) =>
         supabase
           .from("rastreamento_historico")
-          .select("tipo_evento")
+          .select("tipo_evento, lote:lotes(eh_teste)")
           .gte("created_at", inicio)
           .lte("created_at", fim)
           .order("id")
           .range(de, ate) as never
     );
 
-    const grouped = (data || []).reduce(
+    const grouped = semLoteDeProva(data || []).reduce(
       (acc: Record<string, number>, m: { tipo_evento: string }) => {
         acc[m.tipo_evento] = (acc[m.tipo_evento] || 0) + 1;
         return acc;
@@ -70,14 +71,14 @@ export const relatorioService = {
       (de, ate) =>
         supabase
           .from("eventos_triagem")
-          .select("operador_id")
+          .select("operador_id, lote:lotes(eh_teste)")
           .gte("created_at", inicio)
           .lte("created_at", fim)
           .order("id")
           .range(de, ate) as never
     );
 
-    const grouped = (data || []).reduce(
+    const grouped = semLoteDeProva(data || []).reduce(
       (acc: Record<string, number>, t: { operador_id: string | null }) => {
         if (t.operador_id) {
           acc[t.operador_id] = (acc[t.operador_id] || 0) + 1;

@@ -1,3 +1,4 @@
+import { semLoteDeProva } from "@/lib/contagemDoLote";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -123,7 +124,7 @@ async function fetchConsumoReal(): Promise<Record<string, ConsumoReal>> {
   const paginado = await buscarPaginado((de, ate) =>
     supabase
       .from("rastreamento_historico")
-      .select("produto_id, quantidade, data_evento")
+      .select("produto_id, quantidade, data_evento, lote:lotes(eh_teste)")
       .gte("data_evento", desde.toISOString())
       .in("tipo_evento", ["saida_transporte", "separacao"])
       .order("id")
@@ -137,7 +138,7 @@ async function fetchConsumoReal(): Promise<Record<string, ConsumoReal>> {
 
   const corte30d = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const resultado: Record<string, ConsumoReal> = {};
-  for (const mov of paginado.linhas) {
+  for (const mov of semLoteDeProva(paginado.linhas)) {
     if (!mov.produto_id || !mov.data_evento) continue;
     const dataEvento = new Date(mov.data_evento);
     const quantidade = mov.quantidade || 0;

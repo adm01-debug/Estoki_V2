@@ -25,6 +25,11 @@ export function loteDeProva(lote: { eh_teste?: boolean | null }): boolean {
   return lote.eh_teste === true;
 }
 
+/** E314: tira as linhas ligadas a lote de prova (embed `lote:lotes(eh_teste)`); sem lote segue contando. */
+export function semLoteDeProva<T>(linhas: readonly T[]): T[] {
+  return linhas.filter((l) => !loteDeProva((l as { lote?: LoteContado | null }).lote ?? {}));
+}
+
 export function contagemDoLote(lote: LoteContado): number | null {
   if (typeof lote.quantidade_conferida === "number") return lote.quantidade_conferida;
   return lote.status === "conferido" || lote.status === "divergencia"

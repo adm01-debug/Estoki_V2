@@ -4,7 +4,7 @@ import { Decimal } from "decimal.js";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
-import { loteDeProva } from "@/lib/contagemDoLote";
+import { loteDeProva, semLoteDeProva } from "@/lib/contagemDoLote";
 
 export type ClassificacaoABC = "A" | "B" | "C";
 
@@ -176,7 +176,7 @@ async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
   const movimentacoesPg = await buscarPaginado((de, ate) =>
     supabase
       .from("rastreamento_historico")
-      .select("produto_id, quantidade, tipo_evento")
+      .select("produto_id, quantidade, tipo_evento, lote:lotes(eh_teste)")
       .gte("created_at", trintaDiasAtras.toISOString())
       .order("id")
       .range(de, ate)
@@ -188,7 +188,7 @@ async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
   const truncado = produtosPg.truncado || lotesPg.truncado || movimentacoesPg.truncado;
 
   const girosPorProduto: Record<string, number> = {};
-  (movimentacoes || []).forEach((mov) => {
+  semLoteDeProva(movimentacoes || []).forEach((mov) => {
     if (
       mov.produto_id &&
       (mov.tipo_evento === "saida_transporte" || mov.tipo_evento === "separacao")

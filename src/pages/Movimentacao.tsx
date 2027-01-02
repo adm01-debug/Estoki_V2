@@ -89,9 +89,15 @@ export default function MovimentacaoPage() {
     queryFn: async () => {
       let query = supabase
         .from("rastreamento_historico")
-        .select(`*, produtos(nome), lotes(numero_lote), profiles:operador_id(nome)`, {
-          count: "exact",
-        });
+        .select(
+          `*, produtos(nome), lotes(numero_lote), profiles:operador_id(nome), prova:lotes()`,
+          {
+            count: "exact",
+          }
+        )
+        // E314: anti-join — movimentacao de lote de prova fora da lista e do total.
+        .eq("prova.eh_teste", true)
+        .is("prova", null);
 
       if (desde) query = query.gte("created_at", desde);
       if (searchTerm) {
