@@ -175,4 +175,24 @@ describe("useDashboard hook", () => {
       expect.objectContaining({ p_limite_porta_palete: 50 })
     );
   });
+
+  it("giro medio usa as movimentacoes de 30 dias, nao os lotes recebidos", async () => {
+    const from = vi.mocked(supabase.from);
+    const original = from.getMockImplementation()!;
+    // Contagens diferentes por tabela: lotes no lugar de movimentacoes muda o giro.
+    from.mockImplementation(((tabela: string) => {
+      const builder = original(tabela as never) as unknown as Record<string, unknown>;
+      const count = tabela === "rastreamento_historico" ? 30 : 10;
+      builder.then = (ok: (v: unknown) => unknown) =>
+        Promise.resolve({ data: [], count, error: null }).then(ok);
+      return builder;
+    }) as never);
+
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    await waitFor(() => expect(result.current.kpis).not.toBeNull());
+    from.mockImplementation(original);
+
+    // 30 movimentacoes / 10 posicoes.
+    expect(result.current.kpis?.giroMedio).toBe(3);
+  });
 });

@@ -111,7 +111,9 @@ export const useDashboard = () => {
         const inicioDoDiaISO = inicioDoDia.toISOString();
         const hoje = formatDataLocal(inicioDoDia);
 
-        const [totalPosicoes, posicoesOcupadas, triagensHoje, triagensPendentes, giroData] =
+        // As duas contagens de `lotes` (recebidos e conferidos hoje) ainda nao tem cartao na tela;
+        // as posicoes vazias impedem que elas ocupem o lugar das movimentacoes no giro.
+        const [totalPosicoes, posicoesOcupadas, triagensHoje, triagensPendentes, , , giroData] =
           await Promise.all([
             getCount(
               supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })
