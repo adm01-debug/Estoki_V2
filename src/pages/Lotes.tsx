@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { loteDeProva } from "@/lib/contagemDoLote";
 import { canTransition, type StatusOf } from "@/lib/state-machines";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { SEO } from "@/components/common/SEO";
@@ -204,13 +205,15 @@ export default function LotesPage() {
   }, [lotes, search, statusFilter, sortBy]);
 
   const stats = useMemo(() => {
-    const total = lotes.length;
-    const conferidos = lotes.filter((l) => l.status === "conferido").length;
-    const pendentes = lotes.filter((l) =>
+    // E314: lote de prova segue na lista, mas nao conta nos totais.
+    const reais = lotes.filter((l) => !loteDeProva(l));
+    const total = reais.length;
+    const conferidos = reais.filter((l) => l.status === "conferido").length;
+    const pendentes = reais.filter((l) =>
       ["aguardando", "em_transito", "recebido"].includes(l.status)
     ).length;
-    const comDivergencia = lotes.filter((l) => l.status === "divergencia").length;
-    const vencendo = lotes.filter((l) => {
+    const comDivergencia = reais.filter((l) => l.status === "divergencia").length;
+    const vencendo = reais.filter((l) => {
       if (!l.data_validade) return false;
       return differenceInDays(new Date(l.data_validade), new Date()) <= 30;
     }).length;
@@ -320,7 +323,8 @@ export default function LotesPage() {
           </motion.div>
 
           {/* Charts */}
-          {lotes.length > 0 && <LotesCharts lotes={lotes} />}
+          {/* E314: lote de prova nao entra nos graficos de estoque */}
+          {lotes.length > 0 && <LotesCharts lotes={lotes.filter((l) => !loteDeProva(l))} />}
 
           {/* Search & Filter */}
           <div className="flex gap-2">

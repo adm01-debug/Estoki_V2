@@ -19,6 +19,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         select: () => chain,
         in: () => chain,
         gt: () => chain,
+        eq: () => chain,
         not: () => chain,
         order: () => chain,
         range: async () => ({ data: tabela === "lotes" ? lotes : saldos, error: null }),

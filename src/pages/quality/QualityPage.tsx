@@ -121,6 +121,9 @@ export default function QualityPage() {
     fecharDialog();
   };
 
+  // E314: inspecao de lote de prova segue no historico, mas nao conta nos indicadores.
+  const inspecoesReais = inspections.filter((i) => !i.lote?.eh_teste);
+
   const filteredInspections = inspections.filter(
     (ins) =>
       ins.lote?.numero_lote?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -184,7 +187,7 @@ export default function QualityPage() {
                 <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{inspections.length}</div>
+                <div className="text-2xl font-bold">{inspecoesReais.length}</div>
                 <p className="text-xs text-muted-foreground">Últimos 30 dias</p>
               </CardContent>
             </Card>
@@ -197,10 +200,10 @@ export default function QualityPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {inspections.length > 0
+                  {inspecoesReais.length > 0
                     ? Math.round(
-                        (inspections.filter((i) => i.resultado === "aprovado").length /
-                          inspections.length) *
+                        (inspecoesReais.filter((i) => i.resultado === "aprovado").length /
+                          inspecoesReais.length) *
                           100
                       )
                     : 0}
@@ -216,7 +219,7 @@ export default function QualityPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {inspections.filter((i) => i.resultado === "rejeitado").length}
+                  {inspecoesReais.filter((i) => i.resultado === "rejeitado").length}
                 </div>
                 <p className="text-xs text-muted-foreground">Necessitam atenção</p>
               </CardContent>

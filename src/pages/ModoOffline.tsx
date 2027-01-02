@@ -35,6 +35,7 @@ interface CachedTable {
   label: string;
   table: string;
   select: string;
+  semProva?: boolean;
   count: number;
   lastSync: string | null;
 }
@@ -63,6 +64,8 @@ export default function ModoOffline() {
       label: "Lotes Ativos",
       table: "lotes",
       select: "id, numero_lote, produto_id, quantidade_atual, status, data_validade, fornecedor",
+      // E314: lote de prova nao conta como lote ativo.
+      semProva: true,
       count: 0,
       lastSync: null,
     },
@@ -112,7 +115,8 @@ export default function ModoOffline() {
 
   const syncTable = async (table: CachedTable) => {
     try {
-      const { data, error } = await supabase.from(table.table as any).select(table.select);
+      const consulta = supabase.from(table.table as any).select(table.select);
+      const { data, error } = await (table.semProva ? consulta.eq("eh_teste", false) : consulta);
       if (error) throw error;
       await cacheData(table.key, data);
       toast.success(`${table.label} sincronizado (${data?.length || 0} registros)`);

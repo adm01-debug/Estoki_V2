@@ -1,4 +1,5 @@
 import { SEO } from "@/components/common/SEO";
+import { loteDeProva } from "@/lib/contagemDoLote";
 import { useNavigate } from "react-router-dom";
 import { useMemo, Suspense, lazy } from "react";
 import { motion } from "framer-motion";
@@ -54,7 +55,8 @@ export default function Dashboard() {
     ocupacaoPP,
     ocupacaoBoxes,
   } = useMemo(() => {
-    const recebimentosList = recebimentos || [];
+    // E314: lote de prova nao conta nos indicadores do painel.
+    const recebimentosList = (recebimentos || []).filter((r) => !loteDeProva(r));
     const aguardando = recebimentosList.filter(
       (r) => r.status === "aguardando" || r.status === "em_transito"
     ).length;

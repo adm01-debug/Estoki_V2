@@ -55,6 +55,24 @@ describe("ExportSection — paginacao (F423)", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it("lote de prova nao sai na planilha (E314)", async () => {
+    const user = userEvent.setup();
+    montarCadeia(0);
+    range.mockResolvedValue({
+      data: [
+        { numero_lote: "LOTE-9", eh_teste: false },
+        { numero_lote: "CONF-1", eh_teste: true },
+      ],
+      error: null,
+    });
+    render(<ExportSection />);
+
+    await user.click(screen.getAllByRole("button", { name: /exportar/i })[0]);
+
+    await waitFor(() => expect(toastSucesso).toHaveBeenCalled());
+    expect(unparse).toHaveBeenCalledWith([{ numero_lote: "LOTE-9", eh_teste: false }]);
+  });
+
   it("pagina ate a ultima linha em vez de cortar em 5.000", async () => {
     const user = userEvent.setup();
     montarCadeia(1200);
