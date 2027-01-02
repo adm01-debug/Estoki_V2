@@ -15,6 +15,8 @@ export interface RomaneioItem {
   nf_saida?: string;
   observacoes?: string;
   status?: StatusEntrega;
+  /** Lote que gerou a parada (F235): liga a parada ao pedido e ao rastreio da remessa. */
+  lote_id?: string | null;
 }
 
 export interface Romaneio {

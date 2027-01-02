@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Truck, Package, Plus, Trash2, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type {
@@ -63,6 +64,8 @@ interface RomaneioDetalhesDialogProps {
   ) => Promise<void> | void;
   onAdicionarItem?: (romaneioId: string, item: RomaneioItemInput) => Promise<void>;
   onRemoverItem?: (romaneioId: string, itemId: string) => Promise<void>;
+  /** Rastreio por lote: `lote_id` -> {transportadora, rastreio}. Vem da remessa gravada pelo aviso do Loggi. */
+  rastreioPorLote?: Record<string, { transportadora?: string | null; rastreio?: string | null }>;
 }
 
 export function RomaneioDetalhesDialog({
@@ -71,7 +74,9 @@ export function RomaneioDetalhesDialog({
   onFinalizarEntrega,
   onAdicionarItem,
   onRemoverItem,
+  rastreioPorLote,
 }: RomaneioDetalhesDialogProps) {
+  const { t } = useTranslation();
   const [entregandoItemId, setEntregandoItemId] = useState<string | null>(null);
   const [removendoItemId, setRemovendoItemId] = useState<string | null>(null);
   const [adicionando, setAdicionando] = useState(false);
@@ -158,6 +163,7 @@ export function RomaneioDetalhesDialog({
                     <TableHead>Destinatário</TableHead>
                     <TableHead>Endereço</TableHead>
                     <TableHead>Volumes</TableHead>
+                    <TableHead>{t("fluxo.transportadora.rastreio")}</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="sticky right-0 bg-background before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                       Ações
@@ -175,6 +181,24 @@ export function RomaneioDetalhesDialog({
                           {item.endereco_entrega}
                         </TableCell>
                         <TableCell>{item.quantidade}</TableCell>
+                        <TableCell className="text-sm">
+                          {(() => {
+                            const rastreio = item.lote_id
+                              ? rastreioPorLote?.[item.lote_id]
+                              : undefined;
+                            if (!rastreio) return <span className="text-muted-foreground">-</span>;
+                            return (
+                              <>
+                                <span className="block font-mono text-xs">
+                                  {rastreio.rastreio || t("fluxo.transportadora.semDado")}
+                                </span>
+                                <span className="block text-xs text-muted-foreground">
+                                  {rastreio.transportadora || t("fluxo.transportadora.semDado")}
+                                </span>
+                              </>
+                            );
+                          })()}
+                        </TableCell>
                         <TableCell>
                           <Badge variant={entregaConfig.variant}>{entregaConfig.label}</Badge>
                         </TableCell>

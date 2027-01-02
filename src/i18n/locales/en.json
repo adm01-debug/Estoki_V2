@@ -861,6 +861,15 @@
     "criada": "Created {{data}}"
   },
   "fluxo": {
+    "transportadora": {
+      "titulo": "Shipping",
+      "transportadora": "Carrier",
+      "rastreio": "Tracking",
+      "situacao": "Status",
+      "ultimaAtualizacao": "Last update",
+      "semEnvio": "No shipment linked to this order.",
+      "semDado": "Not informed"
+    },
     "fila": {
       "proximo": "Next item: {{item}}",
       "vazia": "The queue is empty — nothing pending.",

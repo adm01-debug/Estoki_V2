@@ -21,6 +21,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useRomaneios } from "@/features/shipping/hooks/useRomaneios";
+import { useRastreioDoRomaneio } from "@/features/shipping/hooks/useRastreioDoRomaneio";
 import type {
   Romaneio,
   StatusRomaneio,
@@ -152,6 +153,10 @@ export default function RomaneiosPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [romaneioSelecionadoId, setRomaneioSelecionadoId] = useState<string | null>(null);
   const romaneioSelecionado = romaneios.find((r) => r.id === romaneioSelecionadoId) ?? null;
+  const rastreioPorLote = useRastreioDoRomaneio(
+    romaneioSelecionado?.itens,
+    romaneioSelecionado?.id
+  );
   const [novoRomaneioOpen, setNovoRomaneioOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -822,6 +827,7 @@ export default function RomaneiosPage() {
             await adicionarItemRomaneio(rid, item);
           }}
           onRemoverItem={(rid, iid) => removerItemRomaneio(rid, iid)}
+          rastreioPorLote={rastreioPorLote}
         />
       </div>
     </AppLayout>
