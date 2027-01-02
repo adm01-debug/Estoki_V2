@@ -1,5 +1,6 @@
--- VOLTA da 20270204000000 (E314): devolve public.indicadores_360_estoki ao corpo da
--- 20270108000000. So troca a funcao; nao apaga dado. Pode rodar quantas vezes quiser.
+-- VOLTA da 20270204000000 (E314): tira o filtro de lote de prova de public.indicadores_360_estoki.
+-- Devolve o corpo da 20270130000000 (PR #1657), e nao o da 20270108000000, que falha em toda
+-- chamada. So troca a funcao; nao apaga dado. Pode rodar quantas vezes quiser.
 
 begin;
 
@@ -44,10 +45,10 @@ begin
 
   -- ---- 2. P06.F3.I05 valor imobilizado dentro de casa ----
   -- Foto do momento, nao do mes: o que esta no armazem hoje.
-  select count(distinct e.produto_id), coalesce(sum(e.quantidade), 0), coalesce(sum(e.quantidade * coalesce(p.preco_custo, 0)), 0)
+  -- Sem coluna de custo no banco, o valor sai em UNIDADES: R$ aqui seria numero inventado.
+  select count(distinct e.produto_id), coalesce(sum(e.quantidade), 0), coalesce(sum(e.quantidade), 0)
     into v_qtd, v_num, v_valor
     from public.estoque_posicao e
-    left join public.produtos p on p.id = e.produto_id
    where coalesce(e.quantidade, 0) > 0;
 
   if v_qtd > 0 then
@@ -55,8 +56,8 @@ begin
       'codigo', 'P06.F3.I05',
       'recorte', jsonb_build_object('empresa', v_empresa, 'setor', null, 'pessoa', null, 'cliente', null, 'ramo', null, 'produto', null),
       'periodo', jsonb_build_object('tipo', 'agora', 'inicio', v_hoje, 'fim', v_hoje),
-      'valor', round(v_valor, 2),
-      'unidade', 'BRL',
+      'valor', v_valor,
+      'unidade', 'unidades',
       'n_amostra', v_qtd,
       'referencia_abrir', '/estoque?filtro=valor-imobilizado'
     );
@@ -157,27 +158,10 @@ begin
    where (o.created_at at time zone 'America/Sao_Paulo')::date >= c_estreia
      and o.created_at >= now() - c_janela_contagem;
 
-  if v_qtd > 0 then
-    select coalesce(sum(abs(m.quantidade) * coalesce(p.preco_custo, 0)), 0)
-      into v_num
-      from public.stock_movements m
-      left join public.produtos p on p.id = m.produto_id
-     where m.created_at >= now() - c_janela_contagem
-       and coalesce(m.quantidade, 0) < 0;
-
-    if v_num is not null and v_num > 0 then
-      v_itens := v_itens || jsonb_build_object(
-        'codigo', 'P06.F4.I07',
-        'recorte', jsonb_build_object('empresa', v_empresa, 'setor', null, 'pessoa', null, 'cliente', null, 'ramo', null, 'produto', null),
-        'periodo', jsonb_build_object('tipo', 'trimestre', 'inicio', (now() - c_janela_contagem) at time zone 'America/Sao_Paulo',
-                                      'fim', v_hoje),
-        'valor', round(v_valor / v_num * 100, 4),
-        'unidade', '%',
-        'n_amostra', v_qtd,
-        'referencia_abrir', '/estoque?filtro=perdas'
-      );
-    end if;
-  end if;
+  -- P06.F4.I07 (perda total sobre o que passou) depende do valor em R$ que saiu do armazem, e o
+  -- banco nao tem custo (`produtos` sem coluna de custo, medido em 31/12/2026). Pelo contrato,
+  -- sem dado o item NAO vai na resposta: um 0% ou um percentual sobre custo ficticio mentiria
+  -- para o Promo 360. Volta a sair quando `produtos` tiver custo real.
 
   -- ---- 8. P06.F5.I02 material sem endereco ----
   select count(*) into v_qtd
@@ -230,5 +214,8 @@ $fn$;
 
 revoke all on function public.indicadores_360_estoki(text) from public;
 grant execute on function public.indicadores_360_estoki(text) to anon, authenticated, service_role;
+
+comment on function public.indicadores_360_estoki(text) is
+  'Porta indicadores-360 do Estoque (contrato v1, Q70). Devolve P06.F3.I05, P06.F4.I01-I04 e I07, P06.F5.I02-I03 ja calculados. Sem chave valida em indicadores_360_chaves, recusa com 42501. Sem dado, o item nao vai.';
 
 commit;

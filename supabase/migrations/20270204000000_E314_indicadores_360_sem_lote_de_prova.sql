@@ -1,11 +1,17 @@
 -- E314 - os indicadores do Estoque deixam de contar o lote da prova diaria.
 --
--- public.indicadores_360_estoki (E315) somava contagem, ajuste e ocorrencia sem olhar
--- lotes.eh_teste (20270114000000). Mesmo corpo da 20270108000000, com o filtro a mais em
--- P06.F4.I01, I02, I03, I04 e I07. Linha sem lote segue contando. Nada e apagado.
+-- public.indicadores_360_estoki somava contagem e ajuste sem olhar lotes.eh_teste (20270114000000).
+-- BASE: o corpo da 20270130000000 da PR #1657 (ainda aberta), que conserta a leitura de
+-- produtos.preco_custo, coluna inexistente: hoje a funcao em producao (20270108000000) falha em
+-- toda chamada com chave valida. A unica diferenca para aquele corpo e o filtro de lote de prova
+-- em P06.F4.I01, I02, I03 e I04. Linha sem lote segue contando. Nada e apagado.
 --
--- create or replace preserva dono e GRANT; os grants sao reafirmados abaixo. Nao ha tabela
--- nova (RLS inalterada). search_path e SECURITY DEFINER mantidos.
+-- ORDEM: depende de lotes.eh_teste (20270114000000); desfazer aquela exige desfazer esta antes.
+-- ORDEM: aplicar DEPOIS das 20270123000000/20270130000000 (se a #1657 entrar); aplicada antes
+-- delas, o filtro seria sobrescrito. Sem a #1657, esta mudanca sozinha ja resolve.
+--
+-- create or replace preserva dono; grants reafirmados. Nao ha tabela nova (RLS inalterada).
+-- search_path e SECURITY DEFINER mantidos.
 -- Volta: supabase/rollbacks/20270204000000_E314_indicadores_360_sem_lote_de_prova.volta.sql
 
 begin;
@@ -51,10 +57,10 @@ begin
 
   -- ---- 2. P06.F3.I05 valor imobilizado dentro de casa ----
   -- Foto do momento, nao do mes: o que esta no armazem hoje.
-  select count(distinct e.produto_id), coalesce(sum(e.quantidade), 0), coalesce(sum(e.quantidade * coalesce(p.preco_custo, 0)), 0)
+  -- Sem coluna de custo no banco, o valor sai em UNIDADES: R$ aqui seria numero inventado.
+  select count(distinct e.produto_id), coalesce(sum(e.quantidade), 0), coalesce(sum(e.quantidade), 0)
     into v_qtd, v_num, v_valor
     from public.estoque_posicao e
-    left join public.produtos p on p.id = e.produto_id
    where coalesce(e.quantidade, 0) > 0;
 
   if v_qtd > 0 then
@@ -62,8 +68,8 @@ begin
       'codigo', 'P06.F3.I05',
       'recorte', jsonb_build_object('empresa', v_empresa, 'setor', null, 'pessoa', null, 'cliente', null, 'ramo', null, 'produto', null),
       'periodo', jsonb_build_object('tipo', 'agora', 'inicio', v_hoje, 'fim', v_hoje),
-      'valor', round(v_valor, 2),
-      'unidade', 'BRL',
+      'valor', v_valor,
+      'unidade', 'unidades',
       'n_amostra', v_qtd,
       'referencia_abrir', '/estoque?filtro=valor-imobilizado'
     );
@@ -166,30 +172,12 @@ begin
     into v_valor, v_qtd
     from public.ocorrencias_perda o
    where (o.created_at at time zone 'America/Sao_Paulo')::date >= c_estreia
-     and o.created_at >= now() - c_janela_contagem
-     and not exists (select 1 from public.lotes l where l.id = o.lote_id and l.eh_teste);
+     and o.created_at >= now() - c_janela_contagem;
 
-  if v_qtd > 0 then
-    select coalesce(sum(abs(m.quantidade) * coalesce(p.preco_custo, 0)), 0)
-      into v_num
-      from public.stock_movements m
-      left join public.produtos p on p.id = m.produto_id
-     where m.created_at >= now() - c_janela_contagem
-       and coalesce(m.quantidade, 0) < 0;
-
-    if v_num is not null and v_num > 0 then
-      v_itens := v_itens || jsonb_build_object(
-        'codigo', 'P06.F4.I07',
-        'recorte', jsonb_build_object('empresa', v_empresa, 'setor', null, 'pessoa', null, 'cliente', null, 'ramo', null, 'produto', null),
-        'periodo', jsonb_build_object('tipo', 'trimestre', 'inicio', (now() - c_janela_contagem) at time zone 'America/Sao_Paulo',
-                                      'fim', v_hoje),
-        'valor', round(v_valor / v_num * 100, 4),
-        'unidade', '%',
-        'n_amostra', v_qtd,
-        'referencia_abrir', '/estoque?filtro=perdas'
-      );
-    end if;
-  end if;
+  -- P06.F4.I07 (perda total sobre o que passou) depende do valor em R$ que saiu do armazem, e o
+  -- banco nao tem custo (`produtos` sem coluna de custo, medido em 31/12/2026). Pelo contrato,
+  -- sem dado o item NAO vai na resposta: um 0% ou um percentual sobre custo ficticio mentiria
+  -- para o Promo 360. Volta a sair quando `produtos` tiver custo real.
 
   -- ---- 8. P06.F5.I02 material sem endereco ----
   select count(*) into v_qtd
@@ -242,5 +230,8 @@ $fn$;
 
 revoke all on function public.indicadores_360_estoki(text) from public;
 grant execute on function public.indicadores_360_estoki(text) to anon, authenticated, service_role;
+
+comment on function public.indicadores_360_estoki(text) is
+  'Porta indicadores-360 do Estoque (contrato v1, Q70). Devolve P06.F3.I05, P06.F4.I01-I04 e I07, P06.F5.I02-I03 ja calculados. Sem chave valida em indicadores_360_chaves, recusa com 42501. Sem dado, o item nao vai.';
 
 commit;
