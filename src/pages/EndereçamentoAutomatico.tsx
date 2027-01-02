@@ -120,34 +120,33 @@ export default function EndereçamentoAutomatico() {
 
     const posicoesComProduto = new Set((estoqueExistente || []).map((e) => e.posicao_id));
 
-    // Buscar posições com produtos da mesma curva ABC
-    const { linhas: produtosMesmaCurva } = await buscarPaginado<{ id: string }>((de, ate) =>
-      supabase
-        .from("produtos")
-        .select("id")
-        .eq("curva_abc", produto.curva_abc || "C")
-        .order("id")
-        .range(de, ate)
-    );
+    // Buscar posições com produtos da mesma curva ABC (só quando o produto tem curva).
+    const curva = produto.curva_abc;
+    const posicoesProximas = new Set<string | null>();
+    if (curva) {
+      const { linhas: produtosMesmaCurva } = await buscarPaginado<{ id: string }>((de, ate) =>
+        supabase.from("produtos").select("id").eq("curva_abc", curva).order("id").range(de, ate)
+      );
 
-    const idsMesmaCurva = new Set((produtosMesmaCurva || []).map((p) => p.id));
+      const idsMesmaCurva = new Set((produtosMesmaCurva || []).map((p) => p.id));
 
-    // Subconjunto arbitrario aqui sugeria posicao longe dos itens da mesma curva.
-    const { linhas: estoquesMesmaCurva } = await buscarPaginado<{
-      posicao_id: string | null;
-      produto_id: string;
-    }>((de, ate) =>
-      supabase
-        .from("estoque_posicao")
-        .select("posicao_id, produto_id")
-        .in("produto_id", Array.from(idsMesmaCurva))
-        .order("id")
-        .range(de, ate)
-    );
+      // Subconjunto arbitrario aqui sugeria posicao longe dos itens da mesma curva.
+      const { linhas: estoquesMesmaCurva } = await buscarPaginado<{
+        posicao_id: string | null;
+        produto_id: string;
+      }>((de, ate) =>
+        supabase
+          .from("estoque_posicao")
+          .select("posicao_id, produto_id")
+          .in("produto_id", Array.from(idsMesmaCurva))
+          .order("id")
+          .range(de, ate)
+      );
+      for (const estoque of estoquesMesmaCurva || []) posicoesProximas.add(estoque.posicao_id);
+    }
 
-    const posicoesProximas = new Set((estoquesMesmaCurva || []).map((e) => e.posicao_id));
-
-    const pesoTotal = (produto.peso_unitario || 0.5) * quantidade;
+    // Sem peso no cadastro não há peso total, e a posição não é pontuada por capacidade nem tipo.
+    const pesoTotal = produto.peso_unitario ? produto.peso_unitario * quantidade : null;
 
     const scored: Sugestao[] = livres.map((pos) => {
       let score = 50;
@@ -162,7 +161,7 @@ export default function EndereçamentoAutomatico() {
       // Proximidade curva ABC
       if (posicoesProximas.has(pos.id)) {
         score += 15;
-        motivos.push(`Próximo de produtos curva ${produto.curva_abc || "C"}`);
+        motivos.push(`Próximo de produtos curva ${curva}`);
       }
 
       // Curva ABC → nível de acesso
@@ -178,22 +177,26 @@ export default function EndereçamentoAutomatico() {
         }
       }
 
-      // Capacidade de peso
-      if (pos.capacidade_kg && pesoTotal <= pos.capacidade_kg) {
-        score += 10;
-        motivos.push("Capacidade de peso adequada");
-      } else if (pos.capacidade_kg && pesoTotal > pos.capacidade_kg) {
-        score -= 30;
-        motivos.push("⚠️ Excede capacidade de peso");
-      }
+      if (pesoTotal === null) {
+        motivos.push("Peso não cadastrado");
+      } else {
+        // Capacidade de peso
+        if (pos.capacidade_kg && pesoTotal <= pos.capacidade_kg) {
+          score += 10;
+          motivos.push("Capacidade de peso adequada");
+        } else if (pos.capacidade_kg && pesoTotal > pos.capacidade_kg) {
+          score -= 30;
+          motivos.push("⚠️ Excede capacidade de peso");
+        }
 
-      // Tipo preferencial
-      if (pos.tipo === "porta_palete" && pesoTotal > 50) {
-        score += 10;
-        motivos.push("Porta-palete ideal para grandes volumes");
-      } else if (pos.tipo === "prateleira" && pesoTotal <= 50) {
-        score += 10;
-        motivos.push("Prateleira ideal para volumes menores");
+        // Tipo preferencial
+        if (pos.tipo === "porta_palete" && pesoTotal > 50) {
+          score += 10;
+          motivos.push("Porta-palete ideal para grandes volumes");
+        } else if (pos.tipo === "prateleira" && pesoTotal <= 50) {
+          score += 10;
+          motivos.push("Prateleira ideal para volumes menores");
+        }
       }
 
       // Zona picking para curva A
@@ -260,7 +263,7 @@ export default function EndereçamentoAutomatico() {
                     <SelectItem key={p.id} value={p.id}>
                       <span className="flex items-center gap-2">
                         <Badge variant="outline" className="text-[9px]">
-                          {p.curva_abc || "C"}
+                          {p.curva_abc || "Sem curva"}
                         </Badge>
                         {p.sku} - {p.nome}
                       </span>
@@ -297,15 +300,20 @@ export default function EndereçamentoAutomatico() {
             <div className="flex items-center gap-4 rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Layers className="h-3 w-3" />
-                Curva: <strong>{produto.curva_abc || "C"}</strong>
+                Curva: <strong>{produto.curva_abc || "Sem curva"}</strong>
               </span>
               <span className="flex items-center gap-1">
                 <Weight className="h-3 w-3" />
-                Peso unit.: <strong>{produto.peso_unitario || "N/D"} kg</strong>
+                Peso unit.:{" "}
+                <strong>{produto.peso_unitario ? `${produto.peso_unitario} kg` : "N/D"}</strong>
               </span>
               <span>
                 Peso total:{" "}
-                <strong>{((produto.peso_unitario || 0.5) * quantidade).toFixed(1)} kg</strong>
+                <strong>
+                  {produto.peso_unitario
+                    ? `${(produto.peso_unitario * quantidade).toFixed(1)} kg`
+                    : "N/D"}
+                </strong>
               </span>
             </div>
           )}

@@ -21,7 +21,7 @@ interface TriagemHeaderCardProps {
   id?: string;
   loteId?: string;
   produtoNome?: string;
-  quantidadeTotal: number;
+  quantidadeTotal: number | null;
   formattedTime: string;
   isRunning: boolean;
   onPausar: () => void;
@@ -82,7 +82,9 @@ export function TriagemHeaderCard({
               variant="outline"
               className="h-10 rounded-xl border-primary/20 bg-background/50 px-4 font-black text-primary shadow-xs"
             >
-              {quantidadeTotal} UNIDADES
+              {quantidadeTotal === null
+                ? t("triagemConclusao.quantidadeNaoInformada")
+                : `${quantidadeTotal} UNIDADES`}
             </Badge>
             <Badge
               variant="outline"

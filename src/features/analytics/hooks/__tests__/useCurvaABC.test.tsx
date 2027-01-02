@@ -112,6 +112,19 @@ describe("useCurvaABC", () => {
     ).toHaveLength(0);
   });
 
+  it("sem giro a cobertura fica nula, sem os 999 dias (E415)", async () => {
+    banco.produtos = [produto("PARADO", 0), produto("GIRA", 30)];
+    banco.lotes = [{ produto_id: "GIRA", quantidade_atual: 30 }];
+
+    const { result } = renderCurvaABC();
+    await waitFor(() => expect(result.current.produtos).toHaveLength(2));
+
+    const cobertura = Object.fromEntries(
+      result.current.produtos.map((p) => [p.sku, p.dias_cobertura])
+    );
+    expect(cobertura).toEqual({ PARADO: null, GIRA: 30 });
+  });
+
   it("deixa tudo em C quando nao houve movimento, em vez de forcar uma reparticao", async () => {
     banco.produtos = [produto("SEM-GIRO-1", 0, 500), produto("SEM-GIRO-2", 0, 900)];
 

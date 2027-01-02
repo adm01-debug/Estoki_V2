@@ -56,22 +56,20 @@ interface Produto {
   ponto_pedido: number | null;
 }
 
-/** Giro de 1 un/dia: único caso em que o sistema inventa número, e a tela avisa que é padrão. */
-const GIRO_PADRAO_MENSAL = 30;
-
-type OrigemGiro = "consumo" | "cadastro" | "padrao";
+/** "sem_base": sem saída e sem giro cadastrado não há o que projetar, e a tela diz "Sem dado". */
+type OrigemGiro = "consumo" | "cadastro" | "sem_base";
 
 interface Previsao {
   produto: Produto;
   estoqueAtual: number;
-  consumoMedio: number;
-  diasAteRuptura: number;
-  previsao30d: number;
-  previsao60d: number;
-  previsao90d: number;
+  consumoMedio: number | null;
+  diasAteRuptura: number | null;
+  previsao30d: number | null;
+  previsao60d: number | null;
+  previsao90d: number | null;
   tendencia: "alta" | "estavel" | "baixa";
-  sugestaoCompra: number;
-  urgencia: "critica" | "alta" | "media" | "baixa";
+  sugestaoCompra: number | null;
+  urgencia: "critica" | "alta" | "media" | "baixa" | null;
   origemGiro: OrigemGiro;
   giroBase: number;
   /** Resultado do backtest walk-forward sobre a série diária real de saídas. */
@@ -214,27 +212,37 @@ export default function PrevisaoDemandaIA() {
     );
     const estoqueAtual = estoquePg.linhas.reduce((s, e) => s + (e.quantidade ?? 0), 0);
 
-    // F197: consumo real dos últimos 60 dias manda; o giro do cadastro é o segundo critério e o
-    // padrão de 1 un/dia só entra quando os dois não existem. Com `?? 30`, giro zero (produto
-    // sem cadastro de giro) virava 30 un/mês e um produto parado ganhava previsão inventada.
+    // F197: consumo real dos últimos 60 dias manda; o giro do cadastro é o segundo critério. Sem
+    // os dois não há base: previsão, ruptura e sugestão de compra ficam nulas.
     const consumo = consumoReal[produto.id];
     const giroConsumo = consumo && consumo.total60d > 0 ? consumo.total60d / 2 : 0;
     const giroCadastro = Number(produto.giro_mensal) > 0 ? Number(produto.giro_mensal) : 0;
-    const giro =
-      giroConsumo > 0 ? giroConsumo : giroCadastro > 0 ? giroCadastro : GIRO_PADRAO_MENSAL;
+    const giro = giroConsumo > 0 ? giroConsumo : giroCadastro;
     const origemGiro: OrigemGiro =
-      giroConsumo > 0 ? "consumo" : giroCadastro > 0 ? "cadastro" : "padrao";
+      giroConsumo > 0 ? "consumo" : giroCadastro > 0 ? "cadastro" : "sem_base";
+    const semBase = origemGiro === "sem_base";
     // V3/V4: quando há série diária real, quem projeta é o backtest walk-forward (mesmo núcleo
     // da edge `demand-forecast`), não a média do período multiplicada por um fator de calendário
     // fixo. Sem histórico suficiente o backtest cai na média e a tela diz que é base simples.
     const backtest =
-      consumo && consumo.serie.length > 0 ? preverConsumoDiario(consumo.serie) : null;
-    const consumoAjustado = backtest && !backtest.fallback ? backtest.previsaoDiaria : giro / 30;
-    const diasAteRuptura = consumoAjustado > 0 ? Math.floor(estoqueAtual / consumoAjustado) : 999;
+      !semBase && consumo && consumo.serie.length > 0 ? preverConsumoDiario(consumo.serie) : null;
+    const consumoAjustado = semBase
+      ? null
+      : backtest && !backtest.fallback
+        ? backtest.previsaoDiaria
+        : giro / 30;
+    const diasAteRuptura =
+      consumoAjustado === null
+        ? null
+        : consumoAjustado > 0
+          ? Math.floor(estoqueAtual / consumoAjustado)
+          : 999;
 
-    const previsao30d = Math.round(consumoAjustado * 30);
-    const previsao60d = Math.round(consumoAjustado * 60);
-    const previsao90d = Math.round(consumoAjustado * 90);
+    const projetar = (dias: number) =>
+      consumoAjustado === null ? null : Math.round(consumoAjustado * dias);
+    const previsao30d = projetar(30);
+    const previsao60d = projetar(60);
+    const previsao90d = projetar(90);
 
     // F197: tendência vem da série de saídas (30 dias recentes contra os 30 anteriores); só cai
     // no `trend` do hook quando não há janela anterior para comparar. Antes saía do fator
@@ -253,34 +261,41 @@ export default function PrevisaoDemandaIA() {
             ? "baixa"
             : "estavel";
 
-    const sugestaoCompra = Math.max(0, previsao30d - estoqueAtual + (produto.estoque_minimo || 0));
-    const urgencia: "critica" | "alta" | "media" | "baixa" =
-      diasAteRuptura <= 7
-        ? "critica"
-        : diasAteRuptura <= 15
-          ? "alta"
-          : diasAteRuptura <= 30
-            ? "media"
-            : "baixa";
+    const sugestaoCompra =
+      previsao30d === null
+        ? null
+        : Math.max(0, previsao30d - estoqueAtual + (produto.estoque_minimo || 0));
+    const urgencia: Previsao["urgencia"] =
+      diasAteRuptura === null
+        ? null
+        : diasAteRuptura <= 7
+          ? "critica"
+          : diasAteRuptura <= 15
+            ? "alta"
+            : diasAteRuptura <= 30
+              ? "media"
+              : "baixa";
 
-    // Projeção gráfica
+    // Projeção gráfica (vazia quando não há base).
     const projecao: Array<{ dia: string; estoque: number; previsao: number }> = [];
-    let estoqueProj = estoqueAtual;
-    for (let d = 0; d <= 60; d++) {
-      const data = new Date();
-      data.setDate(data.getDate() + d);
-      projecao.push({
-        dia: data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
-        estoque: Math.max(0, Math.round(estoqueProj)),
-        previsao: produto.estoque_minimo || 0,
-      });
-      estoqueProj -= consumoAjustado;
+    if (consumoAjustado !== null) {
+      let estoqueProj = estoqueAtual;
+      for (let d = 0; d <= 60; d++) {
+        const data = new Date();
+        data.setDate(data.getDate() + d);
+        projecao.push({
+          dia: data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+          estoque: Math.max(0, Math.round(estoqueProj)),
+          previsao: produto.estoque_minimo || 0,
+        });
+        estoqueProj -= consumoAjustado;
+      }
     }
 
     return {
       produto,
       estoqueAtual,
-      consumoMedio: Math.round(consumoAjustado * 100) / 100,
+      consumoMedio: consumoAjustado === null ? null : Math.round(consumoAjustado * 100) / 100,
       diasAteRuptura,
       previsao30d,
       previsao60d,
@@ -419,8 +434,8 @@ export default function PrevisaoDemandaIA() {
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             A estimativa do botão Prever usa as saídas reais dos últimos 60 dias; sem movimento, o
-            giro mensal do cadastro; sem os dois, assume 1 un/dia e avisa no resultado. O fator
-            sazonal do mês ajusta o consumo. Para previsão com IA use o botão Análise Global IA.
+            giro mensal do cadastro; sem os dois, o resultado diz “Sem dado”. O fator sazonal do mês
+            ajusta o consumo. Para previsão com IA use o botão Análise Global IA.
           </p>
         </CardContent>
       </Card>
@@ -442,19 +457,26 @@ export default function PrevisaoDemandaIA() {
               },
               {
                 label: "Consumo/dia",
-                value: previsao.consumoMedio,
+                value: previsao.consumoMedio ?? "Sem dado",
                 icon: TrendingDown,
                 color: "text-warning",
               },
               {
                 label: "Dias até Ruptura",
-                value: previsao.diasAteRuptura > 200 ? "200+" : previsao.diasAteRuptura,
+                value:
+                  previsao.diasAteRuptura === null
+                    ? "Sem dado"
+                    : previsao.diasAteRuptura > 200
+                      ? "200+"
+                      : previsao.diasAteRuptura,
                 icon: AlertTriangle,
-                color: urgenciaConfig[previsao.urgencia].color,
+                color: previsao.urgencia
+                  ? urgenciaConfig[previsao.urgencia].color
+                  : "text-muted-foreground",
               },
               {
                 label: "Sugestão Compra",
-                value: previsao.sugestaoCompra,
+                value: previsao.sugestaoCompra ?? "Sem dado",
                 icon: ShoppingCart,
                 color: "text-success",
               },
@@ -483,83 +505,95 @@ export default function PrevisaoDemandaIA() {
               ? `Base: ${previsao.giroBase} un/mês de saídas reais dos últimos 60 dias.`
               : previsao.origemGiro === "cadastro"
                 ? `Base: giro mensal de ${previsao.giroBase} un cadastrado no produto (sem saída nos últimos 60 dias).`
-                : `Base: sem saídas e sem giro cadastrado — usando o padrão de ${previsao.giroBase} un/mês.`}
+                : "Base: não há saída nem giro para calcular."}
           </p>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <Card className="glass-card">
               <CardContent className="p-3 text-center">
                 <p className="text-xs text-muted-foreground">Previsão 30 dias</p>
-                <p className="text-xl font-bold text-foreground">{previsao.previsao30d} un</p>
+                <p className="text-xl font-bold text-foreground">
+                  {previsao.previsao30d === null ? "Sem dado" : `${previsao.previsao30d} un`}
+                </p>
               </CardContent>
             </Card>
             <Card className="glass-card">
               <CardContent className="p-3 text-center">
                 <p className="text-xs text-muted-foreground">Previsão 60 dias</p>
-                <p className="text-xl font-bold text-foreground">{previsao.previsao60d} un</p>
+                <p className="text-xl font-bold text-foreground">
+                  {previsao.previsao60d === null ? "Sem dado" : `${previsao.previsao60d} un`}
+                </p>
               </CardContent>
             </Card>
             <Card className="glass-card">
               <CardContent className="p-3 text-center">
                 <p className="text-xs text-muted-foreground">Previsão 90 dias</p>
-                <p className="text-xl font-bold text-foreground">{previsao.previsao90d} un</p>
+                <p className="text-xl font-bold text-foreground">
+                  {previsao.previsao90d === null ? "Sem dado" : `${previsao.previsao90d} un`}
+                </p>
               </CardContent>
             </Card>
           </div>
 
           {/* Chart */}
-          <Card className="glass-card">
-            <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                <BarChart3 className="h-4 w-4 text-primary" />
-                Projeção de Estoque (60 dias)
-                <Badge variant="outline" className={urgenciaConfig[previsao.urgencia].color}>
-                  {urgenciaConfig[previsao.urgencia].label}
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <AreaChart data={previsao.projecao}>
-                  <defs>
-                    <linearGradient id="colorEstoque" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis
-                    dataKey="dia"
-                    tick={{ fontSize: 10 }}
-                    stroke="hsl(var(--muted-foreground))"
-                    interval={7}
-                  />
-                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip
-                    contentStyle={{
-                      background: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: 8,
-                    }}
-                  />
-                  <ReferenceLine
-                    y={previsao.produto.estoque_minimo || 0}
-                    stroke="hsl(var(--destructive))"
-                    strokeDasharray="5 5"
-                    label={{ value: "Estoque Mín.", fill: "hsl(var(--destructive))", fontSize: 10 }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="estoque"
-                    stroke="hsl(var(--primary))"
-                    fill="url(#colorEstoque)"
-                    strokeWidth={2}
-                    name="Estoque Projetado"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
+          {previsao.urgencia && (
+            <Card className="glass-card">
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                  <BarChart3 className="h-4 w-4 text-primary" />
+                  Projeção de Estoque (60 dias)
+                  <Badge variant="outline" className={urgenciaConfig[previsao.urgencia].color}>
+                    {urgenciaConfig[previsao.urgencia].label}
+                  </Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <AreaChart data={previsao.projecao}>
+                    <defs>
+                      <linearGradient id="colorEstoque" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis
+                      dataKey="dia"
+                      tick={{ fontSize: 10 }}
+                      stroke="hsl(var(--muted-foreground))"
+                      interval={7}
+                    />
+                    <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+                    <Tooltip
+                      contentStyle={{
+                        background: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: 8,
+                      }}
+                    />
+                    <ReferenceLine
+                      y={previsao.produto.estoque_minimo || 0}
+                      stroke="hsl(var(--destructive))"
+                      strokeDasharray="5 5"
+                      label={{
+                        value: "Estoque Mín.",
+                        fill: "hsl(var(--destructive))",
+                        fontSize: 10,
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="estoque"
+                      stroke="hsl(var(--primary))"
+                      fill="url(#colorEstoque)"
+                      strokeWidth={2}
+                      name="Estoque Projetado"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          )}
         </motion.div>
       )}
 

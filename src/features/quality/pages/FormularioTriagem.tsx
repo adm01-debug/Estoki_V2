@@ -55,7 +55,7 @@ import {
   formatarSegundos,
   percentisFluxo,
 } from "@/lib/flowTelemetry";
-import { getStatus } from "../components/formulario/triagemHelpers";
+import { getStatus, volumesDaTriagem } from "../components/formulario/triagemHelpers";
 import { VisualDefectTagging } from "../components/formulario/VisualDefectTagging";
 import { RepairControlWorkflow } from "../components/formulario/RepairControlWorkflow";
 import { consertoService } from "../services/consertoService";
@@ -174,8 +174,10 @@ export default function FormularioTriagem() {
     [setSearchParams]
   );
 
-  const quantidadeTotal =
-    (triagem as any)?.lotes?.quantidade_inicial || (triagem as any)?.quantidade_total || 100;
+  // Sem quantidade no lote, o total fica nulo: a tela nao assume tamanho nenhum.
+  const quantidadeTotal: number | null =
+    (triagem as any)?.lotes?.quantidade_inicial ?? (triagem as any)?.quantidade_total ?? null;
+  const semTamanhoDeLote = !quantidadeTotal;
   // RB-100: o recebido real (repescagem traz o seu; senao o do lote). Sem o "100" de enfeite.
   const quantidadeRecebida: number | null =
     (triagem as any)?.quantidade_recebida ?? (triagem as any)?.lotes?.quantidade_inicial ?? null;
@@ -206,19 +208,12 @@ export default function FormularioTriagem() {
         const found = triagens.find((t) => t.id === id);
         if (found) {
           setTriagem(found);
-          // Deriva volumes de conferência a partir da quantidade do lote (50 itens por volume)
-          const qty =
-            (found as any)?.lotes?.quantidade_inicial || (found as any)?.quantidade_total || 100;
-          const totalVolumes = Math.ceil(qty / 50) || 1; // Example: 50 items per box
-          const initialVolumes: VolumeData[] = Array.from({ length: totalVolumes }, (_, i) => ({
-            id: i + 1,
-            numero: String(i + 1).padStart(2, "0"),
-            qtdEsperada: i === totalVolumes - 1 ? qty % 50 || 50 : 50,
-            qtdContada: null,
-            conferido: false,
-            integridade: "ok",
-          }));
-          setVolumes(initialVolumes);
+          setVolumes(
+            volumesDaTriagem(
+              (found as any)?.lotes?.volumes_conferencia,
+              (found as any)?.lotes?.quantidade_inicial ?? (found as any)?.quantidade_total ?? null
+            )
+          );
           iniciarTimer();
         }
       }
@@ -546,7 +541,7 @@ export default function FormularioTriagem() {
       case 0:
         return volumes.every((v) => v.conferido);
       case 1:
-        return amostragemConfirmada;
+        return semTamanhoDeLote || amostragemConfirmada;
       case 2:
         return todosItensVerificados();
       case 3:
@@ -556,7 +551,7 @@ export default function FormularioTriagem() {
       default:
         return false;
     }
-  }, [activeStep, volumes, amostragemConfirmada, checklist, fotos]);
+  }, [activeStep, volumes, semTamanhoDeLote, amostragemConfirmada, checklist, fotos]);
 
   // U-166: marcacao do fluxo longo (inicio, cada etapa, fim) para medir p50/p90 por etapa.
   useEffect(() => {
@@ -582,7 +577,7 @@ export default function FormularioTriagem() {
             seletor: "#etapa-triagem-0",
           }));
       case 1:
-        return amostragemConfirmada
+        return semTamanhoDeLote || amostragemConfirmada
           ? []
           : [
               {
@@ -612,7 +607,15 @@ export default function FormularioTriagem() {
       default:
         return [];
     }
-  }, [activeStep, volumes, amostragemConfirmada, checklist, requisitosAtendidos, t]);
+  }, [
+    activeStep,
+    volumes,
+    semTamanhoDeLote,
+    amostragemConfirmada,
+    checklist,
+    requisitosAtendidos,
+    t,
+  ]);
 
   // U-134: takt medido (tempo decorrido / itens inspecionados) e tempo estimado pela mediana das
   // triagens anteriores desta sessao. Antes eram as constantes "0:42" e "08:15" na etapa 4.
@@ -811,7 +814,12 @@ export default function FormularioTriagem() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="pt-6">
-                    {mostrarAmostragem && quantidadeTotal > 0 && (
+                    {semTamanhoDeLote && (
+                      <p className="text-sm text-muted-foreground">
+                        {t("triagemConclusao.amostragemSemLote")}
+                      </p>
+                    )}
+                    {mostrarAmostragem && !semTamanhoDeLote && (
                       <AmostragemAutomatica
                         tamanhoLote={quantidadeTotal}
                         sku={skuProduto}

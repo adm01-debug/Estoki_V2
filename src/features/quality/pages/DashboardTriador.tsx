@@ -66,6 +66,10 @@ export default function DashboardTriadorPage() {
   const gamificacaoData = useGamificacao();
   const gamificacao = gamificacaoData.perfil;
   const loadingGamificacao = gamificacaoData.isLoading;
+  // Sem registro de pontos nao ha meta de nivel: a tela diz "Sem dado" em vez de assumir uma.
+  const xpTotal = gamificacao?.xp_total || 0;
+  const xpProximoNivel: number | null = gamificacao?.xp_proximo_nivel || null;
+  const progressoNivel = xpProximoNivel === null ? null : (xpTotal / xpProximoNivel) * 100;
   const conquistasData = useConquistas();
   const conquistasUsuario = conquistasData.desbloqueados;
   const loadingConquistas = conquistasData.loading;
@@ -306,7 +310,7 @@ export default function DashboardTriadorPage() {
                     Faltam para o Nível {(gamificacao?.nivel || 1) + 1}
                   </p>
                   <p className="text-xl font-bold text-primary">
-                    {(gamificacao?.xp_proximo_nivel || 1000) - (gamificacao?.xp_total || 0)} XP
+                    {xpProximoNivel === null ? "Sem dado" : `${xpProximoNivel - xpTotal} XP`}
                   </p>
                 </div>
               </div>
@@ -314,18 +318,10 @@ export default function DashboardTriadorPage() {
                 <div className="mb-2 flex justify-between text-xs text-muted-foreground">
                   <span>Progresso do Nível</span>
                   <span>
-                    {Math.round(
-                      ((gamificacao?.xp_total || 0) / (gamificacao?.xp_proximo_nivel || 1000)) * 100
-                    )}
-                    %
+                    {progressoNivel === null ? "Sem dado" : `${Math.round(progressoNivel)}%`}
                   </span>
                 </div>
-                <Progress
-                  value={
-                    ((gamificacao?.xp_total || 0) / (gamificacao?.xp_proximo_nivel || 1000)) * 100
-                  }
-                  className="h-3"
-                />
+                {progressoNivel !== null && <Progress value={progressoNivel} className="h-3" />}
               </div>
             </CardContent>
           </Card>

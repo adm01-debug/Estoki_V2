@@ -1470,6 +1470,8 @@
     "quarentena": "Quarentena"
   },
   "triagemConclusao": {
+    "quantidadeNaoInformada": "CANTIDAD NO INFORMADA",
+    "amostragemSemLote": "Cantidad del lote no informada: el muestreo no está disponible.",
     "tempo": {
       "atencao": "Por encima del tiempo habitual",
       "atraso": "Muy por encima del tiempo habitual",

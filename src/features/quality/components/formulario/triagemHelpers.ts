@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Play, CheckCircle, AlertTriangle } from "lucide-react";
 import { StatusTriagem } from "./constants";
+import type { VolumeData } from "../VolumeContagem";
 
 export const statusConfig: Record<
   StatusTriagem,
@@ -49,3 +50,20 @@ export const formatDate = (dateString?: string | null) => {
   if (!dateString) return "—";
   return formatDateTime(dateString);
 };
+
+/**
+ * Volumes da conferencia da triagem. Usa os que o recebimento declarou no lote; sem declaracao,
+ * um volume so, com a quantidade do lote (ou nula). Nunca divide em caixas por conta propria.
+ */
+export function volumesDaTriagem(declarados: unknown, quantidade: number | null): VolumeData[] {
+  const base = { qtdContada: null, conferido: false, integridade: "ok" as const };
+  if (Array.isArray(declarados) && declarados.length > 0) {
+    return (declarados as Partial<VolumeData>[]).map((volume, i) => ({
+      ...base,
+      id: i + 1,
+      numero: volume.numero ?? String(i + 1).padStart(2, "0"),
+      qtdEsperada: volume.qtdContada ?? volume.qtdEsperada ?? null,
+    }));
+  }
+  return [{ ...base, id: 1, numero: "01", qtdEsperada: quantidade }];
+}
