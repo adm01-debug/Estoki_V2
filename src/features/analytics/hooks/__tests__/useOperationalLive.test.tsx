@@ -100,6 +100,15 @@ describe("useOperationalLive — contagens no servidor (E-155)", () => {
     expect(dados.alertasCriticos).toBe(4);
   });
 
+  it("sem evento no dia, acuracidade e aprovação ficam nulas em vez de 100%", async () => {
+    state.counts = [0, 0, 0, 0, 0, 3, 5, 1, 2, 3, 11, 164, 82, 70, 24, 4];
+    const { result } = renderLive();
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+
+    expect(result.current.data!.pickingAcuracidade).toBeNull();
+    expect(result.current.data!.taxaAprovacao).toBeNull();
+  });
+
   it("faz 16 contagens head:true e só 2 selects de atividade", async () => {
     const { result } = renderLive();
     await waitFor(() => expect(result.current.data).not.toBeNull());

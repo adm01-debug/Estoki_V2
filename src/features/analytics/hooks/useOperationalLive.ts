@@ -8,11 +8,13 @@ export interface LiveOperationalData {
   // Picking
   pickingEmAndamento: number;
   pickingConcluidos: number;
-  pickingAcuracidade: number;
+  /** Nulo quando ainda não há evento no dia: a tela diz "Sem dado". */
+  pickingAcuracidade: number | null;
   // Triagem
   triagensHoje: number;
   triagensAprovadas: number;
-  taxaAprovacao: number;
+  /** Nulo quando ainda não há evento no dia: a tela diz "Sem dado". */
+  taxaAprovacao: number | null;
   // Recebimento
   lotesAguardando: number;
   lotesConferidos: number;
@@ -191,11 +193,11 @@ export function useOperationalLive() {
       const pickingConcluidos = pickingConcluidosRes.count ?? 0;
       const pickingCorretos = pickingCorretosRes.count ?? 0;
       const pickingAcuracidade =
-        pickingConcluidos > 0 ? (pickingCorretos / pickingConcluidos) * 100 : 100;
+        pickingConcluidos > 0 ? (pickingCorretos / pickingConcluidos) * 100 : null;
 
       const triagensHoje = triagensHojeRes.count ?? 0;
       const triagensAprovadas = triagensAprovadasRes.count ?? 0;
-      const taxaAprovacao = triagensHoje > 0 ? (triagensAprovadas / triagensHoje) * 100 : 100;
+      const taxaAprovacao = triagensHoje > 0 ? (triagensAprovadas / triagensHoje) * 100 : null;
 
       const lotesAguardando = lotesAguardandoRes.count ?? 0;
       const lotesConferidos = lotesConferidosRes.count ?? 0;

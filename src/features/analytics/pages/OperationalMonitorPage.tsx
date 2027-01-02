@@ -108,14 +108,14 @@ function ProgressRing({
   strokeWidth = 8,
   color,
 }: {
-  value: number;
+  value: number | null;
   size?: number;
   strokeWidth?: number;
   color: string;
 }) {
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
-  const offset = circumference - (Math.min(value, 100) / 100) * circumference;
+  const offset = circumference - (Math.min(value ?? 0, 100) / 100) * circumference;
 
   return (
     <div className="relative inline-flex items-center justify-center">
@@ -141,7 +141,9 @@ function ProgressRing({
           className="transition-all duration-1000 ease-out"
         />
       </svg>
-      <span className="absolute text-sm font-bold text-foreground">{Math.round(value)}%</span>
+      <span className="absolute text-center text-sm leading-tight font-bold text-foreground">
+        {value === null ? "Sem dado" : `${Math.round(value)}%`}
+      </span>
     </div>
   );
 }
