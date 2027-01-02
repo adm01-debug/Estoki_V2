@@ -1,0 +1,1 @@
+rpc aceitar_contagem_ciclica

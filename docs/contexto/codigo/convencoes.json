@@ -3,52 +3,52 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (78)",
-   "src/features (16)",
+   "src/pages (82)",
+   "src/features (17)",
    "src/components (2)"
   ],
   "componentes": [
-   "src/components (478)",
-   "src/pages (88)",
-   "src/features (83)"
+   "src/components (392)",
+   "src/pages (97)",
+   "src/features (92)"
   ],
   "hooks": [
-   "src/hooks (283)",
-   "src/features (19)",
-   "src/components (8)"
+   "src/hooks (243)",
+   "src/features (23)",
+   "src/contexts (7)"
   ],
   "servicos_logica": [
-   "src/lib (109)",
-   "src/services (23)",
-   "src/utils (12)"
+   "src/lib (77)",
+   "src/services (24)",
+   "src/utils (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (207)",
-   "co-localizado (*.test) (41)",
+   "co-localizado (__tests__) (316)",
+   "co-localizado (*.test) (75)",
    "outro (17)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
+   "scripts/ci (14)",
    "scripts/db-audit (12)",
-   "scripts/ci (9)",
    "scripts/diag (7)"
   ],
   "docs": [
-   "docs (11)",
+   "docs (13)",
    "(raiz) (7)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (89%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (95%)",
   "edge_functions": "kebab-case (97%)",
-  "tabelas": "snake_case (79%)"
+  "tabelas": "snake_case (83%)"
  },
- "barrels_index": 25,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (662)"
+  ".tsx (593)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -69,11 +69,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "infra(migration): baseline com webhook_events e registra 39 versoes no ledger (#1015)",
-   "fix(docs): formata 17 e 18 no prettier e registra a limpeza dos agendamentos duplicados (#1089)",
-   "docs(qa): registra o fechamento da #1066 e o motivo tecnico do capacitor (#1086)",
-   "docs(qa): mede cron e edges em producao e corrige o registro do react-i18next (#1085)",
-   "chore(deps): bump react-i18next de 16.5.8 para 18.0.3 (#1084)"
+   "fix(analytics): monitor diz \"Sem dado\" em vez de 100% sem evento (#1709)",
+   "test(geral): prova que o destino da busca abre o registro (E415) (#1708)",
+   "chore(banco): cadastra as duas mudanças da E314 no aplicador de pendências (#1707)",
+   "fix(e314): acuracidade, movimentações e indicador ignoram o lote da prova; giro médio corrigido (#1704)",
+   "fix(geral): remove números inventados e ajusta busca e retorno após login (E415) (#1706)"
   ]
  },
  "pr_template": null,

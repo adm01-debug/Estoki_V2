@@ -1,103 +1,119 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1598,
- "arestas": 4661,
+ "nos": 1583,
+ "arestas": 5033,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 285
-  },
-  {
-   "arquivo": "src/lib/utils.ts",
-   "importado_por": 256
-  },
-  {
-   "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 226
+   "importado_por": 271
   },
   {
    "arquivo": "supabase/functions/_shared/envelope.ts",
-   "importado_por": 225
-  },
-  {
-   "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 217
+   "importado_por": 235
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 204
+   "importado_por": 225
+  },
+  {
+   "arquivo": "src/components/ui/card.tsx",
+   "importado_por": 222
+  },
+  {
+   "arquivo": "supabase/functions/_shared/cors.ts",
+   "importado_por": 218
   },
   {
    "arquivo": "supabase/functions/_shared/auth.ts",
-   "importado_por": 200
+   "importado_por": 208
+  },
+  {
+   "arquivo": "src/lib/utils.ts",
+   "importado_por": 197
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 192
+   "importado_por": 184
   },
   {
    "arquivo": "supabase/functions/_shared/schemas.ts",
-   "importado_por": 182
+   "importado_por": 159
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 131
+   "importado_por": 119
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 84
+   "importado_por": 77
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 65
+   "importado_por": 69
+  },
+  {
+   "arquivo": "src/lib/supabasePaginacao.ts",
+   "importado_por": 69
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 63
-  },
-  {
-   "arquivo": "src/utils/logger.ts",
-   "importado_por": 61
+   "importado_por": 65
   },
   {
    "arquivo": "src/components/layout/AppLayout.tsx",
-   "importado_por": 60
+   "importado_por": 64
+  },
+  {
+   "arquivo": "src/utils/logger.ts",
+   "importado_por": 64
   },
   {
    "arquivo": "src/components/common/AsyncStates.tsx",
-   "importado_por": 52
+   "importado_por": 60
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 52
+   "importado_por": 56
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 45
+   "importado_por": 48
   },
   {
-   "arquivo": "src/components/ui/progress.tsx",
-   "importado_por": 42
+   "arquivo": "src/lib/exigirLinhaAfetada.ts",
+   "importado_por": 48
+  },
+  {
+   "arquivo": "supabase/functions/_shared/fetch-resiliente.ts",
+   "importado_por": 47
+  },
+  {
+   "arquivo": "src/hooks/use-toast.ts",
+   "importado_por": 43
+  },
+  {
+   "arquivo": "src/lib/edge/invoke.ts",
+   "importado_por": 43
   },
   {
    "arquivo": "src/components/ui/table.tsx",
    "importado_por": 40
   },
   {
-   "arquivo": "src/components/ui/tooltip.tsx",
+   "arquivo": "src/i18n/index.ts",
    "importado_por": 39
   },
   {
    "arquivo": "src/components/common/SEO.tsx",
-   "importado_por": 35
+   "importado_por": 38
   },
   {
-   "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 35
+   "arquivo": "src/components/ui/progress.tsx",
+   "importado_por": 37
   },
   {
-   "arquivo": "supabase/functions/_shared/fetch-resiliente.ts",
+   "arquivo": "src/contexts/TenantContext.tsx",
    "importado_por": 35
   },
   {
@@ -105,39 +121,39 @@
    "importado_por": 34
   },
   {
-   "arquivo": "src/lib/edge/invoke.ts",
-   "importado_por": 34
-  },
-  {
-   "arquivo": "src/i18n/index.ts",
-   "importado_por": 30
-  },
-  {
-   "arquivo": "src/components/layout/PageTransition.tsx",
-   "importado_por": 29
+   "arquivo": "src/components/ui/tooltip.tsx",
+   "importado_por": 33
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 29
+   "importado_por": 32
+  },
+  {
+   "arquivo": "src/components/layout/PageTransition.tsx",
+   "importado_por": 31
+  },
+  {
+   "arquivo": "supabase/functions/_shared/logger.ts",
+   "importado_por": 28
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 24
-  },
-  {
-   "arquivo": "src/components/ui/popover.tsx",
-   "importado_por": 22
-  },
-  {
-   "arquivo": "src/components/ui/dropdown-menu.tsx",
-   "importado_por": 21
+   "importado_por": 23
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
+   "importado_por": 20
+  },
+  {
+   "arquivo": "supabase/functions/_shared/contracts/registry.ts",
    "importado_por": 19
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
+   "arquivo": "src/components/ui/alert-dialog.tsx",
+   "importado_por": 18
+  },
+  {
+   "arquivo": "src/lib/realtime.ts",
    "importado_por": 18
   },
   {
@@ -145,31 +161,15 @@
    "importado_por": 18
   },
   {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
+   "arquivo": "src/components/ui/dropdown-menu.tsx",
    "importado_por": 17
-  },
-  {
-   "arquivo": "src/contexts/TenantContext.tsx",
-   "importado_por": 17
-  },
-  {
-   "arquivo": "src/lib/export.ts",
-   "importado_por": 16
-  },
-  {
-   "arquivo": "src/components/ui/alert.tsx",
-   "importado_por": 15
-  },
-  {
-   "arquivo": "src/components/ui/avatar.tsx",
-   "importado_por": 15
   }
  ],
  "ciclos": {
-  "total": 3,
+  "total": 4,
   "maiores": [
    {
-    "tamanho": 57,
+    "tamanho": 67,
     "arquivos": [
      "src/components/layout/AppLayout.tsx",
      "src/components/layout/sidebar/SidebarFooter.tsx",
@@ -181,8 +181,8 @@
      "src/features/analytics/pages/DemandForecastPage.tsx",
      "src/features/analytics/pages/KPIsPage.tsx",
      "src/features/inventory/pages/EstoquePage.tsx",
-     "src/features/inventory/pages/InventoryPage.tsx",
-     "src/features/picking/pages/PickingPage.tsx"
+     "src/features/inventory/pages/EstoqueSegurancaPage.tsx",
+     "src/features/inventory/pages/InventarioCiclico.tsx"
     ]
    },
    {
@@ -190,6 +190,13 @@
     "arquivos": [
      "src/components/trocas/RegistroCard.tsx",
      "src/components/trocas/index.ts"
+    ]
+   },
+   {
+    "tamanho": 2,
+    "arquivos": [
+     "src/lib/offlineQueue.ts",
+     "src/services/movimentacaoService.ts"
     ]
    },
    {
@@ -203,13 +210,14 @@
  },
  "orfaos": [
   "refs/edges-arquivadas/batch-import/index.ts",
+  "src/components/BulkActionsBar.tsx",
+  "src/components/DuplicateButton.tsx",
   "src/components/ExportDropdown.tsx",
   "src/components/InfiniteScrollList.tsx",
   "src/components/NavLink.tsx",
   "src/components/a11y/FocusScope.tsx",
   "src/components/a11y/LiveRegion.tsx",
   "src/components/a11y/VisuallyHidden.tsx",
-  "src/components/armazenamento/PosicaoStatusBadge.tsx",
   "src/components/camera/index.ts",
   "src/components/charts/Funnel.tsx",
   "src/components/charts/Gauge.tsx",
@@ -226,22 +234,15 @@
   "src/components/common/SavedFiltersManager.tsx",
   "src/components/common/SearchInput.tsx",
   "src/components/common/SkeletonLoader.tsx",
-  "src/components/common/UnsavedChangesDialog.tsx",
-  "src/components/dashboard/QuickActionButton.tsx",
   "src/components/dashboard/index.ts",
-  "src/components/data/BulkActionsBar.tsx",
   "src/components/data/CalendarFull.tsx",
   "src/components/data/DataGrid.tsx",
-  "src/components/data/DataImporter.tsx",
-  "src/components/data/DataTable.tsx",
   "src/components/data/EditableTable.tsx",
   "src/components/data/ExportDropdown.tsx",
   "src/components/data/Gallery.tsx",
   "src/components/data/ImageZoom.tsx",
   "src/components/data/InfiniteScroll.tsx",
   "src/components/data/InfoItem.tsx",
-  "src/components/data/Lightbox.tsx",
-  "src/components/data/PivotTable.tsx",
   "src/components/data/Timeline.tsx",
   "src/components/data/TreeTable.tsx",
   "src/components/data/TreeView.tsx",
@@ -253,52 +254,39 @@
   "src/components/display/CodeBlock.tsx",
   "src/components/display/CompanyCard.tsx",
   "src/components/display/Counter.tsx",
-  "src/components/display/Highlight.tsx",
   "src/components/display/Kbd.tsx",
-  "src/components/display/QRCode.tsx",
+  "src/components/display/OptimizedImage.tsx",
   "src/components/display/Stat.tsx",
-  "src/components/display/StatCard.tsx",
   "src/components/display/Timeline.tsx",
   "src/components/display/UserCard.tsx",
   "src/components/dnd/DragHandle.tsx",
   "src/components/dnd/Draggable.tsx",
   "src/components/dnd/Droppable.tsx",
-  "src/components/dnd/KanbanBoard.tsx",
-  "src/components/export/index.ts",
   "src/components/feedback/Banner.tsx",
   "src/components/feedback/Celebration.tsx",
-  "src/components/feedback/EmptyState.tsx",
   "src/components/feedback/ErrorState.tsx",
   "src/components/feedback/LoadingOverlay.tsx",
   "src/components/feedback/Message.tsx",
-  "src/components/feedback/index.ts",
-  "src/components/filters/FilterBar.tsx",
+  "src/components/feedback/Toast.tsx",
   "src/components/filters/index.ts",
+  "src/components/forms/MarkdownEditor.tsx",
+  "src/components/forms/RichTextEditor.tsx",
   "src/components/forms/index.ts",
-  "src/components/gamificacao/StreakIndicator.tsx",
   "src/components/gamificacao/index.ts",
-  "src/components/inventario/StatusCicloCard.tsx",
   "src/components/kanban/KanbanCard.tsx",
-  "src/components/kpi/index.ts",
-  "src/components/kpis/AlertIndicator.tsx",
-  "src/components/kpis/KPITrendIndicator.tsx",
   "src/components/layout/AspectRatio.tsx",
-  "src/components/layout/Breadcrumbs.tsx",
   "src/components/layout/Divider.tsx",
   "src/components/layout/Flex.tsx",
+  "src/components/layout/Footer.tsx",
   "src/components/layout/Masonry.tsx",
-  "src/components/layout/MobileNavigation.tsx",
   "src/components/layout/PageContainer.tsx",
-  "src/components/layout/PageHeader.tsx",
   "src/components/layout/ResizablePanel.tsx",
   "src/components/layout/ScrollAreaCustom.tsx",
   "src/components/layout/SidebarContent.tsx",
+  "src/components/layout/SimpleSidebar.tsx",
   "src/components/layout/Space.tsx",
   "src/components/layout/SplitPane.tsx",
   "src/components/layout/Stack.tsx",
-  "src/components/layout/header/Header.tsx",
-  "src/components/layout/index.ts",
-  "src/components/movimentacao/MovimentacaoHistorico.tsx",
   "src/components/navigation/ContextMenu.tsx",
   "src/components/navigation/Navbar.tsx",
   "src/components/navigation/Spotlight.tsx",
@@ -306,74 +294,31 @@
   "src/components/navigation/Steps.tsx",
   "src/components/navigation/Wizard.tsx",
   "src/components/notifications/index.ts",
-  "src/components/onboarding/OnboardingTour.tsx",
   "src/components/print/index.ts",
-  "src/components/produtos/ProductCardAvancado.tsx",
-  "src/components/produtos/ProdutosList.tsx",
+  "src/components/produtos/ProductGrid.tsx",
   "src/components/pwa/index.ts",
-  "src/components/rastreabilidade/RastreabilidadeKPIs.tsx",
-  "src/components/relatorios/ReportFilters.tsx",
   "src/components/scanner/index.ts",
   "src/components/search/index.ts",
-  "src/components/ui/accordion-custom.tsx",
-  "src/components/ui/aspect-ratio.tsx",
-  "src/components/ui/avatar-group.tsx",
-  "src/components/ui/breadcrumb.tsx",
-  "src/components/ui/carousel.tsx",
   "src/components/ui/chart.tsx",
-  "src/components/ui/context-menu.tsx",
-  "src/components/ui/countdown.tsx",
-  "src/components/ui/data-table-advanced.tsx",
-  "src/components/ui/data-table.tsx",
-  "src/components/ui/date-range-picker.tsx",
   "src/components/ui/date-time-picker.tsx",
-  "src/components/ui/drawer.tsx",
   "src/components/ui/editor/RichTextEditor.tsx",
-  "src/components/ui/file-upload.tsx",
-  "src/components/ui/filter-panel.tsx",
-  "src/components/ui/hover-card.tsx",
-  "src/components/ui/input-otp.tsx",
-  "src/components/ui/keyboard-shortcuts-help.tsx",
-  "src/components/ui/loading-patterns.tsx",
-  "src/components/ui/loading-spinner.tsx",
-  "src/components/ui/menubar.tsx",
-  "src/components/ui/modal.tsx",
-  "src/components/ui/navigation-menu.tsx",
-  "src/components/ui/pagination.tsx",
-  "src/components/ui/progress-steps.tsx",
-  "src/components/ui/search-input.tsx",
-  "src/components/ui/sidebar.tsx",
-  "src/components/ui/spinner.tsx",
-  "src/components/ui/stats-card.tsx",
-  "src/components/ui/tabs-custom.tsx",
-  "src/components/ui/timeline.tsx",
-  "src/components/ui/toggle-group.tsx",
-  "src/components/ui/tooltip-icon.tsx",
-  "src/components/ui/use-toast.ts",
-  "src/components/user/index.ts",
-  "src/components/wms/BarcodeDisplay.tsx",
-  "src/components/wms/BatchInfo.tsx",
-  "src/components/wms/BinGrid.tsx",
+  "src/components/ui/slider.tsx",
+  "src/components/ui/status-badge.tsx",
   "src/components/wms/CarrierLogo.tsx",
-  "src/components/wms/CycleCountCard.tsx",
   "src/components/wms/InventoryCard.tsx",
   "src/components/wms/LocationPicker.tsx",
-  "src/components/wms/PackingSlip.tsx",
-  "src/components/wms/PickList.tsx",
-  "src/components/wms/ProductCard.tsx",
   "src/components/wms/PutawayList.tsx",
   "src/components/wms/QualityStatus.tsx",
   "src/components/wms/ReorderAlert.tsx",
-  "src/components/wms/SerialNumber.tsx",
   "src/components/wms/ShipmentTracker.tsx",
-  "src/components/wms/StockLevelIndicator.tsx",
-  "src/components/wms/WarehouseMap.tsx",
   "src/constants/index.ts",
   "src/contexts/index.ts",
-  "src/features/inventory/components/WarehouseMap.tsx",
   "src/features/inventory/components/index.ts",
   "src/features/quality/components/index.ts",
   "src/features/receiving/components/index.ts",
+  "src/hooks/use-data-table.ts",
+  "src/hooks/use-export.ts",
+  "src/hooks/use-mobile.ts",
   "src/hooks/useAbortController.ts",
   "src/hooks/useAnalytics.ts",
   "src/hooks/useAnimation.ts",
@@ -383,8 +328,6 @@
   "src/hooks/useAriaLabel.ts",
   "src/hooks/useAriaLive.tsx",
   "src/hooks/useArray.ts",
-  "src/hooks/useAsync.ts",
-  "src/hooks/useAsyncCallback.ts",
   "src/hooks/useAudio.ts",
   "src/hooks/useBattery.ts",
   "src/hooks/useBlobUrl.ts",
@@ -395,17 +338,13 @@
   "src/hooks/useCheckboxState.ts",
   "src/hooks/useClickAway.ts",
   "src/hooks/useClock.ts",
-  "src/hooks/useColorScheme.ts",
   "src/hooks/useCompass.ts",
   "src/hooks/useConfirmation.ts",
   "src/hooks/useConflictResolution.ts",
   "src/hooks/useContextMenu.ts",
-  "src/hooks/useController.ts",
   "src/hooks/useCookie.ts",
   "src/hooks/useCookies.ts",
   "src/hooks/useCountdown.ts",
-  "src/hooks/useCounter.ts",
-  "src/hooks/useDarkMode.ts",
   "src/hooks/useDebugLog.ts",
   "src/hooks/useDebugState.ts",
   "src/hooks/useDeviceMotion.ts",
@@ -413,8 +352,6 @@
   "src/hooks/useDevtools.ts",
   "src/hooks/useDocumentVisibility.ts",
   "src/hooks/useDoubleClick.ts",
-  "src/hooks/useEffectOnce.ts",
-  "src/hooks/useElementSize.ts",
   "src/hooks/useErrorBoundaryState.ts",
   "src/hooks/useEventListener.ts",
   "src/hooks/useEventSource.ts",
@@ -422,58 +359,38 @@
   "src/hooks/useFIFO.ts",
   "src/hooks/useFavicon.ts",
   "src/hooks/useFetch.ts",
-  "src/hooks/useFieldArray.ts",
   "src/hooks/useFileDownload.ts",
   "src/hooks/useFileDrop.ts",
   "src/hooks/useFileReader.ts",
-  "src/hooks/useFirstRender.ts",
-  "src/hooks/useFocus.ts",
-  "src/hooks/useFocusReturn.ts",
-  "src/hooks/useFocusWithin.ts",
-  "src/hooks/useForceUpdate.ts",
-  "src/hooks/useForm.ts",
   "src/hooks/useFormContext.tsx",
-  "src/hooks/useFormState.ts",
-  "src/hooks/useFullscreen.ts",
+  "src/hooks/useFulltextSearch.ts",
   "src/hooks/useGeoDistance.ts",
   "src/hooks/useGeofencing.ts",
-  "src/hooks/useGeolocation.ts",
   "src/hooks/useHistory.ts",
-  "src/hooks/useHover.ts",
-  "src/hooks/useIdle.ts",
-  "src/hooks/useIdleCallback.ts",
   "src/hooks/useImage.ts",
   "src/hooks/useImagePreload.ts",
   "src/hooks/useImmerState.ts",
-  "src/hooks/useInView.ts",
   "src/hooks/useIndexedDB.ts",
+  "src/hooks/useInfiniteScroll.tsx",
   "src/hooks/useInput.ts",
   "src/hooks/useIntersectionObserver.ts",
   "src/hooks/useInterval.ts",
-  "src/hooks/useIsFirstRender.ts",
-  "src/hooks/useIsMounted.ts",
-  "src/hooks/useKeyPress.ts",
   "src/hooks/useLIFO.ts",
   "src/hooks/useLabelPrint.ts",
-  "src/hooks/useLatest.ts",
   "src/hooks/useLazyLoad.ts",
   "src/hooks/useLifecycles.ts",
   "src/hooks/useList.ts",
-  "src/hooks/useLockBodyScroll.ts",
   "src/hooks/useLogger.ts",
-  "src/hooks/useLongPress.ts",
   "src/hooks/useLotTracking.ts",
   "src/hooks/useMap.ts",
-  "src/hooks/useMeasure.ts",
-  "src/hooks/useMediaDevices.ts",
   "src/hooks/useMediaRecorder.ts",
   "src/hooks/useMeta.ts",
   "src/hooks/useMicrophone.ts",
   "src/hooks/useMotionTemplate.ts",
   "src/hooks/useMotionValue.ts",
+  "src/hooks/useMounted.ts",
   "src/hooks/useNavigationGuard.ts",
   "src/hooks/useNotificationChannel.ts",
-  "src/hooks/useNotificationPermission.ts",
   "src/hooks/useNow.ts",
   "src/hooks/useObject.ts",
   "src/hooks/useObjectUrl.ts",
@@ -482,92 +399,164 @@
   "src/hooks/useOrders.ts",
   "src/hooks/useOrientation.ts",
   "src/hooks/usePageVisibility.ts",
-  "src/hooks/usePickingOptimization.ts",
-  "src/hooks/usePortal.ts",
   "src/hooks/usePreferredLanguage.ts",
   "src/hooks/usePresence.ts",
   "src/hooks/usePresenceAnimation.ts",
-  "src/hooks/usePreventScroll.ts",
   "src/hooks/usePrevious.ts",
   "src/hooks/usePrint.ts",
   "src/hooks/usePrinter.ts",
-  "src/hooks/useProfiler.ts",
-  "src/hooks/useProfiler.tsx",
   "src/hooks/usePromise.ts",
-  "src/hooks/usePushSubscription.ts",
   "src/hooks/useQRCode.ts",
   "src/hooks/useQueue.ts",
   "src/hooks/useRadioState.ts",
   "src/hooks/useRaf.ts",
   "src/hooks/useRealtime.ts",
   "src/hooks/useRealtimeToast.ts",
-  "src/hooks/useReducerWithMiddleware.ts"
+  "src/hooks/useReducerWithMiddleware.ts",
+  "src/hooks/useRefreshOnFocus.ts",
+  "src/hooks/useRequest.ts",
+  "src/hooks/useResizeObserver.ts",
+  "src/hooks/useRetry.ts",
+  "src/hooks/useRoles.ts",
+  "src/hooks/useSSE.ts",
+  "src/hooks/useSWR.ts",
+  "src/hooks/useSafeState.ts",
+  "src/hooks/useScreenCapture.ts",
+  "src/hooks/useScript.ts",
+  "src/hooks/useScroll.ts",
+  "src/hooks/useScrollProgress.ts",
+  "src/hooks/useScrollTo.ts",
+  "src/hooks/useSelectState.ts",
+  "src/hooks/useSerialTracking.ts",
+  "src/hooks/useSet.ts",
+  "src/hooks/useShippingLabel.ts",
+  "src/hooks/useSliderState.ts",
+  "src/hooks/useSpeechSynthesis.ts",
+  "src/hooks/useSpring.ts",
+  "src/hooks/useStack.ts",
+  "src/hooks/useStock.ts",
+  "src/hooks/useStockLevel.ts",
+  "src/hooks/useStopwatch.ts",
+  "src/hooks/useStyleSheet.ts",
+  "src/hooks/useSubscription.ts",
+  "src/hooks/useTable.ts",
+  "src/hooks/useTelemetry.ts",
+  "src/hooks/useTextareaState.ts",
+  "src/hooks/useThrottle.ts",
+  "src/hooks/useTimeAgo.ts",
+  "src/hooks/useTimeout.ts",
+  "src/hooks/useTimeoutFn.ts",
+  "src/hooks/useTimer.ts",
+  "src/hooks/useTracking.ts",
+  "src/hooks/useUndo.ts",
+  "src/hooks/useUpdateEffect.ts",
+  "src/hooks/useVelocity.ts",
+  "src/hooks/useVersions.ts",
+  "src/hooks/useVibration.ts",
+  "src/hooks/useVideo.ts",
+  "src/hooks/useWakeLock.ts",
+  "src/hooks/useWatch.ts",
+  "src/hooks/useWatchPosition.ts",
+  "src/hooks/useWebSocket.ts",
+  "src/lib/crud/index.ts",
+  "src/lib/serviceWorker.ts",
+  "src/lib/transitions/index.ts",
+  "src/lib/validations/index.ts",
+  "src/lib/validators.ts",
+  "src/services/index.ts",
+  "src/stores/index.ts",
+  "src/utils/index.ts",
+  "supabase/functions/alert-stock-low/alerta-repetido_test.ts",
+  "supabase/functions/buscar_test.ts",
+  "supabase/functions/carrier-track/contract_test.ts",
+  "supabase/functions/carrier-webhooks/contract_test.ts",
+  "supabase/functions/carrier-webhooks/resolver-carrier_test.ts",
+  "supabase/functions/db-alert-monitor/contract_test.ts",
+  "supabase/functions/db-alert-monitor/versoes_test.ts",
+  "supabase/functions/ean_validacao_test.ts",
+  "supabase/functions/grant-xp/index_test.ts",
+  "supabase/functions/metrics/contratos_test.ts",
+  "supabase/functions/metrics/webhooks_test.ts",
+  "supabase/functions/receive-purchase-order/itens-por-sku_test.ts",
+  "supabase/functions/receiving-confirm/fecha-compra_test.ts",
+  "supabase/functions/receiving-create/schema-real_test.ts",
+  "supabase/functions/shipping-track-webhook/contract_test.ts",
+  "supabase/functions/stripe-webhook/contract_test.ts",
+  "supabase/functions/stripe-webhook/verificar-assinatura_test.ts",
+  "supabase/functions/webhook-handler/contract_test.ts",
+  "supabase/functions/webhook-receiver/contract_test.ts",
+  "supabase/functions/webhook-replay/contract_test.ts"
  ],
  "modulos_mais_acoplados": [
   {
-   "modulo": "components/ui",
-   "depende_de": 6,
-   "importado_por": 82
-  },
-  {
    "modulo": "lib",
-   "depende_de": 23,
-   "importado_por": 65
+   "depende_de": 27,
+   "importado_por": 71
   },
   {
-   "modulo": "pages",
-   "depende_de": 53,
-   "importado_por": 2
+   "modulo": "components/ui",
+   "depende_de": 5,
+   "importado_por": 79
   },
   {
    "modulo": "hooks",
-   "depende_de": 16,
-   "importado_por": 38
+   "depende_de": 17,
+   "importado_por": 46
+  },
+  {
+   "modulo": "pages",
+   "depende_de": 58,
+   "importado_por": 2
   },
   {
    "modulo": "integrations/supabase",
    "depende_de": 0,
-   "importado_por": 39
+   "importado_por": 44
   },
   {
    "modulo": "components/common",
-   "depende_de": 13,
-   "importado_por": 24
-  },
-  {
-   "modulo": "components/layout",
-   "depende_de": 15,
-   "importado_por": 17
+   "depende_de": 14,
+   "importado_por": 29
   },
   {
    "modulo": "contexts",
-   "depende_de": 7,
-   "importado_por": 22
+   "depende_de": 8,
+   "importado_por": 27
+  },
+  {
+   "modulo": "components/layout",
+   "depende_de": 13,
+   "importado_por": 17
+  },
+  {
+   "modulo": "services",
+   "depende_de": 9,
+   "importado_por": 20
   },
   {
    "modulo": "utils",
    "depende_de": 2,
-   "importado_por": 24
-  },
-  {
-   "modulo": "services",
-   "depende_de": 8,
-   "importado_por": 17
-  },
-  {
-   "modulo": "routes",
-   "depende_de": 23,
-   "importado_por": 0
-  },
-  {
-   "modulo": "features/quality",
-   "depende_de": 16,
-   "importado_por": 6
+   "importado_por": 26
   },
   {
    "modulo": "features/inventory",
-   "depende_de": 16,
+   "depende_de": 21,
    "importado_por": 4
+  },
+  {
+   "modulo": "features/quality",
+   "depende_de": 19,
+   "importado_por": 6
+  },
+  {
+   "modulo": "routes",
+   "depende_de": 24,
+   "importado_por": 0
+  },
+  {
+   "modulo": "features/analytics",
+   "depende_de": 12,
+   "importado_por": 7
   },
   {
    "modulo": "pages/admin",
@@ -580,24 +569,19 @@
    "importado_por": 4
   },
   {
-   "modulo": "features/analytics",
-   "depende_de": 10,
-   "importado_por": 7
-  },
-  {
    "modulo": "features/dashboard",
    "depende_de": 13,
    "importado_por": 4
   },
   {
-   "modulo": "features/picking",
-   "depende_de": 11,
-   "importado_por": 3
+   "modulo": "types",
+   "depende_de": 3,
+   "importado_por": 13
   },
   {
-   "modulo": "types",
-   "depende_de": 1,
-   "importado_por": 13
+   "modulo": "features/picking",
+   "depende_de": 12,
+   "importado_por": 3
   },
   {
    "modulo": "components/organisms",

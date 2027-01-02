@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-13 16:43 UTC · HEAD `dce32b194f` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2027-01-02 12:33 UTC · HEAD `9926ae5ad6` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/` (ainda não existe — o produtor não rodou) | ainda não gerado |
-| Saída de `docs/contexto/codigo` | **codigo** | `docs/contexto/codigo/INDEX.md` | ok · 15 min atrás |
-| Saída de `docs/contexto/regras` | **regras de negocio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 18 min atrás |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | parcial · 41h atrás · ⚠️ 2 erro(s) de coleta no manifest (erros); 1 seção(ões) com erro em errors.md; desatualizado há 41h19 |
+| Saída de `docs/contexto/codigo` | **codigo** | `docs/contexto/codigo/INDEX.md` | ok · 0 min atrás |
+| Saída de `docs/contexto/regras` | **regras de negocio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 1 min atrás |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -25,6 +25,92 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - Pode fazer isso? Qual estado vem depois? Qual o limite? → **regras de negócio** (inclui `manual/`, escrito por humanos, prioridade máxima).
 - Item listado como **NÃO VERIFICADO** ou **inconsistência** em qualquer fonte: confirme na fonte dona antes de assumir.
 - Nada aqui é editado à mão. Para registrar uma regra que só o negócio sabe, escreva em `manual/` da fonte de regras.
+
+<details><summary>Arquivos de <b>banco real</b> (`docs/contexto/supabase/`)</summary>
+
+- `docs/contexto/supabase/CHANGELOG.md`
+- `docs/contexto/supabase/README.md`
+- `docs/contexto/supabase/auth.md`
+- `docs/contexto/supabase/cron-runs.md`
+- `docs/contexto/supabase/cron.md`
+- `docs/contexto/supabase/edge-functions.md`
+- `docs/contexto/supabase/errors.md`
+- `docs/contexto/supabase/extensions.md`
+- `docs/contexto/supabase/foreign-servers.md`
+- `docs/contexto/supabase/functions.md`
+- `docs/contexto/supabase/grants.md`
+- `docs/contexto/supabase/indexes.md`
+- `docs/contexto/supabase/lints.md`
+- `docs/contexto/supabase/manifest.json`
+- `docs/contexto/supabase/migrations.md`
+- `docs/contexto/supabase/policies.md`
+- `docs/contexto/supabase/project-config.md`
+- `docs/contexto/supabase/queues.md`
+- `docs/contexto/supabase/realtime.md`
+- `docs/contexto/supabase/relationships.md`
+- `docs/contexto/supabase/roles.md`
+- `docs/contexto/supabase/schemas.md`
+- `docs/contexto/supabase/sequences.md`
+- `docs/contexto/supabase/snapshot.json`
+- `docs/contexto/supabase/stats.json`
+- `docs/contexto/supabase/stats.md`
+- `docs/contexto/supabase/storage.md`
+- `docs/contexto/supabase/tables.md`
+- `docs/contexto/supabase/tables/_supabase_internal_triggers.md`
+- `docs/contexto/supabase/tables/arquivo/products.md`
+- `docs/contexto/supabase/tables/public/agv_devices.md`
+- `docs/contexto/supabase/tables/public/agv_missions.md`
+- `docs/contexto/supabase/tables/public/ajustes_estoque.md`
+- `docs/contexto/supabase/tables/public/alertas_config.md`
+- `docs/contexto/supabase/tables/public/alertas_historico.md`
+- `docs/contexto/supabase/tables/public/analytics_events.md`
+- `docs/contexto/supabase/tables/public/aprovacoes_movimentacao.md`
+- `docs/contexto/supabase/tables/public/armazens.md`
+- `docs/contexto/supabase/tables/public/audit_log.md`
+- `docs/contexto/supabase/tables/public/cadastros_contatos.md`
+- `docs/contexto/supabase/tables/public/cadastros_parceiros.md`
+- `docs/contexto/supabase/tables/public/categorias.md`
+- `docs/contexto/supabase/tables/public/checkpoints_zona.md`
+- `docs/contexto/supabase/tables/public/clientes.md`
+- `docs/contexto/supabase/tables/public/colaboradores_espelho.md`
+- `docs/contexto/supabase/tables/public/comprovantes_entrega.md`
+- `docs/contexto/supabase/tables/public/conquistas_definicoes.md`
+- `docs/contexto/supabase/tables/public/conquistas_usuarios.md`
+- `docs/contexto/supabase/tables/public/contratos_produzidos.md`
+- `docs/contexto/supabase/tables/public/convites_usuario.md`
+- `docs/contexto/supabase/tables/public/custodia_transferencias.md`
+- `docs/contexto/supabase/tables/public/db_health_snapshots.md`
+- `docs/contexto/supabase/tables/public/desafios_diarios.md`
+- `docs/contexto/supabase/tables/public/desafios_usuarios.md`
+- `docs/contexto/supabase/tables/public/entity_versions.md`
+- `docs/contexto/supabase/tables/public/estoque_posicao.md`
+- `docs/contexto/supabase/tables/public/evento_destinos.md`
+- `docs/contexto/supabase/tables/public/evento_inbox.md`
+- `docs/contexto/supabase/tables/public/evento_inbox_erros.md`
+- `docs/contexto/supabase/tables/public/evento_publicacao_falha.md`
+- `docs/contexto/supabase/tables/public/eventos_picking.md`
+- `docs/contexto/supabase/tables/public/eventos_triagem.md`
+- `docs/contexto/supabase/tables/public/feature_flags.md`
+- `docs/contexto/supabase/tables/public/fornecedor_scores.md`
+- `docs/contexto/supabase/tables/public/gamificacao_loja.md`
+- `docs/contexto/supabase/tables/public/gamificacao_transacoes.md`
+- `docs/contexto/supabase/tables/public/gamificacao_usuarios.md`
+- `docs/contexto/supabase/tables/public/geo_whitelist.md`
+- `docs/contexto/supabase/tables/public/historico_reposicao.md`
+- `docs/contexto/supabase/tables/public/indicadores_360_chaves.md`
+- `docs/contexto/supabase/tables/public/inspecoes_qualidade.md`
+- `docs/contexto/supabase/tables/public/integration_configuracoes.md`
+- `docs/contexto/supabase/tables/public/integration_credenciais.md`
+- `docs/contexto/supabase/tables/public/integration_logs.md`
+- `docs/contexto/supabase/tables/public/inventario_ciclos.md`
+- `docs/contexto/supabase/tables/public/inventario_config.md`
+- `docs/contexto/supabase/tables/public/inventario_contagens.md`
+- `docs/contexto/supabase/tables/public/inventory_lots.md`
+- `docs/contexto/supabase/tables/public/ip_whitelist.md`
+- `docs/contexto/supabase/tables/public/job_queue.md`
+- … +67
+
+</details>
 
 <details><summary>Arquivos de <b>codigo</b> (`docs/contexto/codigo/`)</summary>
 
